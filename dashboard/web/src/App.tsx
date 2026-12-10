@@ -2,12 +2,16 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layout/AppLayout'
 import { AlertsPage } from './pages/AlertsPage'
 import { ClustersPage } from './pages/ClustersPage'
+import { FlipAlertPage } from './pages/FlipAlertPage'
+import { ForecastLevelsPage } from './pages/ForecastLevelsPage'
+import { SensorFaultPage } from './pages/SensorFaultPage'
 import { MapPage } from './pages/MapPage'
 import { OlapPage } from './pages/OlapPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PolicyAuditPage } from './pages/PolicyAuditPage'
 import { PredictionsPage } from './pages/PredictionsPage'
 import { QualityPage } from './pages/QualityPage'
+import { ReplayPage } from './pages/ReplayPage'
 import { WeatherPage } from './pages/WeatherPage'
 
 export default function App() {
@@ -24,6 +28,11 @@ export default function App() {
           <Route path="/olap" element={<OlapPage />} />
           <Route path="/chat-luong" element={<QualityPage />} />
           <Route path="/ban-do" element={<MapPage />} />
+          <Route path="/may-do-hong" element={<SensorFaultPage />} />
+          <Route path="/doi-trang-thai" element={<FlipAlertPage />} />
+          <Route path="/bao-truoc" element={<ForecastLevelsPage />} />
+          {/* not in the sidebar: demo by URL, e.g. /phat-lai?moc=2016-12-20 17:00&tram=Wanshouxigong */}
+          <Route path="/phat-lai" element={<ReplayPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

@@ -1,8 +1,11 @@
 import { Anchor, AppShell, Box, Burger, Group, NavLink, ScrollArea, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
+  IconActivityHeartbeat,
   IconAlertTriangle,
+  IconArrowsExchange,
   IconChartLine,
+  IconClockHour4,
   IconChevronRight,
   IconCircles,
   IconCloud,
@@ -49,6 +52,16 @@ const SECTIONS: NavSection[] = [
     items: [
       { to: '/chinh-sach', label: 'Đánh giá chính sách', icon: IconScale },
       { to: '/canh-bao', label: 'Cảnh báo', icon: IconAlertTriangle },
+    ],
+  },
+  {
+    id: 'v3',
+    label: 'Bản cải tiến v3',
+    hint: 'Cảnh báo không bị máy đo hỏng đánh lừa',
+    items: [
+      { to: '/may-do-hong', label: 'Máy đo hỏng', icon: IconActivityHeartbeat },
+      { to: '/doi-trang-thai', label: 'Cảnh báo đổi trạng thái', icon: IconArrowsExchange },
+      { to: '/bao-truoc', label: 'Báo trước cả ngày', icon: IconClockHour4 },
     ],
   },
   {

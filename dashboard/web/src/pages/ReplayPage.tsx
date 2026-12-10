@@ -10,6 +10,11 @@ import {
 } from '@mantine/core'
 import ReactECharts from 'echarts-for-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { fetchVirtual, type VirtualPoint } from '../api/quality'
+import { fmtHour, reasonText } from '../components/QualityShared'
+import { fmtNum } from '../format'
+import { INK, STATUS } from '../theme'
 
 type Counts = {
   n: number
@@ -79,6 +84,11 @@ function viewAt(rows: ReplayRow[], watermark: string): Array<ReplayRow & { statu
     })
 }
 
+/** H1 causal flag per hour ('2016-12-20 15:00:00' key): decided with readings up to that hour only. */
+type CausalFlag = Pick<VirtualPoint, 'event_time_local' | 'observed_pm25' | 'pm25_used' | 'causal_reasons'>
+
+const FLAGGED = 'Đầu vào nghi hỏng'
+
 function pct(value: number | null) {
   return value == null ? '—' : `${(value * 100).toFixed(1)}%`
 }
@@ -88,6 +98,8 @@ export function ReplayPage() {
   const [error, setError] = useState<string | null>(null)
   const [watermark, setWatermark] = useState<string | null>(null)
   const [station, setStation] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const [flags, setFlags] = useState<{ key: number; byHour: Map<string, CausalFlag> | null } | null>(null)
 
   useEffect(() => {
     fetch('/replay/replay.json')
@@ -98,28 +110,68 @@ export function ReplayPage() {
       .then((payload) => {
         setData(payload)
         const last = payload.batches[payload.batches.length - 1]
-        setWatermark(last?.watermark ?? null)
-        setStation(payload.rows[0]?.station_name ?? null)
+        // ?moc=2016-12-20 17:00&tram=Wanshouxigong opens a given moment (demo link)
+        const moc = params.get('moc')
+        const picked = moc ? payload.batches.find((item) => item.watermark.startsWith(moc)) : undefined
+        setWatermark(picked?.watermark ?? last?.watermark ?? null)
+        const tram = params.get('tram')
+        const named = tram ? payload.rows.find((row) => row.station_name === tram) : undefined
+        setStation(named?.station_name ?? payload.rows[0]?.station_name ?? null)
       })
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Không đọc được phát lại'))
-  }, [])
+  }, [params])
+
+  const stationKey = data?.rows.find((row) => row.station_name === station)?.station_key ?? null
+  useEffect(() => {
+    if (!data || stationKey == null) return
+    let alive = true
+    fetchVirtual({
+      station: stationKey,
+      start: data.window.start.replace(' ', 'T'),
+      end: data.window.end.replace(' ', 'T'),
+    })
+      .then((series) => {
+        if (!alive) return
+        const byHour = new Map<string, CausalFlag>()
+        for (const p of series.points) if (p.causal_alarm) byHour.set(p.event_time_local.replace('T', ' ').slice(0, 19), p)
+        setFlags({ key: stationKey, byHour })
+      })
+      .catch(() => {
+        if (alive) setFlags({ key: stationKey, byHour: null })
+      })
+    return () => {
+      alive = false
+    }
+  }, [data, stationKey])
+  const flagsReady = flags?.key === stationKey
+  const flagByHour = flagsReady ? flags.byHour : null
 
   const batch = data?.batches.find((item) => item.watermark === watermark) ?? null
   const visible = useMemo(
     () => (data && watermark ? viewAt(data.rows, watermark) : []),
     [data, watermark],
   )
-  const stationRows = visible.filter((row) => row.station_name === station)
+  const stationRows = useMemo(() => visible.filter((row) => row.station_name === station), [visible, station])
   const selected = stationRows
     .filter((row) => row.issued_watermark === watermark && row.alert)
     .sort((a, b) => a.origin_time.localeCompare(b.origin_time))
     .at(-1)
 
+  // Flags of hours already reached by the moment being viewed, so nothing is read ahead.
+  const seenFlags = useMemo(
+    () =>
+      flagByHour && watermark
+        ? [...flagByHour.entries()].filter(([hour]) => hour <= watermark).sort(([a], [b]) => a.localeCompare(b))
+        : [],
+    [flagByHour, watermark],
+  )
+  const lastFlag = seenFlags.at(-1)?.[1]
+
   const chart = useMemo(() => {
     return {
       tooltip: { trigger: 'axis' },
-      legend: { data: ['Xác suất cảnh báo', 'PM2.5 giờ tới (đã tới)'] },
-      grid: { left: 48, right: 48, top: 32, bottom: 48 },
+      legend: { bottom: 0, data: ['Xác suất cảnh báo', 'PM2.5 giờ tới (đã tới)', FLAGGED] },
+      grid: { left: 48, right: 48, top: 32, bottom: 64 },
       xAxis: { type: 'category', data: stationRows.map((row) => row.origin_time.slice(5, 16)) },
       yAxis: [
         { type: 'value', min: 0, max: 1, name: 'Xác suất' },
@@ -139,9 +191,20 @@ export function ReplayPage() {
           data: stationRows.map((row) => (row.status === 'scored' ? row.y_true : null)),
           showSymbol: false,
         },
+        {
+          // the reading the alert was issued from, when the monitor flagged it at that hour
+          name: FLAGGED,
+          type: 'scatter',
+          yAxisIndex: 1,
+          data: stationRows.map((row) => (flagByHour?.has(row.origin_time) ? row.origin_pm25 : '-')),
+          symbolSize: 10,
+          color: STATUS.critical,
+          itemStyle: { borderColor: INK.surface, borderWidth: 2 },
+          z: 4,
+        },
       ],
     }
-  }, [stationRows])
+  }, [stationRows, flagByHour])
 
   if (error) {
     return (
@@ -211,6 +274,23 @@ export function ReplayPage() {
       <Paper withBorder p="md">
         <Text fw={600} mb="xs">{station} — xác suất lúc phát, và PM2.5 giờ tới chỉ khi đã tới</Text>
         <ReactECharts option={chart} style={{ height: 280 }} />
+        <Text size="sm" mt="xs">
+          {!flagsReady ? (
+            <Text span c="dimmed">Đang đọc cờ máy đo…</Text>
+          ) : !flagByHour ? (
+            <Text span c="dimmed">Không đọc được cờ máy đo (API /api/quality/virtual).</Text>
+          ) : lastFlag ? (
+            <>
+              <Text span fw={600} c={STATUS.critical}>●</Text> Máy đo có lúc hỏng: tới mốc này {seenFlags.length} giờ
+              nghi hỏng. Gần nhất {fmtHour(lastFlag.event_time_local)}, {reasonText(lastFlag.causal_reasons).toLowerCase()}: đo{' '}
+              <Text span fw={600}>{fmtNum(lastFlag.observed_pm25, 0)} µg/m³</Text>, số thay từ trạm ảo{' '}
+              <Text span fw={600}>{fmtNum(lastFlag.pm25_used, 0)} µg/m³</Text>. Cờ chỉ dùng số đo tới giờ đó; xác suất
+              trên vẫn tính từ số gốc.
+            </>
+          ) : (
+            <Text span c="dimmed">Tới mốc này máy đo {station} chưa có giờ nào nghi hỏng.</Text>
+          )}
+        </Text>
       </Paper>
 
       {selected ? (

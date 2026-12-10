@@ -10,7 +10,7 @@ const OUTCOME_VI: Record<string, string> = {
   TN: 'đúng là sạch',
 }
 
-function steps(cutoff: string): [string, string][] {
+function lockedSteps(cutoff: string): [string, string][] {
   return [
     [
       'Đầu vào',
@@ -22,6 +22,27 @@ function steps(cutoff: string): [string, string][] {
       'Điểm của tất cả các cây cộng lại, qua hàm sigmoid thành xác suất 0–100% rằng giờ tới PM2.5 ≥ 115 µg/m³.',
     ],
     ['So với ngưỡng', `Xác suất ≥ ${cutoff} thì phát cảnh báo. Ngưỡng này được chọn trên tập validation (01–06/2016).`],
+  ]
+}
+
+function flipSteps(tauUp: string, tauDown: string): [string, string][] {
+  return [
+    [
+      'Trạng thái hiện tại',
+      'Giờ này PM2.5 đã từ 115 µg/m³ trở lên chưa? Mặc định, giờ tới giữ nguyên trạng thái đó (như persistence).',
+    ],
+    [
+      'Hai mô hình "đổi trạng thái"',
+      'Đang dưới 115: mô hình "lên" ước lượng khả năng giờ tới vượt 115. Đang từ 115 trở lên: mô hình "xuống" ước lượng khả năng giờ tới xuống dưới 115. Mỗi mô hình chỉ học trên đúng những giờ của nó, nên phải học dấu hiệu sắp đổi chứ không chỉ nhìn PM2.5 hiện tại.',
+    ],
+    [
+      'Đầu vào',
+      'Như mô hình cũ, thêm PM2.5 của 3 trạm gần và trạm đầu gió, khoảng cách tới ngưỡng 115 và đà tăng giảm 1, 3, 6 giờ. Chỉ dùng số đã biết tại giờ t.',
+    ],
+    [
+      'So với ngưỡng',
+      `Chỉ đổi trạng thái khi khả năng đổi ≥ ${tauUp} (đang dưới 115) hoặc ≥ ${tauDown} (đang trên). Hai ngưỡng chọn trên tập validation (01–06/2016).`,
+    ],
   ]
 }
 
@@ -81,15 +102,66 @@ type Props = {
   series: AlertPoint[]
   station: string
   cutoff: number
+  /**
+   * 'locked' (default): the published HistGB, P(alert) vs one cut-off.
+   * 'flip': persistence + learned switch; predicted_proba is P(alert), so
+   * P(switch) = P(alert) below 115 and 1 − P(alert) at or above it.
+   */
+  variant?: 'locked' | 'flip'
+  tauUp?: number
+  tauDown?: number
 }
 
-export function ModelExplainer({ opened, onClose, series, station, cutoff }: Props) {
+export function ModelExplainer({ opened, onClose, series, station, cutoff, variant = 'locked', tauUp = 0.5, tauDown = 0.5 }: Props) {
   const example = pickExample(series)
   const cutoffText = fmtPct(cutoff * 100, 0)
+  const flip = variant === 'flip'
+  const steps = flip ? flipSteps(fmtPct(tauUp * 100, 0), fmtPct(tauDown * 100, 0)) : lockedSteps(cutoffText)
+
+  let exampleBody = null
+  if (example && example.predicted_proba != null) {
+    const above = example.persistence_alert === 1
+    const pAlert = example.predicted_proba
+    const pSwitch = flip ? (above ? 1 - pAlert : pAlert) : pAlert
+    const cut = flip ? (above ? tauDown : tauUp) : cutoff
+    const cutText = fmtPct(cut * 100, 0)
+    exampleBody = (
+      <Stack gap={10}>
+        <Text size="sm">
+          {above
+            ? 'Giờ trước PM2.5 đã từ 115 µg/m³ trở lên, nên cách đơn giản (persistence) cũng báo.'
+            : 'Giờ trước PM2.5 còn dưới 115 µg/m³, nên cách đơn giản (persistence) không báo.'}
+        </Text>
+        <ProbabilityBar proba={pSwitch} cutoff={cut} />
+        {flip ? (
+          <Text size="sm">
+            Mô hình "{above ? 'xuống' : 'lên'}" tính khả năng đổi trạng thái <b>{fmtPct(pSwitch * 100)}</b>{' '}
+            {pSwitch >= cut ? '≥' : '<'} ngưỡng {cutText} →{' '}
+            <b>{pSwitch >= cut ? (above ? 'hết cảnh báo' : 'phát cảnh báo') : above ? 'giữ cảnh báo' : 'không cảnh báo'}</b>.
+          </Text>
+        ) : (
+          <Text size="sm">
+            Mô hình tính ra <b>{fmtPct(pAlert * 100)}</b> {pAlert >= cut ? '≥' : '<'} ngưỡng {cutText} →{' '}
+            <b>{example.predicted_alert ? 'phát cảnh báo' : 'không cảnh báo'}</b>.
+          </Text>
+        )}
+        <Text size="sm">
+          Thực tế: PM2.5 = {fmtNum(example.actual_pm25)} µg/m³ → <b>{OUTCOME_VI[example.outcome] ?? example.outcome}</b>.
+        </Text>
+      </Stack>
+    )
+  }
+
   return (
-    <Modal opened={opened} onClose={onClose} centered size="lg" title={<Text fw={650}>Mô hình quyết định thế nào?</Text>}>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      centered
+      size="lg"
+      title={<Text fw={650}>{flip ? 'Mô hình đổi trạng thái quyết định thế nào?' : 'Mô hình quyết định thế nào?'}</Text>}
+    >
       <Stack gap="md">
-        {steps(cutoffText).map(([title, text], i) => (
+        {steps.map(([title, text], i) => (
           <Group key={title} gap="sm" wrap="nowrap" align="flex-start">
             <Box
               w={24}
@@ -118,28 +190,12 @@ export function ModelExplainer({ opened, onClose, series, station, cutoff }: Pro
           </Group>
         ))}
 
-        {example && example.predicted_proba != null && (
+        {example && exampleBody && (
           <Box mt="xs" p="md" style={{ borderRadius: 8, background: 'var(--mantine-color-gray-0)' }}>
             <Text size="sm" fw={600} mb={10}>
               Ví dụ thật · {station}, {fmtHour(example.target_time)}
             </Text>
-            <Stack gap={10}>
-              <Text size="sm">
-                {example.persistence_alert
-                  ? 'Giờ trước PM2.5 đã từ 115 µg/m³ trở lên, nên cách đơn giản (persistence) cũng báo.'
-                  : 'Giờ trước PM2.5 còn dưới 115 µg/m³, nên cách đơn giản (persistence) không báo.'}
-              </Text>
-              <ProbabilityBar proba={example.predicted_proba} cutoff={cutoff} />
-              <Text size="sm">
-                Mô hình tính ra <b>{fmtPct(example.predicted_proba * 100)}</b>{' '}
-                {example.predicted_proba >= cutoff ? '≥' : '<'} ngưỡng {cutoffText} →{' '}
-                <b>{example.predicted_alert ? 'phát cảnh báo' : 'không cảnh báo'}</b>.
-              </Text>
-              <Text size="sm">
-                Thực tế: PM2.5 = {fmtNum(example.actual_pm25)} µg/m³ →{' '}
-                <b>{OUTCOME_VI[example.outcome] ?? example.outcome}</b>.
-              </Text>
-            </Stack>
+            {exampleBody}
           </Box>
         )}
       </Stack>

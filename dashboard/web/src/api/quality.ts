@@ -54,3 +54,126 @@ export type ServiceCheck = { name: string; role: string; ok: boolean; latency_ms
 export function fetchServices() {
   return apiGetFresh<{ checked_at: string; services: ServiceCheck[] }>('/api/health/services')
 }
+
+// --- H1: máy đo có lúc hỏng — giám sát trạm đo bằng trạm ảo (plan v3 §3.6) -----------------
+// Data change only when the pipeline reloads them, so these use the memoised apiGet.
+
+export type QualityMode = 'causal' | 'offline'
+
+export type AlarmReason = {
+  reason_code: string
+  reason_name_vi: string
+  reason_description_vi: string
+  is_alarm: boolean
+  sort_order: number
+}
+
+export type AlarmHour = {
+  station_key: number
+  station_name: string
+  event_time_local: string
+  mode: QualityMode
+  reason_codes: string[]
+  reason_names: string[]
+  is_alarm: boolean
+  alarm_episode_id: string | null
+  observed_pm25: number | null
+  virtual_pm25: number | null
+  z: number | null
+}
+
+export type AlarmList = {
+  mode: QualityMode
+  station_key: number | null
+  start: string | null
+  end: string | null
+  reason_codes: string[]
+  include_soft: boolean
+  sort: 'time' | 'abs_z'
+  total: number
+  rows: AlarmHour[]
+}
+
+export type AlarmSummary = {
+  mode: QualityMode
+  first_hour: string | null
+  last_hour: string | null
+  reasons: AlarmReason[]
+  totals: {
+    alarm_rows: number
+    alarm_station_hours: number
+    alarm_episodes: number
+    soft_station_hours: number
+    stations_with_alarm: number
+  }
+  by_reason: { reason_code: string; flag_hours: number; episodes: number }[]
+  by_station: {
+    station_key: number
+    station_name: string
+    alarm_station_hours: number
+    alarm_episodes: number
+    soft_station_hours: number
+  }[]
+  /** reason_code 'ALL' = union of the alarm reasons (distinct hours / episodes). */
+  months: { station_key: number; year: number; month: number; reason_code: string; flag_hours: number; episodes: number }[]
+}
+
+export type VirtualPoint = {
+  event_time_local: string
+  observed_pm25: number | null
+  virtual_pm25: number | null
+  z: number | null
+  pm25_used: number | null
+  causal_alarm: boolean
+  causal_reasons: string[]
+  offline_alarm: boolean
+  offline_reasons: string[]
+  pm25_gt_pm10: boolean
+  data_quality_status: string | null
+}
+
+export type VirtualSeries = {
+  station_key: number
+  station_name: string
+  start: string
+  end: string
+  max_hours: number
+  truncated: boolean
+  causal_alarm_hours: number
+  offline_alarm_hours: number
+  points: VirtualPoint[]
+  others: { station_key: number; station_name: string; observed_pm25: (number | null)[] }[]
+}
+
+function query(params: Record<string, string | number | boolean | null | undefined>) {
+  const q = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) if (v != null && v !== '') q.set(k, String(v))
+  const s = q.toString()
+  return s ? `?${s}` : ''
+}
+
+export function fetchAlarmSummary(mode: QualityMode) {
+  return apiGet<AlarmSummary>(`/api/quality/alarms/summary${query({ mode })}`)
+}
+
+export type AlarmQuery = {
+  mode: QualityMode
+  station?: number | null
+  start?: string | null
+  end?: string | null
+  /** Comma-separated reason codes, e.g. 'SPIKE_DROP,SPIKE_UP'. */
+  reason?: string | null
+  /** Needed to list the soft PM25_GT_PM10 flag. */
+  include_soft?: boolean
+  sort?: 'time' | 'abs_z'
+  limit?: number
+}
+
+export function fetchAlarms(q: AlarmQuery) {
+  return apiGet<AlarmList>(`/api/quality/alarms${query({ ...q })}`)
+}
+
+/** Window is capped server-side (31 days); omitted bounds open the 20/12/2016 Wanshouxigong case. */
+export function fetchVirtual(q: { station?: number | null; start?: string | null; end?: string | null }) {
+  return apiGet<VirtualSeries>(`/api/quality/virtual${query({ ...q })}`)
+}

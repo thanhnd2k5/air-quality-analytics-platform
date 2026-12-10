@@ -10,6 +10,7 @@ from app.routers import (
     alerts,
     clusters,
     compare,
+    episode_end,
     episodes,
     health,
     map_view,
@@ -81,6 +82,7 @@ app.include_router(map_view.router, prefix="/api")
 app.include_router(stations.router, prefix="/api")
 app.include_router(clusters.router, prefix="/api")
 app.include_router(alerts.router, prefix="/api")
+app.include_router(episode_end.router, prefix="/api")
 app.include_router(olap.router, prefix="/api")
 app.include_router(policy.router, prefix="/api")
 app.include_router(quality.router, prefix="/api")

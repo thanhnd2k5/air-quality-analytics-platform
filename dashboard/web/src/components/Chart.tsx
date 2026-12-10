@@ -70,9 +70,11 @@ type Props = {
   height: number
   /** Short description for screen readers (the chart canvas itself is not readable). */
   label: string
+  /** Called once with the ECharts instance (e.g. to listen to clicks on the plot area). */
+  onReady?: (chart: echarts.ECharts) => void
 }
 
-export function Chart({ option, height, label }: Props) {
+export function Chart({ option, height, label, onReady }: Props) {
   // Rebuilt only when the caller's option changes, so parent re-renders don't touch ECharts.
   const merged = useMemo(() => {
     // One-row legend that scrolls on narrow screens instead of wrapping over the plot.
@@ -95,6 +97,7 @@ export function Chart({ option, height, label }: Props) {
         style={style}
         notMerge
         lazyUpdate
+        onChartReady={onReady}
       />
     </Box>
   )
