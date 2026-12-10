@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-10T18:09:33Z",
+  "group": "Trạm gác ngoài Bắc Kinh",
+  "scope": "train fit, val score only; test (2016 H2) not loaded into any fit or metric",
+  "label": "PM2.5(t+h) >= 115.0, per station, label inside split",
+  "horizons": [
+    6,
+    12,
+    24
+  ],
+  "histgb_params": {
+    "max_depth": 6,
+    "max_iter": 150,
+    "learning_rate": 0.08,
+    "min_samples_leaf": 80,
+    "l2_regularization": 0.1
+  },
+  "primary_metric": "average_precision",
+  "bootstrap": {
+    "unit": "calendar day",
+    "resamples": 1000,
+    "seed": 42
+  },
+  "north_wind_threshold_m_s": 2.0,
+  "n_features": {
+    "base": 45,
+    "near": 75,
+    "far": 57,
+    "control_bjc": 18
+  },
+  "far_ring_rule": "keep far ring only if base+near+far beats base+near in val AP at every h >= 12 and the 95% day-block CI is above zero at one or more of them",
+  "far_ring_decision": "KEEP_FAR",
+  "near_ring_delta_ap_by_h": {
+    "6": 0.09073,
+    "12": 0.14706,
+    "24": 0.12901
+  },
+  "sentinels_beyond_beijing_era5_delta_ap_by_h": {
+    "6": 0.03316,
+    "12": 0.10658,
+    "24": 0.21949
+  },
+  "control": "base+bjc = base + the same ERA5 columns at the Beijing centre (not part of the group)",
+  "run_seconds": 659.2
+}

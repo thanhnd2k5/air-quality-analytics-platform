@@ -1,0 +1,33 @@
+{
+  "procedure": "add_alert_target(matrix, horizon=1); run_histgb(df) — src/classification/models.py",
+  "rows": 372499,
+  "refit": {
+    "threshold": 0.5,
+    "test_f1": 0.9269694240747888,
+    "test_f1_rounded": 0.926969,
+    "test_onset_detected": 304,
+    "test_onsets": 1000,
+    "val_f1": 0.8973363672868424
+  },
+  "locked_model_joblib": {
+    "path": "models/pm25_alert/model.joblib",
+    "probability_cutoff": 0.5,
+    "test_f1": 0.9269694240747888,
+    "test_onset_detected": 304,
+    "max_abs_proba_diff_vs_predictions_parquet": 0.0,
+    "pred_mismatches_vs_predictions_parquet": 0
+  },
+  "published_metrics_csv": {
+    "test_f1": 0.9269694240747888,
+    "threshold": 0.5
+  },
+  "expected": {
+    "test_f1": 0.926969,
+    "onset": [
+      304,
+      1000
+    ]
+  },
+  "reproduced": true,
+  "checked_at": "2026-12-10T17:54:42Z"
+}

@@ -1,0 +1,193 @@
+version: 2
+
+# v3 alerts (H2 + H3). Every node here and in tests/mart_pm25_alerts_v3_*.sql has tag v3_alerts.
+# Build and test only these:  dbt run --select tag:v3_alerts / dbt test --select tag:v3_alerts
+
+models:
+  - name: mart_pm25_alerts_v3
+    description: >
+      v3 alert decisions per station × origin hour × horizon × model_version
+      (v1_locked and v3_flip at 1 h, v3_horizons at 3, 6, …, 24 h). For v3_horizons,
+      pred_level / p_level_* are the strip the web shows (raw or smoothed across neighbouring
+      horizons, chosen on validation) and pred_level_raw is the raw per-horizon model. Four levels Xanh / Vàng /
+      Cam / Đỏ with Vietnamese names; outcome / persistence_outcome are TP/FP/FN/TN of the
+      binary alert (≥ 115 at t+h); persistence_level / persistence_alert come from PM2.5(t).
+      Composite uniqueness: tests/mart_pm25_alerts_v3_grain_unique.sql. Model/horizon/column
+      consistency: tests/mart_pm25_alerts_v3_version_horizon.sql.
+    config:
+      tags: ['v3_alerts']
+    columns:
+      - name: station_key
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - relationships:
+              to: ref('dim_station')
+              field: station_key
+              config: {tags: ['v3_alerts']}
+      - name: event_time_local
+        description: Origin hour t (Asia/Shanghai local time, no tz).
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: target_time_local
+        description: t + horizon_h.
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: split
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [train, val, test]
+              config: {tags: ['v3_alerts']}
+      - name: horizon_h
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [1, 3, 6, 9, 12, 15, 18, 21, 24]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: model_version
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [v1_locked, v3_flip, v3_horizons]
+              config: {tags: ['v3_alerts']}
+      - name: pm25_ug_m3
+        description: PM2.5 at the origin hour t (µg/m³).
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: current_level
+        description: Level of PM2.5(t), 0 Xanh … 3 Đỏ (= persistence_level).
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [0, 1, 2, 3]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: y_level
+        description: Level of the observed PM2.5(t+h).
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [0, 1, 2, 3]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: y_level_vi
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: ['Xanh', 'Vàng', 'Cam', 'Đỏ']
+              config: {tags: ['v3_alerts']}
+      - name: pred_level
+        description: Predicted level (v3_horizons only; NULL on 1 h rows).
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: pred_level_raw
+        description: Raw per-horizon model level (v3_horizons only); the explanations describe this model.
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: pred_level_vi
+        tests:
+          - accepted_values:
+              values: ['Xanh', 'Vàng', 'Cam', 'Đỏ']
+              config: {tags: ['v3_alerts']}
+      - name: y_alert
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: pred_alert
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: p_alert
+        description: >
+          P(PM2.5(t+h) ≥ 115). v1_locked: the locked probability. v3_flip: p_switch when s_t = 0,
+          1 − p_switch when s_t = 1. v3_horizons: p(Đỏ).
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: outcome
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [TP, FP, FN, TN]
+              config: {tags: ['v3_alerts']}
+      - name: persistence_outcome
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [TP, FP, FN, TN]
+              config: {tags: ['v3_alerts']}
+      - name: switch_direction
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [up, down, stay]
+              config: {tags: ['v3_alerts']}
+
+  - name: mart_pm25_alert_v3_explanations
+    description: >
+      Per-hour explanations of v3_horizons (test hours the raw per-horizon model predicts Cam or Đỏ): five feature
+      groups per hour with the contribution in percentage points and a Vietnamese sentence.
+      Grain: tests/mart_pm25_alerts_v3_explanations_grain_unique.sql. Every explained hour
+      matches a mart_pm25_alerts_v3 row: tests/mart_pm25_alerts_v3_explanations_match.sql.
+    config:
+      tags: ['v3_alerts']
+    columns:
+      - name: station_key
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: event_time_local
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: horizon_h
+        tests:
+          - accepted_values:
+              values: [3, 6, 9, 12, 15, 18, 21, 24]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: pred_level
+        tests:
+          - accepted_values:
+              values: [2, 3]
+              quote: false
+              config: {tags: ['v3_alerts']}
+      - name: group_code
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - accepted_values:
+              values: [pm_now, trend, weather, other_pollutants, calendar, sentinel]
+              config: {tags: ['v3_alerts']}
+      - name: sentence_vi
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}

@@ -1,0 +1,4 @@
+split,station_episodes,station_episodes_raw_series,station_duration_median_h,station_duration_max_h,station_episodes_cut_by_missing_hour,city_episodes,city_episodes_raw_series,rows,rows_end_observed,rows_censored_missing,rows_censored_split_end,rows_in_city_episodes,episodes_with_rows,episodes_with_censored_rows,rows_substituted_by_h1
+train,4679,4678,9.0,119,346,336,336,60468,53970,6479,19,55766,4678,354,26
+val,617,617,7.0,67,78,49,49,6437,5696,741,0,5888,626,78,58
+test,802,804,8.0,113,66,65,65,10331,9144,816,371,9500,802,77,8

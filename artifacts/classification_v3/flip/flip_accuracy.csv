@@ -1,0 +1,81 @@
+model,model_vi,split,hours,hours_vi,n,correct,accuracy
+persistence,Persistence (giữ trạng thái),val,switch_up,Lên (sạch → vượt 115),844,0,0.0
+persistence,Persistence (giữ trạng thái),val,switch_down,Xuống (vượt → dưới 115),831,0,0.0
+persistence,Persistence (giữ trạng thái),val,switch_all,Mọi giờ đổi trạng thái,1675,0,0.0
+persistence,Persistence (giữ trạng thái),val,stay,Giờ giữ trạng thái,45651,45651,1.0
+persistence,Persistence (giữ trạng thái),test,switch_up,Lên (sạch → vượt 115),1000,0,0.0
+persistence,Persistence (giữ trạng thái),test,switch_down,Xuống (vượt → dưới 115),999,0,0.0
+persistence,Persistence (giữ trạng thái),test,switch_all,Mọi giờ đổi trạng thái,1999,0,0.0
+persistence,Persistence (giữ trạng thái),test,stay,Giờ giữ trạng thái,46782,46782,1.0
+level_rule,Luật mức PM2.5(t) ≥ c,val,switch_up,Lên (sạch → vượt 115),844,0,0.0
+level_rule,Luật mức PM2.5(t) ≥ c,val,switch_down,Xuống (vượt → dưới 115),831,0,0.0
+level_rule,Luật mức PM2.5(t) ≥ c,val,switch_all,Mọi giờ đổi trạng thái,1675,0,0.0
+level_rule,Luật mức PM2.5(t) ≥ c,val,stay,Giờ giữ trạng thái,45651,45651,1.0
+level_rule,Luật mức PM2.5(t) ≥ c,test,switch_up,Lên (sạch → vượt 115),1000,0,0.0
+level_rule,Luật mức PM2.5(t) ≥ c,test,switch_down,Xuống (vượt → dưới 115),999,0,0.0
+level_rule,Luật mức PM2.5(t) ≥ c,test,switch_all,Mọi giờ đổi trạng thái,1999,0,0.0
+level_rule,Luật mức PM2.5(t) ≥ c,test,stay,Giờ giữ trạng thái,46782,46782,1.0
+old_locked_histgb,HistGB cũ (đã khóa),val,switch_up,Lên (sạch → vượt 115),844,229,0.2713270142180095
+old_locked_histgb,HistGB cũ (đã khóa),val,switch_down,Xuống (vượt → dưới 115),831,254,0.3056558363417569
+old_locked_histgb,HistGB cũ (đã khóa),val,switch_all,Mọi giờ đổi trạng thái,1675,483,0.2883582089552239
+old_locked_histgb,HistGB cũ (đã khóa),val,stay,Giờ giữ trạng thái,45651,45313,0.9925960000876213
+old_locked_histgb,HistGB cũ (đã khóa),test,switch_up,Lên (sạch → vượt 115),1000,304,0.304
+old_locked_histgb,HistGB cũ (đã khóa),test,switch_down,Xuống (vượt → dưới 115),999,290,0.2902902902902903
+old_locked_histgb,HistGB cũ (đã khóa),test,switch_all,Mọi giờ đổi trạng thái,1999,594,0.2971485742871436
+old_locked_histgb,HistGB cũ (đã khóa),test,stay,Giờ giữ trạng thái,46782,46484,0.9936300286434954
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",val,switch_up,Lên (sạch → vượt 115),844,241,0.28554502369668244
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",val,switch_down,Xuống (vượt → dưới 115),831,258,0.3104693140794224
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",val,switch_all,Mọi giờ đổi trạng thái,1675,499,0.297910447761194
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",val,stay,Giờ giữ trạng thái,45651,45303,0.9923769468357758
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",test,switch_up,Lên (sạch → vượt 115),1000,299,0.299
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",test,switch_down,Xuống (vượt → dưới 115),999,277,0.2772772772772773
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",test,switch_all,Mọi giờ đổi trạng thái,1999,576,0.288144072036018
+old_histgb_purged_refit,"HistGB cũ, fit lại sau purge",test,stay,Giờ giữ trạng thái,46782,46473,0.9933948954726177
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",val,switch_up,Lên (sạch → vượt 115),844,282,0.3341232227488152
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",val,switch_down,Xuống (vượt → dưới 115),831,239,0.28760529482551145
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",val,switch_all,Mọi giờ đổi trạng thái,1675,521,0.311044776119403
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",val,stay,Giờ giữ trạng thái,45651,45364,0.9937131716720334
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",test,switch_up,Lên (sạch → vượt 115),1000,392,0.392
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",test,switch_down,Xuống (vượt → dưới 115),999,260,0.2602602602602603
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",test,switch_all,Mọi giờ đổi trạng thái,1999,652,0.3261630815407704
+flip_histgb,"v3_flip (HistGB, bản đã chọn)",test,stay,Giờ giữ trạng thái,46782,46426,0.9923902355606857
+variant_p1_nozone,variant_p1_nozone,val,switch_up,Lên (sạch → vượt 115),844,282,0.3341232227488152
+variant_p1_nozone,variant_p1_nozone,val,switch_down,Xuống (vượt → dưới 115),831,239,0.28760529482551145
+variant_p1_nozone,variant_p1_nozone,val,switch_all,Mọi giờ đổi trạng thái,1675,521,0.311044776119403
+variant_p1_nozone,variant_p1_nozone,val,stay,Giờ giữ trạng thái,45651,45364,0.9937131716720334
+variant_p1_zone,variant_p1_zone,val,switch_up,Lên (sạch → vượt 115),844,244,0.2890995260663507
+variant_p1_zone,variant_p1_zone,val,switch_down,Xuống (vượt → dưới 115),831,222,0.26714801444043323
+variant_p1_zone,variant_p1_zone,val,switch_all,Mọi giờ đổi trạng thái,1675,466,0.2782089552238806
+variant_p1_zone,variant_p1_zone,val,stay,Giờ giữ trạng thái,45651,45427,0.9950932071586602
+variant_p2_w5,variant_p2_w5,val,switch_up,Lên (sạch → vượt 115),844,274,0.3246445497630332
+variant_p2_w5,variant_p2_w5,val,switch_down,Xuống (vượt → dưới 115),831,222,0.26714801444043323
+variant_p2_w5,variant_p2_w5,val,switch_all,Mọi giờ đổi trạng thái,1675,496,0.2961194029850746
+variant_p2_w5,variant_p2_w5,val,stay,Giờ giữ trạng thái,45651,45373,0.9939103195986945
+variant_p2_w10,variant_p2_w10,val,switch_up,Lên (sạch → vượt 115),844,220,0.26066350710900477
+variant_p2_w10,variant_p2_w10,val,switch_down,Xuống (vượt → dưới 115),831,256,0.30806257521058966
+variant_p2_w10,variant_p2_w10,val,switch_all,Mọi giờ đổi trạng thái,1675,476,0.28417910447761197
+variant_p2_w10,variant_p2_w10,val,stay,Giờ giữ trạng thái,45651,45410,0.9947208166305229
+variant_p2_w20,variant_p2_w20,val,switch_up,Lên (sạch → vượt 115),844,177,0.20971563981042654
+variant_p2_w20,variant_p2_w20,val,switch_down,Xuống (vượt → dưới 115),831,208,0.2503008423586041
+variant_p2_w20,variant_p2_w20,val,switch_all,Mọi giờ đổi trạng thái,1675,385,0.2298507462686567
+variant_p2_w20,variant_p2_w20,val,stay,Giờ giữ trạng thái,45651,45492,0.9965170532956562
+variant_p2_zone_w5,variant_p2_zone_w5,val,switch_up,Lên (sạch → vượt 115),844,291,0.3447867298578199
+variant_p2_zone_w5,variant_p2_zone_w5,val,switch_down,Xuống (vượt → dưới 115),831,206,0.24789410348977137
+variant_p2_zone_w5,variant_p2_zone_w5,val,switch_all,Mọi giờ đổi trạng thái,1675,497,0.2967164179104478
+variant_p2_zone_w5,variant_p2_zone_w5,val,stay,Giờ giữ trạng thái,45651,45384,0.9941512781757246
+variant_p2_zone_w10,variant_p2_zone_w10,val,switch_up,Lên (sạch → vượt 115),844,234,0.2772511848341232
+variant_p2_zone_w10,variant_p2_zone_w10,val,switch_down,Xuống (vượt → dưới 115),831,232,0.27918170878459686
+variant_p2_zone_w10,variant_p2_zone_w10,val,switch_all,Mọi giờ đổi trạng thái,1675,466,0.2782089552238806
+variant_p2_zone_w10,variant_p2_zone_w10,val,stay,Giờ giữ trạng thái,45651,45431,0.9951808284593985
+variant_p2_zone_w20,variant_p2_zone_w20,val,switch_up,Lên (sạch → vượt 115),844,179,0.21208530805687204
+variant_p2_zone_w20,variant_p2_zone_w20,val,switch_down,Xuống (vượt → dưới 115),831,201,0.24187725631768953
+variant_p2_zone_w20,variant_p2_zone_w20,val,switch_all,Mọi giờ đổi trạng thái,1675,380,0.22686567164179106
+variant_p2_zone_w20,variant_p2_zone_w20,val,stay,Giờ giữ trạng thái,45651,45504,0.9967799171978708
+flip_logreg,"Logistic đổi trạng thái (bản đã chọn, chỉ val)",val,switch_up,Lên (sạch → vượt 115),844,326,0.3862559241706161
+flip_logreg,"Logistic đổi trạng thái (bản đã chọn, chỉ val)",val,switch_down,Xuống (vượt → dưới 115),831,168,0.20216606498194944
+flip_logreg,"Logistic đổi trạng thái (bản đã chọn, chỉ val)",val,switch_all,Mọi giờ đổi trạng thái,1675,494,0.2949253731343284
+flip_logreg,"Logistic đổi trạng thái (bản đã chọn, chỉ val)",val,stay,Giờ giữ trạng thái,45651,45362,0.9936693610216644
+flip_tree,"Cây quyết định đổi trạng thái (bản đã chọn, chỉ val)",val,switch_up,Lên (sạch → vượt 115),844,251,0.29739336492890994
+flip_tree,"Cây quyết định đổi trạng thái (bản đã chọn, chỉ val)",val,switch_down,Xuống (vượt → dưới 115),831,91,0.1095066185318893
+flip_tree,"Cây quyết định đổi trạng thái (bản đã chọn, chỉ val)",val,switch_all,Mọi giờ đổi trạng thái,1675,342,0.20417910447761195
+flip_tree,"Cây quyết định đổi trạng thái (bản đã chọn, chỉ val)",val,stay,Giờ giữ trạng thái,45651,45418,0.9948960592319993

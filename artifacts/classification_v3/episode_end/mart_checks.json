@@ -1,0 +1,139 @@
+{
+  "ok": true,
+  "mart": "mart.mart_episode_end_v3",
+  "checks": [
+    {
+      "check": "rows",
+      "mart": 12419,
+      "artifact": 12419,
+      "ok": true
+    },
+    {
+      "check": "episode hours",
+      "mart": 10331,
+      "artifact": 10331,
+      "ok": true
+    },
+    {
+      "check": "short-run hours",
+      "mart": 2088,
+      "artifact": 2088,
+      "ok": true
+    },
+    {
+      "check": "episodes",
+      "mart": 802,
+      "artifact": 802,
+      "ok": true
+    },
+    {
+      "check": "hours with an observed end",
+      "mart": 9144,
+      "artifact": 9144,
+      "ok": true
+    },
+    {
+      "check": "city-wide episodes",
+      "mart": 65,
+      "artifact": 65,
+      "ok": true
+    },
+    {
+      "check": "station histgb c_index",
+      "mart": 0.7855205008895335,
+      "artifact": 0.7855205008895335,
+      "ok": true
+    },
+    {
+      "check": "station histgb brier_6h",
+      "mart": 0.17265105556192692,
+      "artifact": 0.17265105556192695,
+      "ok": true
+    },
+    {
+      "check": "station histgb brier_12h",
+      "mart": 0.11711519795200576,
+      "artifact": 0.11711519795200576,
+      "ok": true
+    },
+    {
+      "check": "station histgb brier_24h",
+      "mart": 0.06770532913737137,
+      "artifact": 0.06770532913737137,
+      "ok": true
+    },
+    {
+      "check": "station histgb median_abs_error_h",
+      "mart": 3.0,
+      "artifact": 3.0,
+      "ok": true
+    },
+    {
+      "check": "station histgb within_3h",
+      "mart": 0.5831690256234342,
+      "artifact": 0.5831690256234342,
+      "ok": true
+    },
+    {
+      "check": "station km median_abs_error_h",
+      "mart": 7.0,
+      "artifact": 7.0,
+      "ok": true
+    },
+    {
+      "check": "station km within_3h",
+      "mart": 0.15056161786045244,
+      "artifact": 0.15056161786045244,
+      "ok": true
+    },
+    {
+      "check": "city histgb c_index",
+      "mart": 0.7453943945634792,
+      "artifact": 0.7453943945634792,
+      "ok": true
+    },
+    {
+      "check": "city histgb brier_6h",
+      "mart": 0.19093079015718364,
+      "artifact": 0.19093079015718356,
+      "ok": true
+    },
+    {
+      "check": "city histgb brier_12h",
+      "mart": 0.13252307034569932,
+      "artifact": 0.13252307034569927,
+      "ok": true
+    },
+    {
+      "check": "city histgb brier_24h",
+      "mart": 0.07787404346590894,
+      "artifact": 0.07787404346590888,
+      "ok": true
+    },
+    {
+      "check": "city histgb median_abs_error_h",
+      "mart": 3.0,
+      "artifact": 3.0,
+      "ok": true
+    },
+    {
+      "check": "city histgb within_3h",
+      "mart": 0.5528049554137102,
+      "artifact": 0.5528049554137102,
+      "ok": true
+    },
+    {
+      "check": "city km median_abs_error_h",
+      "mart": 7.0,
+      "artifact": 7.0,
+      "ok": true
+    },
+    {
+      "check": "city km within_3h",
+      "mart": 0.2027233820954196,
+      "artifact": 0.2027233820954196,
+      "ok": true
+    }
+  ],
+  "issues": []
+}

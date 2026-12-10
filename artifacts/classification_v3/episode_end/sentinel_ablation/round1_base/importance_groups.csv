@@ -1,0 +1,8 @@
+group,n_features,baseline,score_mean,drop_mean,drop_std,share,group_vi,score
+duration,1,-0.11770205513385827,-0.11858401886826146,0.0008819637344032099,0.00017730514104634398,0.011559082137875409,Số giờ đợt đã kéo dài,"minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"
+level,7,-0.11770205513385827,-0.1322811476541334,0.01457909252027512,0.0010959201619238136,0.19107466822496572,Mức bụi tại trạm,"minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"
+momentum,3,-0.11770205513385827,-0.11682096615175219,-0.0008810889821060652,0.0006014730801328286,0.0,Đà tăng giảm,"minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"
+wind,8,-0.11770205513385827,-0.12790898885738794,0.010206933723529658,0.0003246139705568192,0.13377283065495216,"Gió (hướng, tốc độ, đổi hướng)","minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"
+weather_other,5,-0.11770205513385827,-0.13174003702203851,0.014037981888180243,0.0017364362561591389,0.1839828321345683,"Độ ẩm, mưa, nhiệt độ","minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"
+neighbours_upwind,10,-0.11770205513385827,-0.1464618028961448,0.028759747762286524,0.0005582645598952044,0.3769273879200883,Trạm lân cận + đầu gió,"minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"
+calendar,3,-0.11770205513385827,-0.1255368344447401,0.007834779310881806,0.0010374964743429323,0.10268319892755003,"Giờ, tháng, mùa","minus mean IPCW Brier at 6/12/24 h (validation, each station episode weight 1)"

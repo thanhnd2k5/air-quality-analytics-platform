@@ -1,0 +1,136 @@
+{
+  "rule": "On the purged TRAIN rows only. L = the largest 115 − 5k whose [L, 115) holds ≥ 95% of train up-switches; U = the smallest 115 + 5k whose [115, U) holds ≥ 95% of train down-switches (narrowest bounds).",
+  "zone": [
+    65.0,
+    195.0
+  ],
+  "recomputed_on_train": {
+    "low": 65.0,
+    "high": 195.0,
+    "up_coverage": 0.957690472403372,
+    "down_coverage": 0.9501376072527117,
+    "train_up_switches": 6287,
+    "train_down_switches": 6177
+  },
+  "matches_constant": true,
+  "train_table": [
+    {
+      "side": "up",
+      "low": 60.0,
+      "high": 115.0,
+      "hours_in_band": 66852,
+      "share_of_side_hours": 0.3231719697189431,
+      "switches_in_band": 6081,
+      "share_of_side_switches": 0.9672339748687768,
+      "switch_rate_in_band": 0.09096212529168911
+    },
+    {
+      "side": "up",
+      "low": 75.0,
+      "high": 115.0,
+      "hours_in_band": 44762,
+      "share_of_side_hours": 0.21638580309578367,
+      "switches_in_band": 5850,
+      "share_of_side_switches": 0.9304914903769683,
+      "switch_rate_in_band": 0.13069121129529512
+    },
+    {
+      "side": "down",
+      "low": 115.0,
+      "high": 175.0,
+      "hours_in_band": 37130,
+      "share_of_side_hours": 0.5341754305197888,
+      "switches_in_band": 5649,
+      "share_of_side_switches": 0.91452161243322,
+      "switch_rate_in_band": 0.1521411257743065
+    },
+    {
+      "side": "down",
+      "low": 115.0,
+      "high": 200.0,
+      "hours_in_band": 45699,
+      "share_of_side_hours": 0.657454430361536,
+      "switches_in_band": 5896,
+      "share_of_side_switches": 0.9545086611623765,
+      "switch_rate_in_band": 0.12901814044070986
+    },
+    {
+      "side": "up",
+      "low": 65.0,
+      "high": 115.0,
+      "hours_in_band": 59221,
+      "share_of_side_hours": 0.28628264253463664,
+      "switches_in_band": 6021,
+      "share_of_side_switches": 0.957690472403372,
+      "switch_rate_in_band": 0.10167001570388882
+    },
+    {
+      "side": "down",
+      "low": 115.0,
+      "high": 195.0,
+      "hours_in_band": 44217,
+      "share_of_side_hours": 0.6361334503445597,
+      "switches_in_band": 5869,
+      "share_of_side_switches": 0.9501376072527117,
+      "switch_rate_in_band": 0.1327317547549585
+    }
+  ],
+  "val_switches": {
+    "up": {
+      "switches": 844,
+      "inside_zone": 799,
+      "outside_zone": 45,
+      "share_outside": 0.0533175355450237,
+      "old_locked_histgb_correct_inside": 229,
+      "old_locked_histgb_correct_outside": 0
+    },
+    "down": {
+      "switches": 831,
+      "inside_zone": 792,
+      "outside_zone": 39,
+      "share_outside": 0.04693140794223827,
+      "old_locked_histgb_correct_inside": 237,
+      "old_locked_histgb_correct_outside": 17
+    },
+    "all": {
+      "switches": 1675,
+      "inside_zone": 1591,
+      "outside_zone": 84,
+      "share_outside": 0.05014925373134328,
+      "old_locked_histgb_correct_inside": 466,
+      "old_locked_histgb_correct_outside": 17
+    }
+  },
+  "test_switches": {
+    "up": {
+      "switches": 1000,
+      "inside_zone": 967,
+      "outside_zone": 33,
+      "share_outside": 0.033,
+      "v3_flip_correct_inside": 391,
+      "v3_flip_correct_outside": 1,
+      "old_locked_histgb_correct_inside": 303,
+      "old_locked_histgb_correct_outside": 1
+    },
+    "down": {
+      "switches": 999,
+      "inside_zone": 956,
+      "outside_zone": 43,
+      "share_outside": 0.043043043043043044,
+      "v3_flip_correct_inside": 257,
+      "v3_flip_correct_outside": 3,
+      "old_locked_histgb_correct_inside": 285,
+      "old_locked_histgb_correct_outside": 5
+    },
+    "all": {
+      "switches": 1999,
+      "inside_zone": 1923,
+      "outside_zone": 76,
+      "share_outside": 0.03801900950475238,
+      "v3_flip_correct_inside": 648,
+      "v3_flip_correct_outside": 4,
+      "old_locked_histgb_correct_inside": 588,
+      "old_locked_histgb_correct_outside": 6
+    }
+  }
+}

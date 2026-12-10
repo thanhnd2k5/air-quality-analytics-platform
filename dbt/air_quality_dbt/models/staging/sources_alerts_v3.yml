@@ -1,0 +1,29 @@
+version: 2
+
+# v3 alerts (H2 state-switch model at t+1, H3 four-level alerts at +3 … +24 h, every 3 h).
+# Loaded by scripts/load_alerts_v3.py (src/classification/persist_v3.py, TRUNCATE + COPY).
+# Every node of this feature carries tag v3_alerts so the default pipeline can exclude it
+# on a database where these tables do not exist yet.
+sources:
+  - name: alerts_v3_staging
+    description: >
+      Raw v3 alert outputs copied from artifacts/classification_v3/. Not part of the
+      dimensional warehouse; the marts mart_pm25_alerts_v3 and
+      mart_pm25_alert_v3_explanations read them.
+    schema: staging
+    tags: ['v3_alerts']
+    tables:
+      - name: pm25_alert_v3_predictions_raw
+        description: >
+          One shared schema for every model. Grain: station_key × event_time_local (origin t)
+          × horizon_h × model_version. v1_locked (h = 1, the published locked HistGB on the
+          purged rows), v3_flip (h = 1, persistence + learned switch), v3_horizons (h = 3, 6, …, 24,
+          four levels, val + test; pred_level / p_level_* = the strip shown on the web, raw or
+          smoothed, pred_level_raw = raw per-horizon model). p_alert is P(PM2.5(t+h) ≥ 115) for every model; for v3_flip
+          it is derived from P(switch): p_switch when s_t = 0, 1 − p_switch when s_t = 1.
+          p_level_* / pred_level are NULL on h = 1 rows; s_t / p_switch only on h = 1 rows.
+      - name: pm25_alert_v3_explanations_raw
+        description: >
+          Per-hour explanations of v3_horizons (artifacts/classification_v3/horizons/explanations_test/h??.parquet):
+          one row per test hour predicted Cam or Đỏ × feature group (5 groups). Grain:
+          station_key × event_time_local × horizon_h × group_code.

@@ -1,0 +1,614 @@
+{
+  "created_at": "2026-12-10T18:33:32Z",
+  "task": "H3b episode end, HistGB base vs +NW sentinel (validation only)",
+  "rule": "Base = FEATURE_COLS; +sentinel = FEATURE_COLS + SENTINEL_FEATURE_COLS. Same rows, same censoring curve, same HistGB settings, main family histgb (the current main model). ADOPT +sentinel only if, on validation, the 95% station-episode bootstrap interval of Δ mean IPCW Brier at 6/12/24 h (+sentinel − base, the MODEL_RULE metric) is entirely below 0. Otherwise KEEP_BASE: the deployed model stays and test is not read for +sentinel. C-index and median absolute error are reported, not used for the decision.",
+  "h3a_choices": {
+    "north_wind_threshold_m_s": 2.0,
+    "rings": [
+      "near",
+      "far"
+    ],
+    "far_ring_decision": "KEEP_FAR"
+  },
+  "sentinel_columns": [
+    "rg_zjk_pressure_msl",
+    "rg_zjk_temperature_2m",
+    "rg_zjk_dew_point_2m",
+    "rg_zjk_relative_humidity_2m",
+    "rg_zjk_wind_speed_10m",
+    "rg_zjk_wind_u",
+    "rg_zjk_wind_v",
+    "rg_zjk_precipitation",
+    "rg_zjk_boundary_layer_height",
+    "rg_zjk_pressure_msl_chg_3h",
+    "rg_zjk_pressure_msl_chg_6h",
+    "rg_zjk_pressure_msl_chg_12h",
+    "rg_zjk_temperature_2m_chg_3h",
+    "rg_zjk_temperature_2m_chg_6h",
+    "rg_zjk_temperature_2m_chg_12h",
+    "rg_zjk_dew_point_2m_chg_3h",
+    "rg_zjk_dew_point_2m_chg_6h",
+    "rg_zjk_dew_point_2m_chg_12h",
+    "rg_eh_pressure_msl",
+    "rg_eh_temperature_2m",
+    "rg_eh_dew_point_2m",
+    "rg_eh_relative_humidity_2m",
+    "rg_eh_wind_speed_10m",
+    "rg_eh_wind_u",
+    "rg_eh_wind_v",
+    "rg_eh_precipitation",
+    "rg_eh_boundary_layer_height",
+    "rg_eh_pressure_msl_chg_3h",
+    "rg_eh_pressure_msl_chg_6h",
+    "rg_eh_pressure_msl_chg_12h",
+    "rg_eh_temperature_2m_chg_3h",
+    "rg_eh_temperature_2m_chg_6h",
+    "rg_eh_temperature_2m_chg_12h",
+    "rg_eh_dew_point_2m_chg_3h",
+    "rg_eh_dew_point_2m_chg_6h",
+    "rg_eh_dew_point_2m_chg_12h",
+    "rg_near_nw_pressure_minus_bj",
+    "rg_near_nw_temperature_minus_bj",
+    "rg_near_nw_north_wind_strong",
+    "rg_far_nw_pressure_minus_bj",
+    "rg_far_nw_temperature_minus_bj",
+    "rg_far_nw_north_wind_strong"
+  ],
+  "sentinel_points": {
+    "near": "zjk (Zhangjiakou)",
+    "far": "eh (Erenhot)"
+  },
+  "n_features": {
+    "base": 37,
+    "sentinel": 79
+  },
+  "sentinel_cell_nan_share_val": 0.0,
+  "base_reproduction": {
+    "max_abs_p_knots_diff_vs_deployed_val": 0.0,
+    "matches_deployed": true
+  },
+  "val_station": {
+    "unit": "episode_id",
+    "n_units": 626,
+    "n_rows": 6437,
+    "n_rows_end_observed": 5696,
+    "n_units_with_censored_rows": 78,
+    "n_resamples": 1000,
+    "seed": 42,
+    "ci_method": "percentile, resampling whole units (episodes) with replacement",
+    "models": {
+      "histgb_base": {
+        "brier_6h": {
+          "point": 0.1732621278776562,
+          "ci": [
+            0.16204336566403726,
+            0.18470320061282766
+          ]
+        },
+        "brier_12h": {
+          "point": 0.12688376039768756,
+          "ci": [
+            0.11576149280924945,
+            0.13697765772020412
+          ]
+        },
+        "brier_24h": {
+          "point": 0.052960277126231,
+          "ci": [
+            0.045911624516133384,
+            0.06048688924664824
+          ]
+        },
+        "brier_mean": {
+          "point": 0.11770205513385827,
+          "ci": [
+            0.10962047859104278,
+            0.12560611167304309
+          ]
+        },
+        "c_index": {
+          "point": 0.7917133891443411,
+          "ci": [
+            0.7769462244043349,
+            0.8058096191927228
+          ]
+        },
+        "within_3h": {
+          "point": 0.5436223255685491,
+          "ci": [
+            0.5147995538774457,
+            0.5747342587115618
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 3.0,
+          "ci": [
+            3.0,
+            3.0
+          ]
+        }
+      },
+      "histgb_sentinel": {
+        "brier_6h": {
+          "point": 0.1313164962937585,
+          "ci": [
+            0.11986773358706737,
+            0.14212668437558876
+          ]
+        },
+        "brier_12h": {
+          "point": 0.08185953961706499,
+          "ci": [
+            0.07301362235259176,
+            0.09040844899660809
+          ]
+        },
+        "brier_24h": {
+          "point": 0.030364919032556982,
+          "ci": [
+            0.023978087528519296,
+            0.03680269234461254
+          ]
+        },
+        "brier_mean": {
+          "point": 0.08118031831446015,
+          "ci": [
+            0.07455507021815912,
+            0.08769078624432909
+          ]
+        },
+        "c_index": {
+          "point": 0.8055585859096955,
+          "ci": [
+            0.7906599530750027,
+            0.821132543249782
+          ]
+        },
+        "within_3h": {
+          "point": 0.6797325465967726,
+          "ci": [
+            0.651490866268513,
+            0.7077127617803529
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 2.0,
+          "ci": [
+            2.0,
+            2.0
+          ]
+        }
+      },
+      "km": {
+        "brier_6h": {
+          "point": 0.2602211504933547,
+          "ci": [
+            0.2527328604829536,
+            0.2677565315216269
+          ]
+        },
+        "brier_12h": {
+          "point": 0.15448818569803083,
+          "ci": [
+            0.14669014436154718,
+            0.16192345618668566
+          ]
+        },
+        "brier_24h": {
+          "point": 0.05749301933592035,
+          "ci": [
+            0.05087737797417969,
+            0.06412785141290443
+          ]
+        },
+        "brier_mean": {
+          "point": 0.1574007851757686,
+          "ci": [
+            0.15222161330709164,
+            0.16267979922647668
+          ]
+        },
+        "c_index": {
+          "point": 0.6301645620745993,
+          "ci": [
+            0.6114663904526882,
+            0.6468884696806261
+          ]
+        },
+        "within_3h": {
+          "point": 0.2014558821100277,
+          "ci": [
+            0.18605030567340947,
+            0.21652464933369403
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 6.0,
+          "ci": [
+            6.0,
+            6.0
+          ]
+        }
+      }
+    },
+    "differences": {
+      "histgb_sentinel_minus_histgb_base": {
+        "brier_6h": {
+          "point": -0.04194563158389772,
+          "ci": [
+            -0.05228377513498429,
+            -0.03245582024969388
+          ]
+        },
+        "brier_12h": {
+          "point": -0.04502422078062257,
+          "ci": [
+            -0.05439465749896187,
+            -0.03579932142636702
+          ]
+        },
+        "brier_24h": {
+          "point": -0.022595358093674016,
+          "ci": [
+            -0.02875041215366948,
+            -0.01665275235998015
+          ]
+        },
+        "brier_mean": {
+          "point": -0.03652173681939812,
+          "ci": [
+            -0.04380138362572668,
+            -0.030031139753603088
+          ]
+        },
+        "c_index": {
+          "point": 0.01384519676535445,
+          "ci": [
+            0.004198318639524848,
+            0.02479916939264417
+          ]
+        },
+        "within_3h": {
+          "point": 0.13611022102822357,
+          "ci": [
+            0.11012745848478164,
+            0.16455778506228796
+          ]
+        },
+        "median_abs_error_h": {
+          "point": -1.0,
+          "ci": [
+            -1.0,
+            -1.0
+          ]
+        }
+      },
+      "km_minus_histgb_base": {
+        "brier_6h": {
+          "point": 0.08695902261569849,
+          "ci": [
+            0.07682148898334136,
+            0.09679438975764096
+          ]
+        },
+        "brier_12h": {
+          "point": 0.027604425300343266,
+          "ci": [
+            0.019949895375980863,
+            0.035264559689756225
+          ]
+        },
+        "brier_24h": {
+          "point": 0.0045327422096893555,
+          "ci": [
+            -0.0011620601409148056,
+            0.009888370604188273
+          ]
+        },
+        "brier_mean": {
+          "point": 0.03969873004191034,
+          "ci": [
+            0.033148517983904016,
+            0.04626758679429046
+          ]
+        },
+        "c_index": {
+          "point": -0.16154882706974183,
+          "ci": [
+            -0.17995982624872292,
+            -0.14338803082938223
+          ]
+        },
+        "within_3h": {
+          "point": -0.3421664434585213,
+          "ci": [
+            -0.3801583207006704,
+            -0.3092295489348595
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 3.0,
+          "ci": [
+            3.0,
+            3.0
+          ]
+        }
+      }
+    }
+  },
+  "val_city": {
+    "unit": "city_episode_id",
+    "n_units": 50,
+    "n_rows": 5888,
+    "n_rows_end_observed": 5201,
+    "n_units_with_censored_rows": 24,
+    "n_resamples": 1000,
+    "seed": 42,
+    "ci_method": "percentile, resampling whole units (episodes) with replacement",
+    "models": {
+      "histgb_base": {
+        "brier_6h": {
+          "point": 0.20067899675059436,
+          "ci": [
+            0.17011374407927035,
+            0.23353575219860015
+          ]
+        },
+        "brier_12h": {
+          "point": 0.14219180518242083,
+          "ci": [
+            0.11032592149133803,
+            0.17747029509846626
+          ]
+        },
+        "brier_24h": {
+          "point": 0.06480931393290287,
+          "ci": [
+            0.044136943490652315,
+            0.09328001715506287
+          ]
+        },
+        "brier_mean": {
+          "point": 0.13589337195530604,
+          "ci": [
+            0.11512947958743737,
+            0.16154482722511465
+          ]
+        },
+        "c_index": {
+          "point": 0.7451123922274813,
+          "ci": [
+            0.7078604853369155,
+            0.7781400312027997
+          ]
+        },
+        "within_3h": {
+          "point": 0.49575085839820554,
+          "ci": [
+            0.41861992594443864,
+            0.5714156197692349
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 4.0,
+          "ci": [
+            3.0,
+            5.0
+          ]
+        }
+      },
+      "histgb_sentinel": {
+        "brier_6h": {
+          "point": 0.15802230271286596,
+          "ci": [
+            0.12508912291241822,
+            0.19405903400557942
+          ]
+        },
+        "brier_12h": {
+          "point": 0.0948714701918152,
+          "ci": [
+            0.06839223421508096,
+            0.12321333096174317
+          ]
+        },
+        "brier_24h": {
+          "point": 0.04052310212386654,
+          "ci": [
+            0.022021741583037883,
+            0.06549321143528757
+          ]
+        },
+        "brier_mean": {
+          "point": 0.09780562500951591,
+          "ci": [
+            0.07893626490736307,
+            0.11890136871297184
+          ]
+        },
+        "c_index": {
+          "point": 0.7699931115745011,
+          "ci": [
+            0.7272694100320565,
+            0.8071591868464225
+          ]
+        },
+        "within_3h": {
+          "point": 0.6352011820143184,
+          "ci": [
+            0.5640768294376732,
+            0.7038909426897824
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 2.0,
+          "ci": [
+            2.0,
+            3.0
+          ]
+        }
+      },
+      "km": {
+        "brier_6h": {
+          "point": 0.26261260488359556,
+          "ci": [
+            0.2402929594336394,
+            0.28146386456254197
+          ]
+        },
+        "brier_12h": {
+          "point": 0.16397131300418558,
+          "ci": [
+            0.1413931234130829,
+            0.18849870802967236
+          ]
+        },
+        "brier_24h": {
+          "point": 0.06768663850948134,
+          "ci": [
+            0.048582562756462944,
+            0.09113117194323153
+          ]
+        },
+        "brier_mean": {
+          "point": 0.16475685213242083,
+          "ci": [
+            0.1507073203026621,
+            0.17910315971590238
+          ]
+        },
+        "c_index": {
+          "point": 0.6029761941723768,
+          "ci": [
+            0.5527259284279583,
+            0.6401576033566351
+          ]
+        },
+        "within_3h": {
+          "point": 0.26881286300649343,
+          "ci": [
+            0.22649621569228004,
+            0.3106541763664262
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 5.0,
+          "ci": [
+            5.0,
+            6.0
+          ]
+        }
+      }
+    },
+    "differences": {
+      "histgb_sentinel_minus_histgb_base": {
+        "brier_6h": {
+          "point": -0.0426566940377284,
+          "ci": [
+            -0.07831459952926399,
+            -0.01050091289908863
+          ]
+        },
+        "brier_12h": {
+          "point": -0.04732033499060563,
+          "ci": [
+            -0.07992900236561803,
+            -0.01804290529801394
+          ]
+        },
+        "brier_24h": {
+          "point": -0.024286211809036333,
+          "ci": [
+            -0.04546807466287935,
+            -0.007154233957792841
+          ]
+        },
+        "brier_mean": {
+          "point": -0.03808774694579013,
+          "ci": [
+            -0.06359183702693122,
+            -0.016135068666498147
+          ]
+        },
+        "c_index": {
+          "point": 0.024880719347019853,
+          "ci": [
+            -0.0037891682673249568,
+            0.05484427677502456
+          ]
+        },
+        "within_3h": {
+          "point": 0.13945032361611287,
+          "ci": [
+            0.05236518337899078,
+            0.23132160904308674
+          ]
+        },
+        "median_abs_error_h": {
+          "point": -2.0,
+          "ci": [
+            -3.0,
+            0.0
+          ]
+        }
+      },
+      "km_minus_histgb_base": {
+        "brier_6h": {
+          "point": 0.061933608133001194,
+          "ci": [
+            0.032500848755284695,
+            0.08905218527855442
+          ]
+        },
+        "brier_12h": {
+          "point": 0.021779507821764743,
+          "ci": [
+            -0.0029769996239118247,
+            0.04426947997760748
+          ]
+        },
+        "brier_24h": {
+          "point": 0.002877324576578466,
+          "ci": [
+            -0.018491355075922082,
+            0.018188933342158316
+          ]
+        },
+        "brier_mean": {
+          "point": 0.028863480177114792,
+          "ci": [
+            0.0063775010190568054,
+            0.04720953253373785
+          ]
+        },
+        "c_index": {
+          "point": -0.14213619805510447,
+          "ci": [
+            -0.19086023865983595,
+            -0.1021967611578191
+          ]
+        },
+        "within_3h": {
+          "point": -0.2269379953917121,
+          "ci": [
+            -0.3140074283476917,
+            -0.13531903367123282
+          ]
+        },
+        "median_abs_error_h": {
+          "point": 1.0,
+          "ci": [
+            0.0,
+            3.0
+          ]
+        }
+      }
+    }
+  },
+  "decision": {
+    "decision": "ADOPT_SENTINEL",
+    "delta_brier_ci_below_zero": true
+  },
+  "test_read": false,
+  "caveat": "Sentinel weather is ERA5 reanalysis (Open-Meteo archive). ERA5 assimilates observations in 12-hour windows, so the value at hour t is partly informed by observations a few hours after t. Any gain is an upper bound for a real-time system, which would only have the analysis or forecast available at t."
+}

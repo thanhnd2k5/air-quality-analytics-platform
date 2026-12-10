@@ -1,0 +1,11 @@
+{
+  "source": "UCI PRSA station weather (TEMP, PRES), hourly mean over the 12 stations present",
+  "window": [
+    "2013-03-01 00:00:00",
+    "2016-12-31 23:00:00"
+  ],
+  "hours_expected": 33648,
+  "missing_rate_pressure": 0.000238,
+  "missing_rate_temperature": 0.000238,
+  "hours_missing_pressure": 8
+}

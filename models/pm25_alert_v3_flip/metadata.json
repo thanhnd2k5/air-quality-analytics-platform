@@ -1,0 +1,343 @@
+{
+  "model_version": "v3_flip",
+  "task": "binary classification — PM2.5(t+1h) >= 115 ug/m3, decided as persistence + learned switch",
+  "family": "histgb",
+  "variant": "p1_nozone",
+  "variant_label": "Phương án 1 (hai mô hình), không vùng",
+  "zone": null,
+  "switch_weight": null,
+  "tau_up": 0.5,
+  "tau_down": 0.6,
+  "alert_threshold": 115.0,
+  "horizon_hours": 1,
+  "feature_set": "base",
+  "feature_cols": [
+    "hour",
+    "month",
+    "day_of_week",
+    "season_code",
+    "station_key",
+    "cluster_id",
+    "pm25_ug_m3",
+    "pm25_lag_1",
+    "pm25_lag_2",
+    "pm25_lag_3",
+    "pm25_lag_6",
+    "pm25_lag_12",
+    "pm25_lag_24",
+    "pm25_roll_mean_6",
+    "pm25_roll_mean_24",
+    "temperature_c",
+    "relative_humidity_pct",
+    "wind_speed_m_s",
+    "temperature_c_lag_1",
+    "relative_humidity_pct_lag_1",
+    "wind_speed_m_s_lag_1",
+    "temperature_c_missing",
+    "relative_humidity_pct_missing",
+    "wind_speed_m_s_missing",
+    "pm25_delta_1",
+    "pm10_ug_m3",
+    "co_ug_m3",
+    "no2_ug_m3",
+    "pm10_ug_m3_lag_1",
+    "pm10_ug_m3_lag_2",
+    "pm10_ug_m3_lag_3",
+    "pm10_ug_m3_lag_6",
+    "co_ug_m3_lag_1",
+    "co_ug_m3_lag_2",
+    "co_ug_m3_lag_3",
+    "co_ug_m3_lag_6",
+    "no2_ug_m3_lag_1",
+    "no2_ug_m3_lag_2",
+    "no2_ug_m3_lag_3",
+    "no2_ug_m3_lag_6",
+    "pm10_ug_m3_missing",
+    "co_ug_m3_missing",
+    "no2_ug_m3_missing",
+    "hours_into_episode",
+    "in_episode_flag",
+    "neighbor_pm25_lag1",
+    "neighbor_pm25_lag3",
+    "neighbor_pm25_mean",
+    "spatial_gradient",
+    "upwind_pm25",
+    "upwind_pm25_lag1",
+    "upwind_minus_local",
+    "upwind_unavailable",
+    "upwind_weak_wind",
+    "pm25_gap_to_threshold",
+    "pm25_delta_3",
+    "pm25_delta_6"
+  ],
+  "flip_extra_features": [
+    "neighbor_pm25_lag1",
+    "neighbor_pm25_lag3",
+    "neighbor_pm25_mean",
+    "spatial_gradient",
+    "upwind_pm25",
+    "upwind_pm25_lag1",
+    "upwind_minus_local",
+    "upwind_unavailable",
+    "upwind_weak_wind",
+    "pm25_gap_to_threshold",
+    "pm25_delta_3",
+    "pm25_delta_6"
+  ],
+  "histgb_params": {
+    "max_depth": 8,
+    "max_iter": 200,
+    "learning_rate": 0.08,
+    "min_samples_leaf": 40,
+    "l2_regularization": 0.1
+  },
+  "logreg_params": {
+    "C": 1.0,
+    "max_iter": 3000
+  },
+  "rules": {
+    "tau": "Joint grid TAU_GRID × TAU_GRID on validation. Highest overall alert F1 (rounded to 6 decimals); ties → smallest |τ_up − 0.5| + |τ_down − 0.5|, then the larger τ_up, then the larger τ_down.",
+    "variant": "Each variant (and each w of P2) gets τ_up/τ_down by TAU_RULE on validation. Eligible: validation F1 ≥ old locked model validation F1 − F1_NON_INFERIORITY. Among eligible ones the highest validation switch-hour accuracy (all switches, rounded to 6 decimals) wins; ties → higher validation F1, then VARIANTS order, then the smaller w. w of P2 / P2-zone is chosen by the same rule inside the variant. Test is not read.",
+    "zone": "On the purged TRAIN rows only. L = the largest 115 − 5k whose [L, 115) holds ≥ 95% of train up-switches; U = the smallest 115 + 5k whose [115, U) holds ≥ 95% of train down-switches (narrowest bounds).",
+    "tree_depth": "Depth of each side's tree chosen on that side's validation rows by average precision of the switch class; ties → the shallower tree.",
+    "level": "Highest validation F1; ties → c closest to 115.",
+    "verdict": "Compare v3_flip with the locked old HistGB on the 2016 H2 test, day-block bootstrap 95% CI. BETTER_BOTH: ΔF1 CI > 0 and Δ switch-hour accuracy CI > 0. BETTER_ON_SWITCH_HOURS: Δ switch-hour accuracy CI > 0 and ΔF1 CI lower bound ≥ −0.005. WORSE: ΔF1 CI upper bound < −0.005 or Δ switch-hour accuracy CI < 0. Otherwise NO_CLEAR_GAIN."
+  },
+  "train_rows": {
+    "up": {
+      "family": "histgb",
+      "n_train": 206862,
+      "train_positive": 6287,
+      "n_iter": 200
+    },
+    "down": {
+      "family": "histgb",
+      "n_train": 69509,
+      "train_positive": 6177,
+      "n_iter": 159
+    }
+  },
+  "purge": {
+    "train": {
+      "rows": 276380,
+      "dropped": 9
+    },
+    "val": {
+      "rows": 47338,
+      "dropped": 12
+    },
+    "test": {
+      "rows": 48781,
+      "dropped": 0
+    }
+  },
+  "selection": [
+    {
+      "name": "variant_p1_nozone",
+      "variant": "p1_nozone",
+      "variant_vi": "Phương án 1 (hai mô hình), không vùng",
+      "family": "histgb",
+      "w": null,
+      "tau_up": 0.5,
+      "tau_down": 0.6,
+      "val_f1": 0.9046642408203771,
+      "val_delta_f1_vs_old_locked": 0.007087590666407406,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.311044776119403,
+      "val_switch_up_accuracy": 0.3341232227488152,
+      "val_switch_down_accuracy": 0.28760529482551145,
+      "val_false_alarms": 799,
+      "val_switch_calls": 808,
+      "train_rows": {
+        "up": 206862,
+        "down": 69509
+      },
+      "best_in_variant": true,
+      "chosen": true
+    },
+    {
+      "name": "variant_p1_zone",
+      "variant": "p1_zone",
+      "variant_vi": "Phương án 1 (hai mô hình), vùng gần ngưỡng",
+      "family": "histgb",
+      "w": null,
+      "tau_up": 0.55,
+      "tau_down": 0.6,
+      "val_f1": 0.9047144092027395,
+      "val_delta_f1_vs_old_locked": 0.007137759048769787,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2782089552238806,
+      "val_switch_up_accuracy": 0.2890995260663507,
+      "val_switch_down_accuracy": 0.26714801444043323,
+      "val_false_alarms": 757,
+      "val_switch_calls": 690,
+      "train_rows": {
+        "up": 59221,
+        "down": 44217
+      },
+      "best_in_variant": true,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_w5",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 5.0,
+      "tau_up": 0.8,
+      "tau_down": 0.85,
+      "val_f1": 0.9034779728386884,
+      "val_delta_f1_vs_old_locked": 0.005901322684718657,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2961194029850746,
+      "val_switch_up_accuracy": 0.3246445497630332,
+      "val_switch_down_accuracy": 0.26714801444043323,
+      "val_false_alarms": 797,
+      "val_switch_calls": 774,
+      "train_rows": {
+        "single": 276371
+      },
+      "best_in_variant": true,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_w10",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 10.0,
+      "tau_up": 0.9,
+      "tau_down": 0.9,
+      "val_f1": 0.9033816425120773,
+      "val_delta_f1_vs_old_locked": 0.005804992358107608,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.28417910447761197,
+      "val_switch_up_accuracy": 0.26066350710900477,
+      "val_switch_down_accuracy": 0.30806257521058966,
+      "val_false_alarms": 693,
+      "val_switch_calls": 717,
+      "train_rows": {
+        "single": 276371
+      },
+      "best_in_variant": false,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_w20",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 20.0,
+      "tau_up": 0.95,
+      "tau_down": 0.95,
+      "val_f1": 0.9029145728643216,
+      "val_delta_f1_vs_old_locked": 0.005337922710351939,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2298507462686567,
+      "val_switch_up_accuracy": 0.20971563981042654,
+      "val_switch_down_accuracy": 0.2503008423586041,
+      "val_false_alarms": 708,
+      "val_switch_calls": 544,
+      "train_rows": {
+        "single": 276371
+      },
+      "best_in_variant": false,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_zone_w5",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 5.0,
+      "tau_up": 0.8,
+      "tau_down": 0.85,
+      "val_f1": 0.9045889732585012,
+      "val_delta_f1_vs_old_locked": 0.0070123231045314816,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2967164179104478,
+      "val_switch_up_accuracy": 0.3447867298578199,
+      "val_switch_down_accuracy": 0.24789410348977137,
+      "val_false_alarms": 816,
+      "val_switch_calls": 764,
+      "train_rows": {
+        "single": 103438
+      },
+      "best_in_variant": true,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_zone_w10",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 10.0,
+      "tau_up": 0.9,
+      "tau_down": 0.9,
+      "val_f1": 0.9046634198412169,
+      "val_delta_f1_vs_old_locked": 0.007086769687247196,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2782089552238806,
+      "val_switch_up_accuracy": 0.2772511848341232,
+      "val_switch_down_accuracy": 0.27918170878459686,
+      "val_false_alarms": 730,
+      "val_switch_calls": 686,
+      "train_rows": {
+        "single": 103438
+      },
+      "best_in_variant": false,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_zone_w20",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 20.0,
+      "tau_up": 0.95,
+      "tau_down": 0.95,
+      "val_f1": 0.9035193362772648,
+      "val_delta_f1_vs_old_locked": 0.005942686123295071,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.22686567164179106,
+      "val_switch_up_accuracy": 0.21208530805687204,
+      "val_switch_down_accuracy": 0.24187725631768953,
+      "val_false_alarms": 715,
+      "val_switch_calls": 527,
+      "train_rows": {
+        "single": 103438
+      },
+      "best_in_variant": false,
+      "chosen": false
+    }
+  ],
+  "interface": {
+    "features": "src.classification.flip.add_flip_features(df, stations, wind)",
+    "load": "src.classification.flip.load_flip_bundle()",
+    "predict": "src.classification.flip.predict_flip(bundle, df) -> (pred, p_switch); outside bundle['zone'] p_switch = 0 and pred = s_t",
+    "state": "s_t = 1[pm25_ug_m3 >= 115]",
+    "p2_down_side": "for P2 bundle['down'] is ComplementModel(model): P(switch down) = 1 − P(alert)"
+  },
+  "sources": {
+    "matrix": "artifacts/forecasting/feature_matrix_v2.parquet",
+    "stations": "data/raw/reference/stations.csv",
+    "wind": "artifacts/forecasting/upwind_poc/wind_panel.parquet"
+  },
+  "created_at": "2026-12-10T17:59:36Z",
+  "train_fraction": 1.0,
+  "test_scored": true,
+  "test_metrics": {
+    "f1": 0.9277685880307079,
+    "precision": 0.9166876204844523,
+    "recall": 0.9391207281470033,
+    "false_alarms": 994,
+    "onsets_detected": 392,
+    "onsets": 1000,
+    "switch_accuracy": 0.3261630815407704,
+    "switch_up_accuracy": 0.392,
+    "switch_down_accuracy": 0.2602602602602603,
+    "stay_accuracy": 0.9923902355606857
+  },
+  "verdict": "BETTER_ON_SWITCH_HOURS",
+  "test_scored_at": "2026-12-10T18:08:39Z"
+}

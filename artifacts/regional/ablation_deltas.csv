@@ -1,0 +1,19 @@
+horizon_h,comparison,delta_average_precision,ci95_low,ci95_high,share_resamples_positive
+6,base+near vs base,0.09073,0.05584,0.14056,1.0
+6,base+far vs base,0.06502,0.03097,0.10333,1.0
+6,base+near+far vs base,0.09165,0.05741,0.14007,1.0
+6,base+near+far vs base+near,0.00092,-0.00679,0.00905,0.594
+6,base+bjc vs base,0.06032,0.03293,0.09744,1.0
+6,base+bjc+near+far vs base+bjc,0.03316,0.01274,0.05845,1.0
+12,base+near vs base,0.14706,0.08892,0.19994,1.0
+12,base+far vs base,0.18482,0.11652,0.25018,1.0
+12,base+near+far vs base,0.18788,0.11762,0.25981,1.0
+12,base+near+far vs base+near,0.04082,0.01858,0.06764,1.0
+12,base+bjc vs base,0.0806,0.03306,0.11965,1.0
+12,base+bjc+near+far vs base+bjc,0.10658,0.05958,0.16124,1.0
+24,base+near vs base,0.12901,0.07396,0.18367,1.0
+24,base+far vs base,0.24451,0.16474,0.3079,1.0
+24,base+near+far vs base,0.23221,0.15427,0.30253,1.0
+24,base+near+far vs base+near,0.1032,0.04335,0.1657,1.0
+24,base+bjc vs base,0.02135,-0.03548,0.07338,0.765
+24,base+bjc+near+far vs base+bjc,0.21949,0.14293,0.29849,1.0

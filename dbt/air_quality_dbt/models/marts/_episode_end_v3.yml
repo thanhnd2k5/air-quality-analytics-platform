@@ -1,0 +1,74 @@
+version: 2
+
+# H3b (plan v3 §5b). Tag v3_alerts. Singular tests: tests/mart_episode_end_v3_*.sql.
+# Build and test only this node:
+#   dbt run --select mart_episode_end_v3 / dbt test --select mart_episode_end_v3
+
+models:
+  - name: mart_episode_end_v3
+    description: >
+      Expected hours until PM2.5 at a station drops below 115 µg/m³, per station × hour t of the
+      test half-year (2016 H2) with the H1 causal PM2.5 ≥ 115. Main model: discrete-time HistGB
+      (P(ended within 1, 2, 3, 6, 12, 24, 48 h), forced monotone); baseline: Kaplan–Meier by hours
+      so far and season. Uniqueness: tests/mart_episode_end_v3_grain_unique.sql. Rules:
+      tests/mart_episode_end_v3_consistency.sql. Numbers vs the artifacts:
+      scripts/check_mart_episode_end.py.
+    config:
+      tags: ['v3_alerts']
+    columns:
+      - name: station_key
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+          - relationships:
+              to: ref('dim_station')
+              field: station_key
+              config: {tags: ['v3_alerts']}
+      - name: event_time_local
+        description: Hour t (Asia/Shanghai local time, no tz). Every input is read at t or earlier.
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: split
+        tests:
+          - accepted_values:
+              values: [test]
+              config: {tags: ['v3_alerts']}
+      - name: in_episode
+        description: True when the run of hours ≥ 115 has lasted ≥ 3 hours at t.
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: hours_so_far
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: pm25_used
+        description: H1 causal PM2.5 (observed, or the virtual-station value where the causal detector fired).
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: substituted
+        tests:
+          - not_null:
+              config: {tags: ['v3_alerts']}
+      - name: main_model
+        tests:
+          - accepted_values:
+              values: [histgb, rsf]
+              config: {tags: ['v3_alerts']}
+      - name: reason_group
+        description: Feature group with the largest effect on the expected remaining hours at t (sentinel_nw = north-west sentinel weather, H3a, from round 2).
+        tests:
+          - accepted_values:
+              values: [duration, level, momentum, wind, weather_other, neighbours_upwind, calendar, sentinel_nw]
+              config: {tags: ['v3_alerts']}
+      - name: censor_reason
+        tests:
+          - accepted_values:
+              values: [missing, split_end]
+              config: {tags: ['v3_alerts']}
+      - name: pred_median_h
+        description: First whole hour where P(ended) ≥ 0.5 (capped at 48, see pred_median_beyond).
+      - name: actual_remaining_h
+        description: Observed hours until the first hour < 115; NULL when censored.

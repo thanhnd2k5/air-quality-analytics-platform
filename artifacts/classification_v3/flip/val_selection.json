@@ -1,0 +1,490 @@
+{
+  "variant_rule": "Each variant (and each w of P2) gets τ_up/τ_down by TAU_RULE on validation. Eligible: validation F1 ≥ old locked model validation F1 − F1_NON_INFERIORITY. Among eligible ones the highest validation switch-hour accuracy (all switches, rounded to 6 decimals) wins; ties → higher validation F1, then VARIANTS order, then the smaller w. w of P2 / P2-zone is chosen by the same rule inside the variant. Test is not read.",
+  "tau_rule": "Joint grid TAU_GRID × TAU_GRID on validation. Highest overall alert F1 (rounded to 6 decimals); ties → smallest |τ_up − 0.5| + |τ_down − 0.5|, then the larger τ_up, then the larger τ_down.",
+  "tau_grid": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    0.97,
+    0.98,
+    0.99
+  ],
+  "switch_weight_grid": [
+    5.0,
+    10.0,
+    20.0
+  ],
+  "main_family": "histgb",
+  "old_locked_val_f1": 0.8975766501539697,
+  "f1_margin": 0.005,
+  "candidates": [
+    {
+      "name": "variant_p1_nozone",
+      "variant": "p1_nozone",
+      "variant_vi": "Phương án 1 (hai mô hình), không vùng",
+      "family": "histgb",
+      "w": null,
+      "tau_up": 0.5,
+      "tau_down": 0.6,
+      "val_f1": 0.9046642408203771,
+      "val_delta_f1_vs_old_locked": 0.007087590666407406,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.311044776119403,
+      "val_switch_up_accuracy": 0.3341232227488152,
+      "val_switch_down_accuracy": 0.28760529482551145,
+      "val_false_alarms": 799,
+      "val_switch_calls": 808,
+      "train_rows": {
+        "up": 206862,
+        "down": 69509
+      },
+      "best_in_variant": true,
+      "chosen": true
+    },
+    {
+      "name": "variant_p1_zone",
+      "variant": "p1_zone",
+      "variant_vi": "Phương án 1 (hai mô hình), vùng gần ngưỡng",
+      "family": "histgb",
+      "w": null,
+      "tau_up": 0.55,
+      "tau_down": 0.6,
+      "val_f1": 0.9047144092027395,
+      "val_delta_f1_vs_old_locked": 0.007137759048769787,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2782089552238806,
+      "val_switch_up_accuracy": 0.2890995260663507,
+      "val_switch_down_accuracy": 0.26714801444043323,
+      "val_false_alarms": 757,
+      "val_switch_calls": 690,
+      "train_rows": {
+        "up": 59221,
+        "down": 44217
+      },
+      "best_in_variant": true,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_w5",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 5.0,
+      "tau_up": 0.8,
+      "tau_down": 0.85,
+      "val_f1": 0.9034779728386884,
+      "val_delta_f1_vs_old_locked": 0.005901322684718657,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2961194029850746,
+      "val_switch_up_accuracy": 0.3246445497630332,
+      "val_switch_down_accuracy": 0.26714801444043323,
+      "val_false_alarms": 797,
+      "val_switch_calls": 774,
+      "train_rows": {
+        "single": 276371
+      },
+      "best_in_variant": true,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_w10",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 10.0,
+      "tau_up": 0.9,
+      "tau_down": 0.9,
+      "val_f1": 0.9033816425120773,
+      "val_delta_f1_vs_old_locked": 0.005804992358107608,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.28417910447761197,
+      "val_switch_up_accuracy": 0.26066350710900477,
+      "val_switch_down_accuracy": 0.30806257521058966,
+      "val_false_alarms": 693,
+      "val_switch_calls": 717,
+      "train_rows": {
+        "single": 276371
+      },
+      "best_in_variant": false,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_w20",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 20.0,
+      "tau_up": 0.95,
+      "tau_down": 0.95,
+      "val_f1": 0.9029145728643216,
+      "val_delta_f1_vs_old_locked": 0.005337922710351939,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2298507462686567,
+      "val_switch_up_accuracy": 0.20971563981042654,
+      "val_switch_down_accuracy": 0.2503008423586041,
+      "val_false_alarms": 708,
+      "val_switch_calls": 544,
+      "train_rows": {
+        "single": 276371
+      },
+      "best_in_variant": false,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_zone_w5",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 5.0,
+      "tau_up": 0.8,
+      "tau_down": 0.85,
+      "val_f1": 0.9045889732585012,
+      "val_delta_f1_vs_old_locked": 0.0070123231045314816,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2967164179104478,
+      "val_switch_up_accuracy": 0.3447867298578199,
+      "val_switch_down_accuracy": 0.24789410348977137,
+      "val_false_alarms": 816,
+      "val_switch_calls": 764,
+      "train_rows": {
+        "single": 103438
+      },
+      "best_in_variant": true,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_zone_w10",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 10.0,
+      "tau_up": 0.9,
+      "tau_down": 0.9,
+      "val_f1": 0.9046634198412169,
+      "val_delta_f1_vs_old_locked": 0.007086769687247196,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2782089552238806,
+      "val_switch_up_accuracy": 0.2772511848341232,
+      "val_switch_down_accuracy": 0.27918170878459686,
+      "val_false_alarms": 730,
+      "val_switch_calls": 686,
+      "train_rows": {
+        "single": 103438
+      },
+      "best_in_variant": false,
+      "chosen": false
+    },
+    {
+      "name": "variant_p2_zone_w20",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 20.0,
+      "tau_up": 0.95,
+      "tau_down": 0.95,
+      "val_f1": 0.9035193362772648,
+      "val_delta_f1_vs_old_locked": 0.005942686123295071,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.22686567164179106,
+      "val_switch_up_accuracy": 0.21208530805687204,
+      "val_switch_down_accuracy": 0.24187725631768953,
+      "val_false_alarms": 715,
+      "val_switch_calls": 527,
+      "train_rows": {
+        "single": 103438
+      },
+      "best_in_variant": false,
+      "chosen": false
+    }
+  ],
+  "best_in_variant": {
+    "p1_nozone": {
+      "name": "variant_p1_nozone",
+      "variant": "p1_nozone",
+      "variant_vi": "Phương án 1 (hai mô hình), không vùng",
+      "family": "histgb",
+      "w": null,
+      "tau_up": 0.5,
+      "tau_down": 0.6,
+      "val_f1": 0.9046642408203771,
+      "val_delta_f1_vs_old_locked": 0.007087590666407406,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.311044776119403,
+      "val_switch_up_accuracy": 0.3341232227488152,
+      "val_switch_down_accuracy": 0.28760529482551145,
+      "val_false_alarms": 799,
+      "val_switch_calls": 808,
+      "train_rows": {
+        "up": 206862,
+        "down": 69509
+      }
+    },
+    "p1_zone": {
+      "name": "variant_p1_zone",
+      "variant": "p1_zone",
+      "variant_vi": "Phương án 1 (hai mô hình), vùng gần ngưỡng",
+      "family": "histgb",
+      "w": null,
+      "tau_up": 0.55,
+      "tau_down": 0.6,
+      "val_f1": 0.9047144092027395,
+      "val_delta_f1_vs_old_locked": 0.007137759048769787,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2782089552238806,
+      "val_switch_up_accuracy": 0.2890995260663507,
+      "val_switch_down_accuracy": 0.26714801444043323,
+      "val_false_alarms": 757,
+      "val_switch_calls": 690,
+      "train_rows": {
+        "up": 59221,
+        "down": 44217
+      }
+    },
+    "p2": {
+      "name": "variant_p2_w5",
+      "variant": "p2",
+      "variant_vi": "Phương án 2 (một mô hình, tăng trọng số giờ đổi)",
+      "family": "histgb",
+      "w": 5.0,
+      "tau_up": 0.8,
+      "tau_down": 0.85,
+      "val_f1": 0.9034779728386884,
+      "val_delta_f1_vs_old_locked": 0.005901322684718657,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2961194029850746,
+      "val_switch_up_accuracy": 0.3246445497630332,
+      "val_switch_down_accuracy": 0.26714801444043323,
+      "val_false_alarms": 797,
+      "val_switch_calls": 774,
+      "train_rows": {
+        "single": 276371
+      }
+    },
+    "p2_zone": {
+      "name": "variant_p2_zone_w5",
+      "variant": "p2_zone",
+      "variant_vi": "Phương án 2, vùng gần ngưỡng",
+      "family": "histgb",
+      "w": 5.0,
+      "tau_up": 0.8,
+      "tau_down": 0.85,
+      "val_f1": 0.9045889732585012,
+      "val_delta_f1_vs_old_locked": 0.0070123231045314816,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2967164179104478,
+      "val_switch_up_accuracy": 0.3447867298578199,
+      "val_switch_down_accuracy": 0.24789410348977137,
+      "val_false_alarms": 816,
+      "val_switch_calls": 764,
+      "train_rows": {
+        "single": 103438
+      }
+    }
+  },
+  "chosen": {
+    "name": "variant_p1_nozone",
+    "variant": "p1_nozone",
+    "variant_vi": "Phương án 1 (hai mô hình), không vùng",
+    "family": "histgb",
+    "w": null,
+    "tau_up": 0.5,
+    "tau_down": 0.6,
+    "val_f1": 0.9046642408203771,
+    "val_delta_f1_vs_old_locked": 0.007087590666407406,
+    "eligible_f1": true,
+    "val_switch_accuracy": 0.311044776119403,
+    "val_switch_up_accuracy": 0.3341232227488152,
+    "val_switch_down_accuracy": 0.28760529482551145,
+    "val_false_alarms": 799,
+    "val_switch_calls": 808,
+    "train_rows": {
+      "up": 206862,
+      "down": 69509
+    }
+  },
+  "chosen_variant": "p1_nozone",
+  "chosen_switch_weight": null,
+  "chosen_family": "histgb",
+  "zone": {
+    "rule": "On the purged TRAIN rows only. L = the largest 115 − 5k whose [L, 115) holds ≥ 95% of train up-switches; U = the smallest 115 + 5k whose [115, U) holds ≥ 95% of train down-switches (narrowest bounds).",
+    "bounds": [
+      65.0,
+      195.0
+    ],
+    "applied": false
+  },
+  "reference_families": [
+    {
+      "name": "flip_logreg",
+      "variant": "p1_nozone",
+      "variant_vi": "Phương án 1 (hai mô hình), không vùng",
+      "family": "logreg",
+      "w": null,
+      "tau_up": 0.4,
+      "tau_down": 0.6,
+      "val_f1": 0.9038461538461539,
+      "val_delta_f1_vs_old_locked": 0.006269503692184153,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.2949253731343284,
+      "val_switch_up_accuracy": 0.3862559241706161,
+      "val_switch_down_accuracy": 0.20216606498194944,
+      "val_false_alarms": 900,
+      "val_switch_calls": 783,
+      "train_rows": {
+        "up": 206862,
+        "down": 69509
+      },
+      "info": {
+        "up": {
+          "family": "logreg",
+          "n_train": 206862,
+          "train_positive": 6287
+        },
+        "down": {
+          "family": "logreg",
+          "n_train": 69509,
+          "train_positive": 6177
+        }
+      }
+    },
+    {
+      "name": "flip_tree",
+      "variant": "p1_nozone",
+      "variant_vi": "Phương án 1 (hai mô hình), không vùng",
+      "family": "tree",
+      "w": null,
+      "tau_up": 0.45,
+      "tau_down": 0.65,
+      "val_f1": 0.897687181497452,
+      "val_delta_f1_vs_old_locked": 0.00011053134348226745,
+      "eligible_f1": true,
+      "val_switch_accuracy": 0.20417910447761195,
+      "val_switch_up_accuracy": 0.29739336492890994,
+      "val_switch_down_accuracy": 0.1095066185318893,
+      "val_false_alarms": 957,
+      "val_switch_calls": 575,
+      "train_rows": {
+        "up": 206862,
+        "down": 69509
+      },
+      "info": {
+        "up": {
+          "family": "tree",
+          "n_train": 206862,
+          "train_positive": 6287,
+          "depth_search_val": [
+            {
+              "max_depth": 3,
+              "val_average_precision": 0.30909751434001465
+            },
+            {
+              "max_depth": 4,
+              "val_average_precision": 0.35573089114435097
+            },
+            {
+              "max_depth": 5,
+              "val_average_precision": 0.3762822621294977
+            },
+            {
+              "max_depth": 6,
+              "val_average_precision": 0.39572322219889805
+            },
+            {
+              "max_depth": 8,
+              "val_average_precision": 0.4029628717187634
+            },
+            {
+              "max_depth": 10,
+              "val_average_precision": 0.40082335306964095
+            }
+          ],
+          "tree_depth": 8
+        },
+        "down": {
+          "family": "tree",
+          "n_train": 69509,
+          "train_positive": 6177,
+          "depth_search_val": [
+            {
+              "max_depth": 3,
+              "val_average_precision": 0.3687251029873133
+            },
+            {
+              "max_depth": 4,
+              "val_average_precision": 0.42089199886423795
+            },
+            {
+              "max_depth": 5,
+              "val_average_precision": 0.44830101028564545
+            },
+            {
+              "max_depth": 6,
+              "val_average_precision": 0.4713470340408573
+            },
+            {
+              "max_depth": 8,
+              "val_average_precision": 0.4837557703533833
+            },
+            {
+              "max_depth": 10,
+              "val_average_precision": 0.4842332396524542
+            }
+          ],
+          "tree_depth": 10
+        }
+      }
+    }
+  ],
+  "tree_depth_rule": "Depth of each side's tree chosen on that side's validation rows by average precision of the switch class; ties → the shallower tree.",
+  "level_rule": {
+    "rule": "Highest validation F1; ties → c closest to 115.",
+    "grid": [
+      90,
+      95,
+      100,
+      105,
+      108,
+      110,
+      112,
+      115,
+      118,
+      120,
+      125,
+      130
+    ],
+    "cut": 115.0,
+    "val_f1": 0.8879223820675811
+  },
+  "old_purged_refit_cutoff": 0.5,
+  "purge": {
+    "train": {
+      "rows": 276380,
+      "dropped": 9
+    },
+    "val": {
+      "rows": 47338,
+      "dropped": 12
+    },
+    "test": {
+      "rows": 48781,
+      "dropped": 0
+    }
+  },
+  "feature_set": "base"
+}

@@ -1,0 +1,41 @@
+task,horizon_or_metric,base,sentinel,delta,ci_lo,ci_hi,ci_method,split,decision
+H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, all",0.311044776119403,0.2591044776119403,-0.051940298507462734,-0.07602072923583972,-0.028133870944963092,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, up",0.3341232227488152,0.33175355450236965,-0.002369668246445522,-0.03156471795166457,0.027533936714031766,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, down",0.28760529482551145,0.18531889290012032,-0.10228640192539112,-0.13517282174857875,-0.06859172015808854,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),h=1 · F1,0.9046642408203771,0.9022546506277526,-0.0024095901926245444,-0.006420033458642393,0.0011744420144897542,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),h=1 · false alarms,799.0,871.0,72.0,27.0,116.0,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),h=1 · onsets detected,282.0,280.0,-2.0,-26.024999999999977,23.0,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch AP, up",0.46293547233595617,0.47639163468793216,0.013456162351975998,,,none (point),val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch AP, down",0.5750699570778675,0.5411239386883442,-0.03394601838952327,,,none (point),val,KEEP_BASE
+H3b episode end (station episodes),brier_6h,0.1732621278776562,0.1313164962937585,-0.04194563158389772,-0.05228377513498429,-0.03245582024969388,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_12h,0.12688376039768756,0.08185953961706499,-0.04502422078062257,-0.05439465749896187,-0.03579932142636702,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_24h,0.052960277126231,0.030364919032556982,-0.022595358093674016,-0.02875041215366948,-0.01665275235998015,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_mean,0.11770205513385827,0.08118031831446015,-0.03652173681939812,-0.04380138362572668,-0.030031139753603088,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),c_index,0.7917133891443411,0.8055585859096955,0.01384519676535445,0.004198318639524848,0.02479916939264417,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),median_abs_error_h,3.0,2.0,-1.0,-1.0,-1.0,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),within_3h,0.5436223255685491,0.6797325465967726,0.13611022102822357,0.11012745848478164,0.16455778506228796,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_6h,0.20067899675059436,0.15802230271286596,-0.0426566940377284,-0.07831459952926399,-0.01050091289908863,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_12h,0.14219180518242083,0.0948714701918152,-0.04732033499060563,-0.07992900236561803,-0.01804290529801394,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_24h,0.06480931393290287,0.04052310212386654,-0.024286211809036333,-0.04546807466287935,-0.007154233957792841,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_mean,0.13589337195530604,0.09780562500951591,-0.03808774694579013,-0.06359183702693122,-0.016135068666498147,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),c_index,0.7451123922274813,0.7699931115745011,0.024880719347019853,-0.0037891682673249568,0.05484427677502456,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),median_abs_error_h,4.0,2.0,-2.0,-3.0,0.0,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),within_3h,0.49575085839820554,0.6352011820143184,0.13945032361611287,0.05236518337899078,0.23132160904308674,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_6h,0.1816316437592083,0.17265105556192695,-0.008980588197281342,-0.017702457409554062,-0.0012267963837158098,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),brier_12h,0.13380662106883356,0.11711519795200576,-0.016691423116827808,-0.026642776280982414,-0.006774547440448096,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),brier_24h,0.08456696678188326,0.06770532913737137,-0.016861637644511887,-0.024794251459906342,-0.008915192816590064,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),brier_mean,0.13333507720330837,0.11915719421710136,-0.014177882986207008,-0.02211645824823706,-0.006862922987815717,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),c_index,0.7825380498170392,0.7855205008895335,0.0029824510724942854,-0.006749180220674532,0.013444180423630266,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),median_abs_error_h,3.0,3.0,0.0,-1.0,0.0,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),within_3h,0.5318397313315169,0.5831690256234342,0.05132929429191735,0.027734847569391523,0.07514146271722578,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_6h,0.2048015845055021,0.19093079015718356,-0.013870794348318533,-0.039391206627218685,0.013030583066061962,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_12h,0.15612763686992287,0.13252307034569927,-0.023604566524223602,-0.05413686702734707,0.012665329523611013,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_24h,0.1029770895882482,0.07787404346590888,-0.02510304612233931,-0.04733111901551858,-0.00010280559939254467,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_mean,0.15463543698789103,0.13377596798959723,-0.0208594689982938,-0.044313011625775715,0.006806987712021648,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),c_index,0.7243547881559018,0.7453943945634792,0.021039606407577405,-0.004166228681664892,0.04846049837388905,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),median_abs_error_h,4.0,3.0,-1.0,-2.0,0.0,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),within_3h,0.4927827887336567,0.5528049554137102,0.0600221666800535,-0.008495910271925746,0.12253138557639169,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 1 h earlier",0.11770205513385827,0.08186714474384019,-0.035834910390018085,,,none (point),val,not used for the decision
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 3 h earlier",0.11770205513385827,0.08121777270136528,-0.03648428243249299,,,none (point),val,not used for the decision
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 6 h earlier",0.11770205513385827,0.08628343328763573,-0.031418621846222544,,,none (point),val,not used for the decision
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 12 h earlier",0.11770205513385827,0.09829350596609483,-0.01940854916776344,,,none (point),val,not used for the decision

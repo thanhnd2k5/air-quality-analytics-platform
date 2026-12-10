@@ -1,0 +1,88 @@
+{
+  "created_at": "2026-12-10T18:44:02Z",
+  "note": "Validation only, not part of the decision: the same +sentinel fit with the sentinel\n    and Beijing series read k hours earlier (features at t from hours ≤ t − k).\n\n    Asks how much of the gain survives if the reanalysis value at t carried a few hours\n    of look-ahead (ERA5 12-hour assimilation window; UCI vs ERA5 time stamps).",
+  "lag_0_from_val_decision": 0.08118031831446015,
+  "base_val_brier_mean": 0.11770205513385827,
+  "lags": {
+    "1": {
+      "val_station": {
+        "brier_6h": 0.13200116211768492,
+        "brier_12h": 0.08203940548889559,
+        "brier_24h": 0.03156086662494003,
+        "brier_mean": 0.08186714474384019,
+        "c_index": 0.8097275722196281,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.6803506805866414
+      },
+      "val_city": {
+        "brier_6h": 0.15671142482790854,
+        "brier_12h": 0.09607664608928036,
+        "brier_24h": 0.042331981727514026,
+        "brier_mean": 0.09837335088156764,
+        "c_index": 0.7779120082689553,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.6317458746390366
+      }
+    },
+    "3": {
+      "val_station": {
+        "brier_6h": 0.13329470602229335,
+        "brier_12h": 0.0791308890736023,
+        "brier_24h": 0.03122772300820018,
+        "brier_mean": 0.08121777270136528,
+        "c_index": 0.813782537095669,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.6851184262465176
+      },
+      "val_city": {
+        "brier_6h": 0.15753418891545792,
+        "brier_12h": 0.09564930953985185,
+        "brier_24h": 0.04355766424575874,
+        "brier_mean": 0.09891372090035616,
+        "c_index": 0.779620959858694,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.6412091872047937
+      }
+    },
+    "6": {
+      "val_station": {
+        "brier_6h": 0.13232931900245043,
+        "brier_12h": 0.08977433403270761,
+        "brier_24h": 0.03674664682774916,
+        "brier_mean": 0.08628343328763573,
+        "c_index": 0.8096803948591663,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.667889904751846
+      },
+      "val_city": {
+        "brier_6h": 0.15096492725728683,
+        "brier_12h": 0.10268701957407249,
+        "brier_24h": 0.04732144643722593,
+        "brier_mean": 0.10032446442286175,
+        "c_index": 0.7793578595424527,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.6347519373491411
+      }
+    },
+    "12": {
+      "val_station": {
+        "brier_6h": 0.15831179535668247,
+        "brier_12h": 0.0968661293239568,
+        "brier_24h": 0.03970259321764527,
+        "brier_mean": 0.09829350596609483,
+        "c_index": 0.8071528986080464,
+        "median_abs_error_h": 2.0,
+        "within_3h": 0.6242403995581471
+      },
+      "val_city": {
+        "brier_6h": 0.17790840672152705,
+        "brier_12h": 0.11232935114781359,
+        "brier_24h": 0.052552443731150734,
+        "brier_mean": 0.11426340053349714,
+        "c_index": 0.7773396333578364,
+        "median_abs_error_h": 3.0,
+        "within_3h": 0.5908671944036127
+      }
+    }
+  }
+}

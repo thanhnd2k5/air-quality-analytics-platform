@@ -1,0 +1,9 @@
+name,variant,variant_vi,family,w,tau_up,tau_down,val_f1,val_delta_f1_vs_old_locked,eligible_f1,val_switch_accuracy,val_switch_up_accuracy,val_switch_down_accuracy,val_false_alarms,val_switch_calls,best_in_variant,chosen
+variant_p1_nozone,p1_nozone,"Phương án 1 (hai mô hình), không vùng",histgb,,0.5,0.6,0.9046642408203771,0.007087590666407406,True,0.311044776119403,0.3341232227488152,0.28760529482551145,799,808,True,True
+variant_p1_zone,p1_zone,"Phương án 1 (hai mô hình), vùng gần ngưỡng",histgb,,0.55,0.6,0.9047144092027395,0.007137759048769787,True,0.2782089552238806,0.2890995260663507,0.26714801444043323,757,690,True,False
+variant_p2_w5,p2,"Phương án 2 (một mô hình, tăng trọng số giờ đổi)",histgb,5.0,0.8,0.85,0.9034779728386884,0.005901322684718657,True,0.2961194029850746,0.3246445497630332,0.26714801444043323,797,774,True,False
+variant_p2_w10,p2,"Phương án 2 (một mô hình, tăng trọng số giờ đổi)",histgb,10.0,0.9,0.9,0.9033816425120773,0.005804992358107608,True,0.28417910447761197,0.26066350710900477,0.30806257521058966,693,717,False,False
+variant_p2_w20,p2,"Phương án 2 (một mô hình, tăng trọng số giờ đổi)",histgb,20.0,0.95,0.95,0.9029145728643216,0.005337922710351939,True,0.2298507462686567,0.20971563981042654,0.2503008423586041,708,544,False,False
+variant_p2_zone_w5,p2_zone,"Phương án 2, vùng gần ngưỡng",histgb,5.0,0.8,0.85,0.9045889732585012,0.0070123231045314816,True,0.2967164179104478,0.3447867298578199,0.24789410348977137,816,764,True,False
+variant_p2_zone_w10,p2_zone,"Phương án 2, vùng gần ngưỡng",histgb,10.0,0.9,0.9,0.9046634198412169,0.007086769687247196,True,0.2782089552238806,0.2772511848341232,0.27918170878459686,730,686,False,False
+variant_p2_zone_w20,p2_zone,"Phương án 2, vùng gần ngưỡng",histgb,20.0,0.95,0.95,0.9035193362772648,0.005942686123295071,True,0.22686567164179106,0.21208530805687204,0.24187725631768953,715,527,False,False

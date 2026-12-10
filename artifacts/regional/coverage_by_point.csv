@@ -1,0 +1,9 @@
+point_code,point_name,point_name_vi,ring,optional,latitude,longitude,distance_km,bearing_deg,role,hours_expected,hours_returned,missing_rate_pressure_msl,missing_rate_temperature_2m,missing_rate_dew_point_2m,missing_rate_relative_humidity_2m,missing_rate_wind_speed_10m,missing_rate_wind_direction_10m,missing_rate_precipitation,missing_rate_boundary_layer_height,missing_rate_any_var
+zjk,Zhangjiakou,Trương Gia Khẩu,near,False,40.77,114.88,161.1,307.4,Đón không khí lạnh,35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+bd,Baoding,Bảo Định,near,False,38.87,115.46,140.2,215.5,Hướng khói bụi thổi lên,35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+tj,Tianjin,Thiên Tân,near,False,39.13,117.2,109.7,141.0,Hướng gió ẩm,35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+cd,Chengde,Thừa Đức,near,True,40.95,117.96,176.3,48.0,Không khí lạnh đi đường đông bắc,35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+hh,Hohhot,Hohhot,far,False,40.84,111.75,407.5,286.4,Thấy không khí lạnh sớm hơn,35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+eh,Erenhot,Erenhot,far,False,43.65,111.98,555.0,320.1,"Thấy không khí lạnh sớm nhất, cho tầm 24 giờ",35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+sjz,Shijiazhuang,Thạch Gia Trang,far,True,38.04,114.51,263.6,218.9,"Vùng công nghiệp, nguồn khói bụi",35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+bjc,Beijing centre,Trung tâm Bắc Kinh,control,False,39.9,116.4,0.0,0.0,Đối chứng: cùng nguồn ERA5 nhưng ngay tại Bắc Kinh,35064,35064,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

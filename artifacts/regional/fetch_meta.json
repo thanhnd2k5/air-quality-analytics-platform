@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-12-10T19:51:17Z",
+  "source": "Open-Meteo historical archive (ERA5 family reanalysis)",
+  "start_date": "2013-03-01",
+  "end_date": "2017-02-28",
+  "timezone": "Asia/Shanghai",
+  "hourly_variables": [
+    "pressure_msl",
+    "temperature_2m",
+    "dew_point_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "precipitation",
+    "boundary_layer_height"
+  ],
+  "points": [
+    {
+      "point_code": "zjk",
+      "returned_latitude": 40.738136,
+      "returned_longitude": 114.893616,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:27:00Z"
+    },
+    {
+      "point_code": "bd",
+      "returned_latitude": 38.84007,
+      "returned_longitude": 115.45082,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:27:10Z"
+    },
+    {
+      "point_code": "tj",
+      "returned_latitude": 39.121265,
+      "returned_longitude": 117.1978,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:28:04Z"
+    },
+    {
+      "point_code": "cd",
+      "returned_latitude": 40.94903,
+      "returned_longitude": 117.94872,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:28:14Z"
+    },
+    {
+      "point_code": "hh",
+      "returned_latitude": 40.808434,
+      "returned_longitude": 111.732956,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:28:25Z"
+    },
+    {
+      "point_code": "eh",
+      "returned_latitude": 43.620384,
+      "returned_longitude": 111.95783,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:28:35Z"
+    },
+    {
+      "point_code": "sjz",
+      "returned_latitude": 38.066784,
+      "returned_longitude": 114.46837,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:28:48Z"
+    },
+    {
+      "point_code": "bjc",
+      "returned_latitude": 39.89455,
+      "returned_longitude": 116.35983,
+      "timezone": "Asia/Shanghai",
+      "units": {
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "ms",
+        "precipitation_unit": "mm",
+        "hourly.time": "iso8601",
+        "hourly.pressure_msl": "hPa",
+        "hourly.temperature_2m": "°C",
+        "hourly.dew_point_2m": "°C",
+        "hourly.relative_humidity_2m": "%",
+        "hourly.wind_speed_10m": "m/s",
+        "hourly.wind_direction_10m": "°",
+        "hourly.precipitation": "mm",
+        "hourly.boundary_layer_height": "m"
+      },
+      "request_time": "2026-12-10T17:58:11Z"
+    }
+  ],
+  "rows": 280512,
+  "requests_made_this_run": 0,
+  "parquet": "data/external/regional/regional_weather.parquet",
+  "run_seconds": 1.3
+}

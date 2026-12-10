@@ -1,0 +1,118 @@
+{
+  "created_at": "2026-12-10T17:56:11Z",
+  "rules": {
+    "model": "Main model = the learned model (histgb, rsf) with the lowest validation mean IPCW Brier over BRIER_HORIZONS, station-level, each station episode weighted 1; ties (6 decimals) → histgb. Read on validation only.",
+    "risk": "C-index risk score = mean of P(ended within h) over HORIZONS (higher = ends sooner).",
+    "horizons": [
+      1,
+      2,
+      3,
+      6,
+      12,
+      24,
+      48
+    ],
+    "brier_horizons": [
+      6,
+      12,
+      24
+    ],
+    "quantiles": {
+      "lo": 0.25,
+      "median": 0.5,
+      "hi": 0.75
+    },
+    "histgb_params": {
+      "max_depth": 8,
+      "max_iter": 200,
+      "learning_rate": 0.08,
+      "min_samples_leaf": 40,
+      "l2_regularization": 0.1
+    }
+  },
+  "val_station": {
+    "km": {
+      "brier_6h": 0.2602211504933547,
+      "brier_12h": 0.1544881856980308,
+      "brier_24h": 0.05749301933592035,
+      "brier_mean": 0.1574007851757686,
+      "c_index": 0.6301645620745993,
+      "median_abs_error_h": 6.0,
+      "within_3h": 0.2014558821100277
+    },
+    "histgb": {
+      "brier_6h": 0.1732621278776562,
+      "brier_12h": 0.12688376039768756,
+      "brier_24h": 0.052960277126231,
+      "brier_mean": 0.11770205513385827,
+      "c_index": 0.7917133891443411,
+      "median_abs_error_h": 3.0,
+      "within_3h": 0.5436223255685491
+    },
+    "rsf": {
+      "brier_6h": 0.18109393718091923,
+      "brier_12h": 0.1260328963012427,
+      "brier_24h": 0.049189294471345346,
+      "brier_mean": 0.1187720426511691,
+      "c_index": 0.7892721335838193,
+      "median_abs_error_h": 3.0,
+      "within_3h": 0.5104379231666033
+    }
+  },
+  "val_city": {
+    "km": {
+      "brier_6h": 0.26261260488359545,
+      "brier_12h": 0.16397131300418558,
+      "brier_24h": 0.06768663850948133,
+      "brier_mean": 0.16475685213242078,
+      "c_index": 0.6029761941723768,
+      "median_abs_error_h": 5.0,
+      "within_3h": 0.26881286300649343
+    },
+    "histgb": {
+      "brier_6h": 0.2006789967505943,
+      "brier_12h": 0.14219180518242078,
+      "brier_24h": 0.06480931393290286,
+      "brier_mean": 0.13589337195530599,
+      "c_index": 0.7451123922274813,
+      "median_abs_error_h": 4.0,
+      "within_3h": 0.49575085839820554
+    },
+    "rsf": {
+      "brier_6h": 0.20345956332553727,
+      "brier_12h": 0.14163706803837933,
+      "brier_24h": 0.05977659483753947,
+      "brier_mean": 0.13495774206715203,
+      "c_index": 0.7411027402711993,
+      "median_abs_error_h": 4.0,
+      "within_3h": 0.4808129868157085
+    }
+  },
+  "main_model": "histgb",
+  "rsf": {
+    "tried": true,
+    "fit_seconds": 550.5,
+    "params": {
+      "n_estimators": 200,
+      "min_samples_leaf": 40,
+      "max_features": "sqrt",
+      "n_jobs": 4,
+      "random_state": 42
+    },
+    "train_rows_used": 40000
+  },
+  "histgb_fit_seconds": 359.6,
+  "censoring_curve_G": {
+    "1": 0.9889032215386651,
+    "2": 0.9839295586971153,
+    "3": 0.9789390688931947,
+    "6": 0.964340934686662,
+    "12": 0.9336834257134772,
+    "24": 0.8760018167850352,
+    "48": 0.7585558449623782
+  },
+  "n_rows": {
+    "train": 60468,
+    "val": 6437
+  }
+}

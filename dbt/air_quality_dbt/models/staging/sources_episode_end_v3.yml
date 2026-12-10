@@ -1,0 +1,18 @@
+version: 2
+
+# H3b (plan v3 §5b): expected hours until a PM2.5 episode ends.
+# Loaded by scripts/run_episode_end.py --stage load (src/classification/persist_episode_end.py,
+# TRUNCATE + COPY). Tag v3_alerts, like the other v3 alert nodes.
+sources:
+  - name: episode_end_v3_staging
+    description: >
+      Raw H3b outputs copied from artifacts/classification_v3/episode_end/predictions.parquet.
+      Not part of the dimensional warehouse; mart_episode_end_v3 reads it.
+    schema: staging
+    tags: ['v3_alerts']
+    tables:
+      - name: episode_end_v3_raw
+        description: >
+          Grain: station_key × event_time_local (hour t), test split, every station-hour with the
+          H1 causal PM2.5 ≥ 115. in_episode = true when the run has lasted ≥ 3 hours at t (then the
+          model columns are filled); false for the first two hours of a run (model columns NULL).

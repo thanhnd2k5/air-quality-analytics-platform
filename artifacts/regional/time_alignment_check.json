@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-10T18:44:01Z",
+  "note": "Correlation of hourly changes: ERA5 Beijing-centre temperature (control point bjc) shifted by\n    k hours vs the UCI station-mean temperature. Lag −1 = ERA5 value from one hour later.",
+  "corr_of_hourly_change_by_lag": {
+    "-4": 0.2386034681644611,
+    "-3": 0.4203111130541917,
+    "-2": 0.6165007548674424,
+    "-1": 0.7634564554489226,
+    "0": 0.766211871304661,
+    "1": 0.6369454312425055,
+    "2": 0.4768716530944226,
+    "3": 0.3287438340060174,
+    "4": 0.18473954507053356
+  },
+  "best_lag": "0"
+}

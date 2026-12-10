@@ -1,0 +1,106 @@
+{
+  "model_version": "v3_horizons",
+  "model_name": "logistic_regression",
+  "task": "4-level PM2.5(t+15h) class (Xanh<35, Vàng 35–75, Cam 75–115, Đỏ≥115) + alert p(Đỏ)≥cut",
+  "horizon_hours": 15,
+  "mode": "causal",
+  "level_edges": [
+    35.0,
+    75.0,
+    115.0
+  ],
+  "level_names_vi": [
+    "Xanh",
+    "Vàng",
+    "Cam",
+    "Đỏ"
+  ],
+  "decision": "argmax of p_k / prior_k**alpha",
+  "decision_alpha": 1.0,
+  "class_prior_train": [
+    0.3439933353097242,
+    0.24078069941721486,
+    0.16207656138007123,
+    0.2531494038929897
+  ],
+  "alert_cut_p_red": 0.4,
+  "feature_cols": [
+    "hour",
+    "month",
+    "day_of_week",
+    "season_code",
+    "station_key",
+    "cluster_id",
+    "pm25_ug_m3",
+    "pm25_lag_1",
+    "pm25_lag_2",
+    "pm25_lag_3",
+    "pm25_lag_6",
+    "pm25_lag_12",
+    "pm25_lag_24",
+    "pm25_roll_mean_6",
+    "pm25_roll_mean_24",
+    "temperature_c",
+    "relative_humidity_pct",
+    "wind_speed_m_s",
+    "temperature_c_lag_1",
+    "relative_humidity_pct_lag_1",
+    "wind_speed_m_s_lag_1",
+    "temperature_c_missing",
+    "relative_humidity_pct_missing",
+    "wind_speed_m_s_missing",
+    "pm25_delta_1",
+    "pm10_ug_m3",
+    "co_ug_m3",
+    "no2_ug_m3",
+    "pm10_ug_m3_lag_1",
+    "pm10_ug_m3_lag_2",
+    "pm10_ug_m3_lag_3",
+    "pm10_ug_m3_lag_6",
+    "co_ug_m3_lag_1",
+    "co_ug_m3_lag_2",
+    "co_ug_m3_lag_3",
+    "co_ug_m3_lag_6",
+    "no2_ug_m3_lag_1",
+    "no2_ug_m3_lag_2",
+    "no2_ug_m3_lag_3",
+    "no2_ug_m3_lag_6",
+    "pm10_ug_m3_missing",
+    "co_ug_m3_missing",
+    "no2_ug_m3_missing",
+    "hours_into_episode",
+    "in_episode_flag",
+    "neighbor_pm25_lag1",
+    "neighbor_pm25_lag3",
+    "neighbor_pm25_mean",
+    "spatial_gradient",
+    "upwind_pm25",
+    "upwind_pm25_lag1",
+    "upwind_minus_local",
+    "upwind_unavailable",
+    "upwind_weak_wind",
+    "wind_dir_sin",
+    "wind_dir_cos"
+  ],
+  "hyperparameters": {
+    "C": 1.0,
+    "max_iter": 1000
+  },
+  "split": {
+    "train": {
+      "start": "2013-03-01 00:00:00",
+      "end": "2015-12-31 23:00:00"
+    },
+    "val": {
+      "start": "2016-01-01 00:00:00",
+      "end": "2016-06-30 23:00:00"
+    },
+    "test": {
+      "start": "2016-07-01 00:00:00",
+      "end": "2016-12-31 23:00:00"
+    },
+    "label_inside_split": true
+  },
+  "selection_rule": "max val macro_f1, tie → max val kappa_qw, tie → MODEL_NAMES order",
+  "created_at_utc": "2026-12-10T18:10:43Z"
+}
