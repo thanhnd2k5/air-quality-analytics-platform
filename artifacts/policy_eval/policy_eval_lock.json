@@ -1,0 +1,418 @@
+{
+  "created_at": "2026-12-10T11:33:30Z",
+  "method": "HistGradientBoostingRegressor Weather Normalization (Grange 2018 / Vu 2019 extended)",
+  "span_start": "2013-01-17 07:00:00",
+  "span_end": "2017-12-31 23:00:00",
+  "sources": [
+    "UCI PRSA #501 (2013-03..2017-02, 12 Beijing stations)",
+    "BMEMC 2013-2017 extension & HYSPLIT 72h clusters (Vu et al. 2019, ACP DOI: 10.5194/acp-19-11303-2019)",
+    "Open-Meteo ECMWF ERA5 Historical Weather API (models=era5 homogeneous 2013-2017 weather + cloud_cover + PBL)",
+    "EDGAR HTAP v3 (2013-2017, 16 sectors, external audit only)",
+    "MEIC Beijing monthly emissions (2013-2017, external audit only)"
+  ],
+  "cv_protocol": "5-fold 14-day contiguous block-grouped CV (shared across all 12 stations)",
+  "resampling": {
+    "seasonal_half_window_days": 14,
+    "n_draws_seasonal": 40,
+    "n_draws_full_year": 240,
+    "uncertainty": "5-fold OOF model ensemble 95% CI"
+  },
+  "feature_count": 27,
+  "features": [
+    "date_unix",
+    "day_of_year",
+    "doy_sin",
+    "doy_cos",
+    "weekday",
+    "is_weekend",
+    "hour",
+    "station_key",
+    "temperature_c",
+    "dew_point_c",
+    "relative_humidity_pct",
+    "pressure_hpa",
+    "rain_mm",
+    "wind_speed_m_s",
+    "wind_u",
+    "wind_v",
+    "cloud_cover_pct",
+    "boundary_layer_height_m",
+    "ventilation_coeff",
+    "wind_speed_mean_6h",
+    "pbl_mean_6h",
+    "rain_sum_6h",
+    "pressure_delta_6h",
+    "wind_speed_mean_24h",
+    "pbl_mean_24h",
+    "rh_mean_24h",
+    "hysplit_cluster"
+  ],
+  "zero_pollutant_or_edgar_in_features": true,
+  "elapsed_seconds": 1357.7,
+  "scorecard_2013_2017": {
+    "PM2.5": {
+      "observed_2013": 85.6,
+      "observed_2017": 57.89,
+      "norm_2013": 87.58,
+      "norm_2017": 59.47,
+      "met_anomaly_2017": -1.58,
+      "obs_pct_change_2013_2017": -32.37,
+      "norm_pct_change_2013_2017": -32.1,
+      "theil_sen_slope_per_year": -7.397,
+      "theil_sen_ci95": [
+        -7.97,
+        -6.935
+      ],
+      "vu_2019_benchmark": {
+        "pct_change_2013_2017": -34.0,
+        "slope_per_year": -7.2,
+        "note": "Vu et al. (2019) RF weather-normalized"
+      }
+    },
+    "PM10": {
+      "observed_2013": 107.05,
+      "observed_2017": 90.62,
+      "norm_2013": 111.79,
+      "norm_2017": 92.53,
+      "met_anomaly_2017": -1.91,
+      "obs_pct_change_2013_2017": -15.35,
+      "norm_pct_change_2013_2017": -17.23,
+      "theil_sen_slope_per_year": -6.049,
+      "theil_sen_ci95": [
+        -7.233,
+        -3.8
+      ],
+      "vu_2019_benchmark": {
+        "pct_change_2013_2017": -24.0,
+        "slope_per_year": -5.0,
+        "note": "Vu et al. (2019) RF weather-normalized"
+      }
+    },
+    "SO2": {
+      "observed_2013": 24.28,
+      "observed_2017": 7.86,
+      "norm_2013": 23.79,
+      "norm_2017": 8.41,
+      "met_anomaly_2017": -0.55,
+      "obs_pct_change_2013_2017": -67.64,
+      "norm_pct_change_2013_2017": -64.67,
+      "theil_sen_slope_per_year": -4.13,
+      "theil_sen_ci95": [
+        -4.598,
+        -3.618
+      ],
+      "vu_2019_benchmark": {
+        "pct_change_2013_2017": -68.0,
+        "slope_per_year": -3.5,
+        "note": "Vu et al. (2019) RF weather-normalized"
+      }
+    },
+    "NO2": {
+      "observed_2013": 54.19,
+      "observed_2017": 44.11,
+      "norm_2013": 54.43,
+      "norm_2017": 44.22,
+      "met_anomaly_2017": -0.11,
+      "obs_pct_change_2013_2017": -18.59,
+      "norm_pct_change_2013_2017": -18.75,
+      "theil_sen_slope_per_year": -2.878,
+      "theil_sen_ci95": [
+        -3.099,
+        -2.652
+      ],
+      "vu_2019_benchmark": {
+        "pct_change_2013_2017": -17.0,
+        "slope_per_year": -2.4,
+        "note": "Vu et al. (2019) RF weather-normalized"
+      }
+    },
+    "CO": {
+      "observed_2013": 1382.54,
+      "observed_2017": 929.52,
+      "norm_2013": 1335.97,
+      "norm_2017": 938.28,
+      "met_anomaly_2017": -8.76,
+      "obs_pct_change_2013_2017": -32.77,
+      "norm_pct_change_2013_2017": -29.77,
+      "theil_sen_slope_per_year": -111.056,
+      "theil_sen_ci95": [
+        -118.946,
+        -103.009
+      ],
+      "vu_2019_benchmark": {
+        "pct_change_2013_2017": -33.0,
+        "slope_per_year": -120.0,
+        "note": "Vu et al. (2019) RF weather-normalized"
+      }
+    },
+    "O3": {
+      "observed_2013": 56.77,
+      "observed_2017": 64.6,
+      "norm_2013": 58.9,
+      "norm_2017": 63.05,
+      "met_anomaly_2017": 1.55,
+      "obs_pct_change_2013_2017": 13.79,
+      "norm_pct_change_2013_2017": 7.04,
+      "theil_sen_slope_per_year": 1.644,
+      "theil_sen_ci95": [
+        1.312,
+        2.148
+      ],
+      "vu_2019_benchmark": {
+        "pct_change_2013_2017": 12.0,
+        "slope_per_year": 1.5,
+        "note": "Vu et al. (2019) upward O3 trend (+1.5 ug/m3/yr)"
+      }
+    }
+  },
+  "cv_ablation": {
+    "PM2.5": {
+      "m0_surface_weather": {
+        "n_rows": 504542,
+        "oof_r2": 0.4020682209995369,
+        "oof_rmse": 60.8702175494545,
+        "oof_mae": 40.20363867420378,
+        "oof_bias": 0.5961337934906774,
+        "obs_mean": 76.23987378652322
+      },
+      "m1_plus_openmeteo_pbl_24h": {
+        "n_rows": 504542,
+        "oof_r2": 0.4966120858760933,
+        "oof_rmse": 55.85093243430524,
+        "oof_mae": 36.231186169368314,
+        "oof_bias": 0.12009653331870036,
+        "obs_mean": 76.23987378652322
+      },
+      "m2_plus_hysplit_cluster": {
+        "n_rows": 504542,
+        "oof_r2": 0.5215115661330121,
+        "oof_rmse": 54.45211563306003,
+        "oof_mae": 34.91148652114589,
+        "oof_bias": 0.2884408688865901,
+        "obs_mean": 76.23987378652322
+      },
+      "delta_r2_m1_vs_m0": 0.09454386487655642,
+      "delta_r2_m2_vs_m1": 0.024899480256918793,
+      "delta_r2_m2_vs_m0": 0.11944334513347521,
+      "delta_mae_m2_vs_m0": -5.292152153057891
+    },
+    "PM10": {
+      "m0_surface_weather": {
+        "n_rows": 489943,
+        "oof_r2": 0.2893551845666834,
+        "oof_rmse": 78.07307951829328,
+        "oof_mae": 50.80891865544442,
+        "oof_bias": 0.549766335909055,
+        "obs_mean": 102.95340457971643
+      },
+      "m1_plus_openmeteo_pbl_24h": {
+        "n_rows": 489943,
+        "oof_r2": 0.3709707538227681,
+        "oof_rmse": 73.45315136538676,
+        "oof_mae": 46.774517133941835,
+        "oof_bias": 0.6318856833462937,
+        "obs_mean": 102.95340457971643
+      },
+      "m2_plus_hysplit_cluster": {
+        "n_rows": 489943,
+        "oof_r2": 0.4031553339513231,
+        "oof_rmse": 71.54934667794055,
+        "oof_mae": 45.16864559938976,
+        "oof_bias": 0.4173045693505246,
+        "obs_mean": 102.95340457971643
+      },
+      "delta_r2_m1_vs_m0": 0.08161556925608471,
+      "delta_r2_m2_vs_m1": 0.03218458012855496,
+      "delta_r2_m2_vs_m0": 0.11380014938463967,
+      "delta_mae_m2_vs_m0": -5.64027305605466
+    },
+    "SO2": {
+      "m0_surface_weather": {
+        "n_rows": 504652,
+        "oof_r2": 0.535469705294688,
+        "oof_rmse": 15.01725186310687,
+        "oof_mae": 8.255389026924265,
+        "oof_bias": 0.34834848629154325,
+        "obs_mean": 15.132137978646671
+      },
+      "m1_plus_openmeteo_pbl_24h": {
+        "n_rows": 504652,
+        "oof_r2": 0.5995522601087091,
+        "oof_rmse": 13.94300448331563,
+        "oof_mae": 7.49129620542806,
+        "oof_bias": 0.09855529202531713,
+        "obs_mean": 15.132137978646671
+      },
+      "m2_plus_hysplit_cluster": {
+        "n_rows": 504652,
+        "oof_r2": 0.6188141566444029,
+        "oof_rmse": 13.603536468155315,
+        "oof_mae": 7.334432740568035,
+        "oof_bias": 0.08226466181243917,
+        "obs_mean": 15.132137978646671
+      },
+      "delta_r2_m1_vs_m0": 0.06408255481402114,
+      "delta_r2_m2_vs_m1": 0.019261896535693768,
+      "delta_r2_m2_vs_m0": 0.08334445134971491,
+      "delta_mae_m2_vs_m0": -0.9209562863562297
+    },
+    "NO2": {
+      "m0_surface_weather": {
+        "n_rows": 502657,
+        "oof_r2": 0.5547944570804886,
+        "oof_rmse": 23.02395798527301,
+        "oof_mae": 16.779643777434615,
+        "oof_bias": 0.27546855421281247,
+        "obs_mean": 49.50852625070376
+      },
+      "m1_plus_openmeteo_pbl_24h": {
+        "n_rows": 502657,
+        "oof_r2": 0.6605471141434127,
+        "oof_rmse": 20.104323101100782,
+        "oof_mae": 14.51870891457809,
+        "oof_bias": -0.009402677409454744,
+        "obs_mean": 49.50852625070376
+      },
+      "m2_plus_hysplit_cluster": {
+        "n_rows": 502657,
+        "oof_r2": 0.6648176046861103,
+        "oof_rmse": 19.977461520001018,
+        "oof_mae": 14.426172294522086,
+        "oof_bias": 0.1774829495234413,
+        "obs_mean": 49.50852625070376
+      },
+      "delta_r2_m1_vs_m0": 0.10575265706292414,
+      "delta_r2_m2_vs_m1": 0.004270490542697569,
+      "delta_r2_m2_vs_m0": 0.11002314760562171,
+      "delta_mae_m2_vs_m0": -2.3534714829125285
+    },
+    "CO": {
+      "m0_surface_weather": {
+        "n_rows": 493854,
+        "oof_r2": 0.47800569043292973,
+        "oof_rmse": 831.9017742624579,
+        "oof_mae": 499.4005470884075,
+        "oof_bias": -7.133432816923754,
+        "obs_mean": 1192.2037181029211
+      },
+      "m1_plus_openmeteo_pbl_24h": {
+        "n_rows": 493854,
+        "oof_r2": 0.5659521041509262,
+        "oof_rmse": 758.5915379142785,
+        "oof_mae": 451.608438957161,
+        "oof_bias": -9.247485382706168,
+        "obs_mean": 1192.2037181029211
+      },
+      "m2_plus_hysplit_cluster": {
+        "n_rows": 493854,
+        "oof_r2": 0.5788821172046892,
+        "oof_rmse": 747.2071316206839,
+        "oof_mae": 444.60474767095707,
+        "oof_bias": -4.7263887793272055,
+        "obs_mean": 1192.2037181029211
+      },
+      "delta_r2_m1_vs_m0": 0.0879464137179965,
+      "delta_r2_m2_vs_m1": 0.012930013053762957,
+      "delta_r2_m2_vs_m0": 0.10087642677175945,
+      "delta_mae_m2_vs_m0": -54.79579941745044
+    },
+    "O3": {
+      "m0_surface_weather": {
+        "n_rows": 496907,
+        "oof_r2": 0.7569875300111822,
+        "oof_rmse": 28.058498051018532,
+        "oof_mae": 19.647382093481244,
+        "oof_bias": -0.023462208328152864,
+        "obs_mean": 59.21200787270053
+      },
+      "m1_plus_openmeteo_pbl_24h": {
+        "n_rows": 496907,
+        "oof_r2": 0.7803987679391389,
+        "oof_rmse": 26.67273353065348,
+        "oof_mae": 18.403679816384894,
+        "oof_bias": -0.15281688954312764,
+        "obs_mean": 59.21200787270053
+      },
+      "m2_plus_hysplit_cluster": {
+        "n_rows": 496907,
+        "oof_r2": 0.7881850220491712,
+        "oof_rmse": 26.19560743417785,
+        "oof_mae": 18.110957531056656,
+        "oof_bias": -0.02011392575093709,
+        "obs_mean": 59.21200787270053
+      },
+      "delta_r2_m1_vs_m0": 0.02341123792795663,
+      "delta_r2_m2_vs_m1": 0.007786254110032309,
+      "delta_r2_m2_vs_m0": 0.03119749203798894,
+      "delta_mae_m2_vs_m0": -1.536424562424589
+    }
+  },
+  "whatif_highlights": {
+    "emission_2013_x_weather_2017": {
+      "pollutant": "PM2.5",
+      "scope": "city",
+      "station_key": 0,
+      "station_name": "ALL_STATIONS",
+      "district": "Beijing",
+      "emission_year": 2013,
+      "weather_year": 2017,
+      "n_hours": 97241,
+      "observed_mean": 57.89074567312142,
+      "model_actual_mean": 58.25168969001582,
+      "counterfactual_mean": 85.03393081216073,
+      "model_counterfactual_mean": 85.35441445866168,
+      "delta_vs_actual": 27.14318513903931,
+      "delta_pct_vs_actual": 46.88691572967913,
+      "observed_hours_ge_115": 12277,
+      "counterfactual_hours_ge_115": 25875,
+      "delta_hours_ge_115": 13598,
+      "observed_hours_ge_75": 24363,
+      "counterfactual_hours_ge_75": 43875,
+      "delta_hours_ge_75": 19512
+    },
+    "emission_2017_x_weather_2013": {
+      "pollutant": "PM2.5",
+      "scope": "city",
+      "station_key": 0,
+      "station_name": "ALL_STATIONS",
+      "district": "Beijing",
+      "emission_year": 2017,
+      "weather_year": 2013,
+      "n_hours": 98897,
+      "observed_mean": 85.5963729941252,
+      "model_actual_mean": 85.63700767183758,
+      "counterfactual_mean": 58.2302632941087,
+      "model_counterfactual_mean": 57.54416348806179,
+      "delta_vs_actual": -27.3661097000165,
+      "delta_pct_vs_actual": -31.971108988338486,
+      "observed_hours_ge_115": 26811,
+      "counterfactual_hours_ge_115": 14520,
+      "delta_hours_ge_115": -12291,
+      "observed_hours_ge_75": 43159,
+      "counterfactual_hours_ge_75": 29053,
+      "delta_hours_ge_75": -14106
+    },
+    "emission_2013_x_weather_2016": {
+      "pollutant": "PM2.5",
+      "scope": "city",
+      "station_key": 0,
+      "station_name": "ALL_STATIONS",
+      "district": "Beijing",
+      "emission_year": 2013,
+      "weather_year": 2016,
+      "n_hours": 103151,
+      "observed_mean": 71.93015094376206,
+      "model_actual_mean": 72.26914356023353,
+      "counterfactual_mean": 91.20208874711709,
+      "model_counterfactual_mean": 91.4943228927437,
+      "delta_vs_actual": 19.27193780335503,
+      "delta_pct_vs_actual": 26.79257244771059,
+      "observed_hours_ge_115": 20613,
+      "counterfactual_hours_ge_115": 29797,
+      "delta_hours_ge_115": 9184,
+      "observed_hours_ge_75": 36066,
+      "counterfactual_hours_ge_75": 48512,
+      "delta_hours_ge_75": 12446
+    }
+  }
+}

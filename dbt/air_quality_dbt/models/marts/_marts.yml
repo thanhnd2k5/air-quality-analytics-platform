@@ -112,7 +112,6 @@ models:
         tests: [not_null]
       - name: feature_set_version
         tests: [not_null]
-
   - name: mart_pm25_predictions
     description: >
       Phase 10 locked PM2.5(t+1h) predictions (HistGradientBoosting) for dashboard /
@@ -194,4 +193,84 @@ models:
       - name: cuboid
         tests: [not_null]
       - name: hour_count
+        tests: [not_null]
+  - name: mart_policy_monthly_trends
+    description: >
+      5-year (2013–2017) monthly weather-normalized trends across 6 pollutants (city + 12 stations),
+      aligned with external EDGAR HTAP v3 & MEIC emission inventories.
+      Identity check: tests/mart_policy_monthly_identity.sql
+    columns:
+      - name: pollutant
+        tests:
+          - not_null
+          - accepted_values:
+              values: [PM2.5, PM10, SO2, NO2, CO, O3]
+      - name: scope
+        tests:
+          - not_null
+          - accepted_values:
+              values: [city, station]
+      - name: year
+        tests: [not_null]
+      - name: month
+        tests: [not_null]
+      - name: observed
+        tests: [not_null]
+      - name: norm_seasonal
+        tests: [not_null]
+      - name: norm_full
+        tests: [not_null]
+  - name: mart_policy_annual_audit
+    description: >
+      Annual (2013–2017) city-wide policy scorecard comparing observed vs weather-normalized
+      pollutant concentrations and indices against EDGAR & MEIC (2013 = 100).
+    columns:
+      - name: pollutant
+        tests:
+          - not_null
+          - accepted_values:
+              values: [PM2.5, PM10, SO2, NO2, CO, O3]
+      - name: year
+        tests:
+          - not_null
+          - accepted_values:
+              values: [2013, 2014, 2015, 2016, 2017]
+      - name: observed
+        tests: [not_null]
+      - name: norm_seasonal
+        tests: [not_null]
+  - name: mart_policy_station_audit
+    description: >
+      12-station policy audit (2013 vs 2017) across 6 pollutants, joined to dim_station.
+    columns:
+      - name: pollutant
+        tests: [not_null]
+      - name: station_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_station')
+              field: station_key
+      - name: obs_pct_change_2013_2017
+        tests: [not_null]
+      - name: norm_pct_change_2013_2017
+        tests: [not_null]
+  - name: mart_policy_whatif_matrix
+    description: >
+      5x5 What-If counterfactual scenarios (emission_year x weather_year, 2013–2017)
+      quantifying avoided concentrations and severe exceedance hours (>= 115 ug/m3).
+      Diagonal zero-delta check: tests/mart_policy_whatif_diagonal.sql
+    columns:
+      - name: pollutant
+        tests: [not_null]
+      - name: scope
+        tests:
+          - not_null
+          - accepted_values:
+              values: [city, station]
+      - name: emission_year
+        tests: [not_null]
+      - name: weather_year
+        tests: [not_null]
+      - name: counterfactual_mean
         tests: [not_null]

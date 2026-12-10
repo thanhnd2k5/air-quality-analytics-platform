@@ -23,3 +23,19 @@ sources:
           scripts/run_all.py / src.classification.persist from
           artifacts/classification/predictions.parquet. Grain:
           station_key + prediction_origin_time.
+      - name: policy_monthly_trends_raw
+        description: >
+          5-year (2013-2017) monthly weather-normalized trends across 6 pollutants
+          (city + 12 stations) joined with external EDGAR & MEIC inventories.
+      - name: policy_annual_audit_raw
+        description: >
+          Annual (2013-2017) Beijing policy audit comparing observed vs weather-normalized
+          concentrations against EDGAR HTAP v3 & MEIC indices (2013 = 100).
+      - name: policy_station_audit_raw
+        description: >
+          12-station policy audit (2013 vs 2017) comparing observed vs weather-normalized
+          percentage changes against EDGAR grid-cell inventory changes.
+      - name: policy_whatif_matrix_raw
+        description: >
+          5x5 counterfactual What-If matrix (emission_year 2013..2017 x weather_year 2013..2017)
+          for city and 12 stations, including avoided severe exceedance hours (>= 115 ug/m3).

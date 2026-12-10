@@ -15,6 +15,7 @@ from app.routers import (
     map_view,
     olap,
     overview,
+    policy,
     predictions,
     quality,
     stations,
@@ -41,6 +42,7 @@ if settings.response_cache_mb > 0:
             "/api/predictions/meta",
             "/api/alerts/meta",
             "/api/alerts/summary?split=test",
+            "/api/policy/overview",
             "/api/quality/summary",
         ),
         # run_all rewrites these files even when no table changes (e.g. a failed run).
@@ -80,6 +82,7 @@ app.include_router(stations.router, prefix="/api")
 app.include_router(clusters.router, prefix="/api")
 app.include_router(alerts.router, prefix="/api")
 app.include_router(olap.router, prefix="/api")
+app.include_router(policy.router, prefix="/api")
 app.include_router(quality.router, prefix="/api")
 
 

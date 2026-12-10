@@ -26,8 +26,8 @@ python scripts/run_all.py         # ← một lệnh duy nhất (~10 phút lần
 5. Nạp staging.
 6. Chạy dbt: lược đồ sao, khối con, data cube.
 7. Dựng lại ma trận đặc trưng từ kho.
-8. Train và đánh giá **mô hình phân loại cảnh báo**.
-9. Chạy 130 dbt test và các bộ đối chiếu mart.
+8. Train và đánh giá **mô hình phân loại cảnh báo** và **đánh giá chính sách cố định thời tiết 5 năm (2013–2017) + What-If**.
+9. Chạy **158 dbt test** và các bộ đối chiếu mart (`check_mart_*.py`, bao gồm `check_mart_policy.py`).
 10. Kiểm chứng 5 thao tác OLAP + chạy notebook OLAP.
 11. Bật dashboard API.
 
@@ -35,12 +35,12 @@ Mọi bước đều idempotent. Kết quả ghi vào `artifacts/run_all/run_sum
 
 | Tuỳ chọn | Tác dụng |
 |---|---|
-| `--list` | Liệt kê 14 bước |
+| `--list` | Liệt kê 15 bước |
 | `--from STEP` / `--only a,b` / `--skip a,b` | Chạy tiếp hoặc chạy một phần (khi một bước lỗi, script in sẵn lệnh `--from` để chạy tiếp) |
-| `--retrain-all` | Fit lại cả phân cụm trạm và hồi quy PM2.5. Mặc định hai phân tích bổ trợ này dùng kết quả đã khoá và chỉ kiểm chứng, vì fit lại cho ra đúng cùng số liệu nhưng ghi đè metadata của lock. |
+| `--retrain-all` | Fit lại phân cụm trạm, hồi quy PM2.5 và đánh giá chính sách 5 năm. Mặc định các nhánh đã khoá nạp từ artifact và chỉ kiểm chứng. |
 | `--with-airflow` | Bật thêm Airflow webserver + scheduler |
 
-Giao diện web: `cd dashboard/web && npm install && npm run dev`, rồi mở http://localhost:5180. Các trang mới là **OLAP** (`/olap`) và **Cảnh báo** (`/canh-bao`).
+Giao diện web: `cd dashboard/web && npm install && npm run dev`, rồi mở http://localhost:5180. Các trang trọng tâm gồm **OLAP** (`/olap`), **Cảnh báo** (`/canh-bao`) và **Đánh giá chính sách** (`/chinh-sach`).
 
 > **Trùng cổng?** Nếu 5433 / 9000 / 9001 / 8100 đã bị chương trình khác chiếm, hãy sửa `POSTGRES_PORT`, `MINIO_PORT` + `MINIO_ENDPOINT`, `MINIO_CONSOLE_PORT`, `DASHBOARD_API_PORT` trong `.env` rồi chạy lại.
 
@@ -49,9 +49,17 @@ Giao diện web: `cd dashboard/web && npm install && npm run dev`, rồi mở ht
 | Bộ dữ liệu | Nguồn | Giấy phép |
 |---|---|---|
 | Beijing Multi-Site Air Quality (12 trạm, 420 768 bản ghi giờ, 03/2013–02/2017) | [UCI ML Repository #501](https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality). Chen, S. (2017), DOI [10.24432/C5RK5G](https://doi.org/10.24432/C5RK5G) | CC BY 4.0 |
-| Thời tiết lịch sử theo giờ (lấp chỗ thiếu + mây che phủ) | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (tái phân tích ERA5) | CC BY 4.0, API miễn phí cho mục đích phi thương mại |
+| Mở rộng BMEMC 2013–2017 (12 trạm × 6 chất), cụm quỹ đạo gió ngược HYSPLIT 72h & kiểm kê phát thải MEIC Bắc Kinh | [Vu et al. (2019), *Atmospheric Chemistry and Physics* 19, 11303–11314](https://doi.org/10.5194/acp-19-11303-2019), repo công khai [tuanvvu/Air_Quality_Trend_Analysis](https://github.com/tuanvvu/Air_Quality_Trend_Analysis) | Dữ liệu nghiên cứu mở kèm bài báo ACP (trích dẫn đầy đủ) |
+| Thời tiết lịch sử theo giờ & độ cao lớp biên khí quyển (`PBL`, khóa cứng `models=era5` đồng nhất 2013–2017) | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (tái phân tích ECMWF ERA5) | CC BY 4.0, API miễn phí cho mục đích phi thương mại |
+| Kiểm kê phát thải theo ngành EDGAR HTAP v3 (2013–2017, chỉ dùng đối chiếu độc lập ngoài mô hình ML) | [EDGAR HTAP v3](https://edgar.jrc.ec.europa.eu/dataset_htap_v3) (EC-JRC) | Dữ liệu mở EC-JRC |
 
-Dữ liệu thô không được commit (`data/raw/uci/` nằm trong `.gitignore`). `scripts/download_uci_dataset.py` tự tải và kiểm tra kích thước file. Không có dữ liệu cá nhân.
+Dữ liệu thô không được commit (`data/raw/uci/` và `data/raw/bmemc/` nằm trong `.gitignore`). `scripts/download_uci_dataset.py` và `scripts/download_bmemc_2017.py` tự tải và kiểm tra kích thước file. Không có dữ liệu cá nhân.
+
+### Đánh giá Chính sách 5 năm Cố định Thời tiết & Kịch bản What-If (2013–2017)
+
+- **Pipeline & kiểm định:** `src/policy_eval/`, `scripts/run_policy_eval.py`, 4 bảng mart `mart_policy_monthly_trends`, `mart_policy_annual_audit`, `mart_policy_station_audit`, `mart_policy_whatif_matrix`, API `/api/policy/*`, giao diện `/chinh-sach`, báo cáo chi tiết tại `docs/WEATHER_NORMALIZATION_POLICY_PLAN.md` và `artifacts/policy_eval/policy_report.md`.
+- **Nguyên tắc chống rò rỉ:** 0% biến chất ô nhiễm quá khứ và 0% biến kiểm kê phát thải EDGAR/MEIC trong ma trận đầu vào $X$; kiểm định chéo 5-fold theo khối liên tiếp 14 ngày (`14-day block CV`) với ablation 3 tầng (`M0` bề mặt → `M1` +ERA5 PBL/24h → `M2` +HYSPLIT 72h).
+- **Kết quả nổi bật (2013 → 2017 sau cố định thời tiết):** `PM2.5` giảm **-32.1%** (`-7.40 µg/m³/năm`, 95% CI `[-7.97, -6.94]`), `SO₂` giảm **-64.7%** (`-4.13/năm`), `CO` giảm **-29.8%**, `NO₂` giảm **-18.8%**, `PM10` giảm **-17.2%**, riêng `O₃` tăng ngược **+7.0%** (`+1.64/năm`) — khớp chặt kết quả công bố trong *Vu et al. (2019, ACP)*. Kịch bản phản thực tế What-If cho thấy nếu phát thải năm 2013 gặp thời tiết năm 2017, PM2.5 sẽ tăng từ `57.9` lên `85.0 µg/m³` (`+27.1 µg/m³`), tương đương tránh được **13.598 giờ-trạm** vượt ngưỡng `≥ 115 µg/m³`.
 
 ### Đối chiếu yêu cầu bài tập lớn (Bài 12)
 

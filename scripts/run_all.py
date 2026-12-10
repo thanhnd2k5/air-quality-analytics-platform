@@ -235,8 +235,19 @@ def step_staging(ctx: Ctx) -> None:
 
 def step_warehouse(ctx: Ctx) -> None:
     dbt(ctx, "warehouse", "seed", "--full-refresh")
-    # Prediction marts read staging tables that only exist after the mining steps.
-    dbt(ctx, "warehouse", "run", "--exclude", "mart_pm25_predictions", "mart_pm25_alerts")
+    # Prediction & policy marts read staging tables that only exist after the mining steps.
+    dbt(
+        ctx,
+        "warehouse",
+        "run",
+        "--exclude",
+        "mart_pm25_predictions",
+        "mart_pm25_alerts",
+        "mart_policy_monthly_trends",
+        "mart_policy_annual_audit",
+        "mart_policy_station_audit",
+        "mart_policy_whatif_matrix",
+    )
 
 
 def step_clustering(ctx: Ctx) -> None:
@@ -267,13 +278,35 @@ def step_classify(ctx: Ctx) -> None:
     dbt(ctx, "classify", "run", "--select", "mart_pm25_alerts")
 
 
+def step_policy(ctx: Ctx) -> None:
+    lock_path = ROOT / "artifacts" / "policy_eval" / "policy_eval_lock.json"
+    if ctx.args.retrain_all or not lock_path.exists():
+        script(ctx, "policy", "run_policy_eval.py", "--load-staging")
+    else:
+        run(
+            ctx, "policy",
+            [PY, "-c", "from src.policy_eval.persist import load_policy_eval_to_staging as f; print(f())"],
+            label="load policy_eval → staging.policy_*_raw",
+        )
+    dbt(
+        ctx,
+        "policy",
+        "run",
+        "--select",
+        "mart_policy_monthly_trends",
+        "mart_policy_annual_audit",
+        "mart_policy_station_audit",
+        "mart_policy_whatif_matrix",
+    )
+
+
 def step_dbt_test(ctx: Ctx) -> None:
     dbt(ctx, "dbt_test", "test")
 
 
 def step_checks(ctx: Ctx) -> None:
     for name in ("check_mart_cluster.py", "check_mart_episodes.py", "check_mart_predictions.py",
-                 "check_mart_alerts.py"):
+                 "check_mart_alerts.py", "check_mart_policy.py"):
         script(ctx, "checks", name)
     if ctx.args.with_eda:
         script(ctx, "checks", "run_eda_phase8b.py")
@@ -317,7 +350,8 @@ STEPS = [
     Step("warehouse", "dbt seed + run: lược đồ sao, khối con, data cube", step_warehouse),
     Step("clustering", "Phân cụm trạm (bổ trợ, đã khoá)", step_clustering),
     Step("forecast", "Ma trận đặc trưng từ kho + nạp dự báo hồi quy (bổ trợ)", step_forecast),
-    Step("classify", "Phân loại cảnh báo vượt ngưỡng (bài toán khai phá chính)", step_classify),
+    Step("classify", "Phân loại cảnh báo vượt ngưỡng (bài toán khai phá)", step_classify),
+    Step("policy", "Đánh giá chính sách cố định thời tiết 2013–2017 + What-If", step_policy),
     Step("dbt_test", "dbt test toàn bộ", step_dbt_test),
     Step("checks", "Đối chiếu mart với artifact đã khoá", step_checks),
     Step("olap", "5 thao tác OLAP + kiểm chứng khối + chạy notebook", step_olap),

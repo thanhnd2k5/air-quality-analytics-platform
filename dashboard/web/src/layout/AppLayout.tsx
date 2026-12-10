@@ -10,6 +10,7 @@ import {
   IconDatabase,
   IconHome,
   IconMap2,
+  IconScale,
 } from '@tabler/icons-react'
 import { useEffect, type ComponentType } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -44,8 +45,11 @@ const SECTIONS: NavSection[] = [
   {
     id: 'mining',
     label: 'Khai phá dữ liệu',
-    hint: 'Giờ tới có vượt ngưỡng 115 µg/m³ hay không',
-    items: [{ to: '/canh-bao', label: 'Cảnh báo', icon: IconAlertTriangle }],
+    hint: 'Đánh giá chính sách khử thời tiết 5 năm & cảnh báo vượt ngưỡng',
+    items: [
+      { to: '/chinh-sach', label: 'Đánh giá chính sách', icon: IconScale },
+      { to: '/canh-bao', label: 'Cảnh báo', icon: IconAlertTriangle },
+    ],
   },
   {
     id: 'support',

@@ -55,9 +55,12 @@ ehthumbs.db
 
 # Local Datasets (Raw datasets are kept out of Git)
 data/raw/uci/*.csv
+data/raw/bmemc/
 data/raw/database/*.db
 data/temp/
 data/processed/
+artifacts/policy_eval/*_cache.parquet
+artifacts/policy_eval/panel_5y.parquet
 
 
 # ML / Large Artifacts

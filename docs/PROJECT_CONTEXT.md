@@ -4,26 +4,26 @@
 > **Môn học:** Kho dữ liệu và Khai phá dữ liệu  
 > **Quy mô nhóm:** 2 thành viên  
 > **Trạng thái:** Đã triển khai; đang hoàn thiện dashboard và báo cáo  
-> **Phiên bản tài liệu:** 1.2  
-> **Cập nhật:** 28/10/2026 (mục 0 là trạng thái hiện tại; các mục sau là ngữ cảnh gốc lúc lập kế hoạch)
+> **Phiên bản tài liệu:** 1.3  
+> **Cập nhật:** 10/12/2026 (mục 0 là trạng thái hiện tại; các mục sau là ngữ cảnh gốc lúc lập kế hoạch)
 
 ---
 
-# 0. Trạng thái hiện tại (28/10/2026) — đọc trước
+# 0. Trạng thái hiện tại (10/12/2026) — đọc trước
 
 Các mục 1–… bên dưới là kế hoạch ban đầu (09/2026). Chỗ nào khác với mục này thì mục này đúng.
 
-**Bài toán khai phá chính:** phân loại cảnh báo PM2.5(t+1) ≥ 115 µg/m³ (`HORIZON_HOURS = 1`, `src/classification/constants.py`). Mô hình khoá HistGradientBoosting, so với baseline persistence. Số liệu: `artifacts/classification/model_lock.json`. Hồi quy PM2.5(t+1) chỉ là phân tích bổ trợ.
+**Bài toán nâng cấp trọng tâm (bảo vệ vòng cải thiện):** **Đánh giá Chính sách 5 năm Cố định Thời tiết & Mô phỏng Kịch bản Phản thực tế What-If (Bắc Kinh 2013–2017)** (`src/policy_eval/`, `scripts/run_policy_eval.py`, báo cáo `docs/WEATHER_NORMALIZATION_POLICY_PLAN.md` và `artifacts/policy_eval/policy_report.md`).
+- **Vì sao nâng cấp:** Mô hình phân loại cũ `PM2.5(t+1) ≥ 115` phụ thuộc mạnh vào quán tính giờ trước (`pm25_ug_m3(t)` chiếm 97,4%, baseline Persistence đạt `F1 = 0,914` vs HistGB `0,927`). Nhánh mới loại bỏ hoàn toàn **0% biến ô nhiễm quá khứ** và **0% biến EDGAR/MEIC** khỏi đầu vào $X$, học hàm khí tượng bằng `HistGradientBoostingRegressor` với **5-fold 14-day block CV** và **ablation 3 tầng** (`M0` bề mặt → `M1` +ERA5 PBL/24h → `M2` +HYSPLIT 72h).
+- **Hợp nhất 5 nguồn dữ liệu (521.196 dòng, `2013-01-17` → `2017-12-31`, 12 trạm × 6 chất):** UCI PRSA #501 (`03/2013–02/2017`) + mở rộng BMEMC 2013–2017 & cụm HYSPLIT 72h từ *Vu et al. (2019, ACP)* (đã đối chiếu khớp 1–1 trên năm 2015: `r ≥ 0,99997`, `CO` quy đổi `mg/m³ × 1000 → µg/m³`) + Open-Meteo **khóa cứng `models=era5`** đồng nhất toàn chuỗi 5 năm (khử bước nhảy ERA5→IFS tại `01/01/2017` của `best_match` và bước nhảy UCI→reanalysis tại `03/2017`) + EDGAR HTAP v3 & MEIC chỉ dùng làm chuẩn đối chiếu độc lập ngoài ML.
+- **Kết quả khóa (`artifacts/policy_eval/policy_eval_lock.json`):** `PM2.5` giảm **-32,1%** (`-7,40 µg/m³/năm`, 95% CI `[-7,97; -6,94]`), `SO₂` **-64,7%** (`-4,13/năm`), `CO` **-29,8%**, `NO₂` **-18,8%**, `PM10` **-17,2%**, `O₃` tăng ngược **+7,0%** (`+1,64/năm`) — khớp chặt công bố *Vu et al. (2019)*. Kịch bản What-If: giữ phát thải 2013 gặp thời tiết 2017 đẩy `PM2.5` từ `57,9 → 85,0 µg/m³` (`+27,1 µg/m³`, tránh **13.598 giờ-trạm** `≥ 115 µg/m³`).
+- **Tích hợp DWH/API/UI:** Không sửa `dwh.fact_air_quality_hourly` (`420.768` dòng UCI); bổ sung 4 bảng `staging.policy_*_raw`, 4 mart dbt `mart_policy_*`, **158/158 dbt test pass**, `check_mart_policy.py` pass, **110/110 unit test pass**, API `/api/policy/*` và trang web `/chinh-sach`.
 
-**Quyết định 28/10/2026:**
-- Đã thử chuyển sang PM2.5(t+6) rồi hoàn tác. "6 giờ tới" có 3 cách hiểu: (A) điểm t+6, (B) có giờ nào trong t+1…t+6 vượt ngưỡng, (C) đợt ≥ 3 giờ khởi phát trong t+1…t+6 khi giờ hiện tại còn sạch. Nhóm cân nhắc C; thí nghiệm có sẵn ở `artifacts/classification/onset_6h/` (HistGB chỉ dùng dữ liệu trạm thua luật PM2.5(t) ≥ 105; bản thêm đặc trưng trạm lân cận mới thắng). **Chưa chốt.**
-- Trang `/du-bao` ẩn khỏi menu vì hồi quy không thuộc 3 loại khai phá của Bài 12 (pipeline vẫn giữ: bài toán phân loại dùng chung ma trận đặc trưng).
+**Bài toán khai phá nền tảng (vẫn duy trì đầy đủ):** phân loại cảnh báo PM2.5(t+1) ≥ 115 µg/m³ (`HORIZON_HOURS = 1`, `src/classification/constants.py`), hồi quy PM2.5(t+1) và phân cụm K = 2 (`artifacts/clustering/cluster_lock.json`).
 
-**Dashboard** (`dashboard/README.md`): Kho dữ liệu (`/`, `/olap`, `/chat-luong`) · Khai phá (`/canh-bao`) · Bổ trợ (`/phan-cum`, `/ban-do`, `/thoi-tiet`). `/du-bao`, `/phat-lai`, `/tram`, `/dot-o-nhiem` không có trên menu. API có cache phản hồi (`app/cache.py`), endpoint theo dõi `/api/health/services` và `/api/quality/summary` (đọc `artifacts/` mount chỉ-đọc). Số hiển thị theo kiểu Việt Nam (`src/format.ts`).
+**Dashboard** (`dashboard/README.md`): Kho dữ liệu (`/`, `/olap`, `/chat-luong`) · Khai phá (`/canh-bao`, `/chinh-sach`) · Bổ trợ (`/phan-cum`, `/ban-do`, `/thoi-tiet`). `/du-bao`, `/phat-lai`, `/tram`, `/dot-o-nhiem` không có trên menu. API có cache phản hồi (`app/cache.py`), endpoint theo dõi `/api/health/services` và `/api/quality/summary` (đọc `artifacts/` mount chỉ-đọc). Số hiển thị theo kiểu Việt Nam (`src/format.ts`).
 
-**Phân cụm:** khoá K = 2 (KMeans, `artifacts/clustering/cluster_lock.json`). Biểu đồ dashboard hiển thị K = 2…11 từ `k_selection_extended.csv` (chỉ để xem). Nhóm trạm dùng được trong OLAP.
-
-**Chạy lại:** `python scripts/run_all.py` (hoặc `--from classify`); báo cáo `bao_cao/build_report.py`, `build_slides.py`, `finalize_office.ps1` (dùng python trong `.venv`). Tiến độ chi tiết: `docs/PROGRESS.md`.
+**Chạy lại toàn bộ:** `python scripts/run_all.py` (15 bước, gồm bước `policy`); chạy riêng pipeline chính sách: `python scripts/run_policy_eval.py --load-staging`. Tiến độ chi tiết: `docs/PROGRESS.md`.
 
 ---
 
