@@ -26,6 +26,15 @@ Options:
                            (overwrites their lock files; review with git diff)
     --with-airflow         also start Airflow webserver + scheduler
     --with-eda             also re-run the Phase 8 EDA batch scripts
+    --with-quality         v3 H1: load the station-quality monitor (flags, virtual station)
+                           into the warehouse, build its dbt models/tests, check the mart
+                           (re-runs the monitor itself only with --retrain-all)
+    --with-v3              v3 H2/H3: load the 1h "flip" model and the +3…+24h four-level
+                           alerts into the warehouse, build their dbt models/tests, check
+                           the mart (re-trains them only with --retrain-all); also loads
+                           H3b (when will the episode end)
+    --with-regional        v3 H3a: sentinel weather outside Beijing (Open-Meteo, cached in
+                           data/external/regional/) + its val-only ablation
 """
 
 from __future__ import annotations
@@ -247,6 +256,9 @@ def step_warehouse(ctx: Ctx) -> None:
         "mart_policy_annual_audit",
         "mart_policy_station_audit",
         "mart_policy_whatif_matrix",
+        # v3 nodes read staging tables that only the optional quality / v3 steps load.
+        "tag:v3_quality",
+        "tag:v3_alerts",
     )
 
 
@@ -300,13 +312,94 @@ def step_policy(ctx: Ctx) -> None:
     )
 
 
+V3_ALERT_ARTIFACTS = (
+    ROOT / "artifacts" / "classification_v3" / "flip" / "predictions_v3_flip.parquet",
+    ROOT / "artifacts" / "classification_v3" / "horizons" / "predictions" / "h24.parquet",
+    ROOT / "artifacts" / "classification_v3" / "horizons" / "explanations_test" / "h24.parquet",
+)
+EPISODE_END_ARTIFACT = ROOT / "artifacts" / "classification_v3" / "episode_end" / "predictions.parquet"
+REGIONAL_ARTIFACTS = (
+    ROOT / "data" / "external" / "regional" / "regional_weather.parquet",
+    ROOT / "artifacts" / "regional" / "ablation_report.json",
+)
+QUALITY_ARTIFACTS = (
+    ROOT / "artifacts" / "quality" / "flags.parquet",
+    ROOT / "artifacts" / "quality" / "virtual_series.parquet",
+)
+
+
+def step_regional(ctx: Ctx) -> None:
+    """v3 H3a. Off unless --with-regional. Needs the feature matrix from 'forecast'."""
+    if not ctx.args.with_regional:
+        _log("    skipped  (pass --with-regional to fetch sentinel weather and run its ablation)")
+        return
+    script(ctx, "regional", "fetch_regional_weather.py")  # cached: no request on rerun
+    if ctx.args.retrain_all or not REGIONAL_ARTIFACTS[1].exists():
+        script(ctx, "regional", "run_regional_ablation.py")
+    decisions = ROOT / "artifacts" / "classification_v3"
+    if ctx.args.retrain_all or not all(
+        (decisions / task / "sentinel_ablation" / "val_decision.json").exists() for task in ("flip", "episode_end")
+    ):
+        # Val-only ablation in H2/H3b. The one-time test stage is NOT re-run here.
+        script(ctx, "regional", "run_sentinel_downstream.py", "--task", "all", "--stage", "val")
+        script(ctx, "regional", "run_sentinel_downstream.py", "--task", "all", "--stage", "summary")
+
+
+def step_v3_alerts(ctx: Ctx) -> None:
+    """v3 H2 + H3. Off unless --with-v3: the default pipeline stays the defended v1."""
+    if not ctx.args.with_v3:
+        _log("    skipped  (pass --with-v3 to load the v3 alert models)")
+        return
+    if ctx.args.retrain_all or not all(p.exists() for p in V3_ALERT_ARTIFACTS):
+        # Needs the feature matrix from the 'forecast' step. Same seeds → same numbers.
+        script(ctx, "v3_alerts", "run_classification_flip.py")
+        script(ctx, "v3_alerts", "run_classification_v3.py", "--horizons", *[str(h) for h in range(3, 25, 3)])
+        script(ctx, "v3_alerts", "run_horizon_curve.py", "--max-h", "72")
+    # H3b reads the H1 virtual series already in artifacts/quality/ (the 'quality' step runs
+    # later because its evaluation scores the flip model).
+    if ctx.args.retrain_all or not EPISODE_END_ARTIFACT.exists():
+        # H3b adopted the north-west sentinels (H3a round 2); without the regional data, fall back to base.
+        if REGIONAL_ARTIFACTS[0].exists():
+            script(ctx, "v3_alerts", "run_episode_end.py", "--stage", "all", "--skip-rsf", "--feature-set", "sentinel")
+        else:
+            _log("    warning: no regional weather (run with --with-regional) → H3b refit WITHOUT sentinels")
+            script(ctx, "v3_alerts", "run_episode_end.py", "--stage", "all", "--skip-rsf")
+    script(ctx, "v3_alerts", "load_alerts_v3.py")
+    script(ctx, "v3_alerts", "run_episode_end.py", "--stage", "load")
+    dbt(ctx, "v3_alerts", "run", "--select", "tag:v3_alerts")
+
+
+def step_quality(ctx: Ctx) -> None:
+    """v3 H1. Off unless --with-quality. Runs after v3_alerts: its evaluation scores the flip model."""
+    if not ctx.args.with_quality:
+        _log("    skipped  (pass --with-quality to load the station-quality monitor)")
+        return
+    if ctx.args.retrain_all or not all(p.exists() for p in QUALITY_ARTIFACTS):
+        script(ctx, "quality", "run_quality_monitor.py", "--stage", "fit")
+        script(ctx, "quality", "run_quality_monitor.py", "--stage", "all")
+    script(ctx, "quality", "run_quality_monitor.py", "--stage", "load")
+    dbt(ctx, "quality", "seed", "--select", "tag:v3_quality")
+    dbt(ctx, "quality", "run", "--select", "tag:v3_quality")
+
+
 def step_dbt_test(ctx: Ctx) -> None:
-    dbt(ctx, "dbt_test", "test")
+    skipped = [tag for tag, on in (("tag:v3_quality", ctx.args.with_quality), ("tag:v3_alerts", ctx.args.with_v3))
+               if not on]
+    if skipped:
+        dbt(ctx, "dbt_test", "test", "--exclude", *skipped)
+    else:
+        dbt(ctx, "dbt_test", "test")
 
 
 def step_checks(ctx: Ctx) -> None:
-    for name in ("check_mart_cluster.py", "check_mart_episodes.py", "check_mart_predictions.py",
-                 "check_mart_alerts.py", "check_mart_policy.py"):
+    names = ["check_mart_cluster.py", "check_mart_episodes.py", "check_mart_predictions.py",
+             "check_mart_alerts.py", "check_mart_policy.py"]
+    if ctx.args.with_v3:
+        names.append("check_mart_alerts_v3.py")
+        names.append("check_mart_episode_end.py")
+    if ctx.args.with_quality:
+        names.append("check_mart_quality.py")
+    for name in names:
         script(ctx, "checks", name)
     if ctx.args.with_eda:
         script(ctx, "checks", "run_eda_phase8b.py")
@@ -352,6 +445,9 @@ STEPS = [
     Step("forecast", "Ma trận đặc trưng từ kho + nạp dự báo hồi quy (bổ trợ)", step_forecast),
     Step("classify", "Phân loại cảnh báo vượt ngưỡng (bài toán khai phá)", step_classify),
     Step("policy", "Đánh giá chính sách cố định thời tiết 2013–2017 + What-If", step_policy),
+    Step("regional", "v3: thời tiết trạm gác ngoài Bắc Kinh + ablation trên val (--with-regional)", step_regional),
+    Step("v3_alerts", "v3: đổi trạng thái 1h + báo 4 mức +3…+24h + bao giờ hết đợt (--with-v3)", step_v3_alerts),
+    Step("quality", "v3: phát hiện số đo bất thường, trạm ảo, cờ vào kho (--with-quality)", step_quality),
     Step("dbt_test", "dbt test toàn bộ", step_dbt_test),
     Step("checks", "Đối chiếu mart với artifact đã khoá", step_checks),
     Step("olap", "5 thao tác OLAP + kiểm chứng khối + chạy notebook", step_olap),
@@ -389,6 +485,9 @@ def main() -> int:
     parser.add_argument("--retrain-all", action="store_true")
     parser.add_argument("--with-airflow", action="store_true")
     parser.add_argument("--with-eda", action="store_true")
+    parser.add_argument("--with-quality", action="store_true")
+    parser.add_argument("--with-v3", action="store_true")
+    parser.add_argument("--with-regional", action="store_true")
     args = parser.parse_args()
     # Windows consoles default to cp1252; step titles are Vietnamese.
     for stream in (sys.stdout, sys.stderr):

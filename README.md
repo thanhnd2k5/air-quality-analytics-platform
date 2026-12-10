@@ -35,10 +35,13 @@ Mọi bước đều idempotent. Kết quả ghi vào `artifacts/run_all/run_sum
 
 | Tuỳ chọn | Tác dụng |
 |---|---|
-| `--list` | Liệt kê 15 bước |
+| `--list` | Liệt kê 18 bước |
 | `--from STEP` / `--only a,b` / `--skip a,b` | Chạy tiếp hoặc chạy một phần (khi một bước lỗi, script in sẵn lệnh `--from` để chạy tiếp) |
-| `--retrain-all` | Fit lại phân cụm trạm, hồi quy PM2.5 và đánh giá chính sách 5 năm. Mặc định các nhánh đã khoá nạp từ artifact và chỉ kiểm chứng. |
+| `--retrain-all` | Fit lại phân cụm trạm, hồi quy PM2.5, đánh giá chính sách 5 năm (và các mô hình v3 nếu bật cờ bên dưới). Mặc định các nhánh đã khoá nạp từ artifact và chỉ kiểm chứng. |
 | `--with-airflow` | Bật thêm Airflow webserver + scheduler |
+| `--with-quality` | Bản v3, H1: nạp cờ chất lượng + trạm ảo vào kho, dựng model dbt `tag:v3_quality`, đối chiếu mart |
+| `--with-v3` | Bản v3, H2/H3/H3b: nạp mô hình đổi trạng thái 1h, cảnh báo 4 mức +3…+24h và "bao giờ hết đợt" vào kho, dựng `tag:v3_alerts`, đối chiếu mart |
+| `--with-regional` | Bản v3, H3a: lấy thời tiết 7 điểm trạm gác ngoài Bắc Kinh (Open-Meteo, có cache trong `data/external/regional/`) và chạy ablation trên val; kết quả ở `artifacts/regional/` |
 
 Giao diện web: `cd dashboard/web && npm install && npm run dev`, rồi mở http://localhost:5180. Các trang trọng tâm gồm **OLAP** (`/olap`), **Cảnh báo** (`/canh-bao`) và **Đánh giá chính sách** (`/chinh-sach`).
 
@@ -60,6 +63,31 @@ Dữ liệu thô không được commit (`data/raw/uci/` và `data/raw/bmemc/` n
 - **Pipeline & kiểm định:** `src/policy_eval/`, `scripts/run_policy_eval.py`, 4 bảng mart `mart_policy_monthly_trends`, `mart_policy_annual_audit`, `mart_policy_station_audit`, `mart_policy_whatif_matrix`, API `/api/policy/*`, giao diện `/chinh-sach`, báo cáo chi tiết tại `docs/WEATHER_NORMALIZATION_POLICY_PLAN.md` và `artifacts/policy_eval/policy_report.md`.
 - **Nguyên tắc chống rò rỉ:** 0% biến chất ô nhiễm quá khứ và 0% biến kiểm kê phát thải EDGAR/MEIC trong ma trận đầu vào $X$; kiểm định chéo 5-fold theo khối liên tiếp 14 ngày (`14-day block CV`) với ablation 3 tầng (`M0` bề mặt → `M1` +ERA5 PBL/24h → `M2` +HYSPLIT 72h).
 - **Kết quả nổi bật (2013 → 2017 sau cố định thời tiết):** `PM2.5` giảm **-32.1%** (`-7.40 µg/m³/năm`, 95% CI `[-7.97, -6.94]`), `SO₂` giảm **-64.7%** (`-4.13/năm`), `CO` giảm **-29.8%**, `NO₂` giảm **-18.8%**, `PM10` giảm **-17.2%**, riêng `O₃` tăng ngược **+7.0%** (`+1.64/năm`) — khớp chặt kết quả công bố trong *Vu et al. (2019, ACP)*. Kịch bản phản thực tế What-If cho thấy nếu phát thải năm 2013 gặp thời tiết năm 2017, PM2.5 sẽ tăng từ `57.9` lên `85.0 µg/m³` (`+27.1 µg/m³`), tương đương tránh được **13.598 giờ-trạm** vượt ngưỡng `≥ 115 µg/m³`.
+
+### Bản cải tiến v3: cảnh báo không bị máy đo hỏng đánh lừa
+
+Kế hoạch và luật làm việc: `docs/IMPLEMENTATION_PLAN_v3.md`. Bài toán chính **giữ nguyên** (PM2.5(t+1) ≥ 115 µg/m³); mô hình cũ, `model_lock.json`, `predictions.parquet` và các mart/endpoint cũ không bị sửa. Mỗi hạng mục có `decision_note.md` ghi luật chọn (chỉ trên val), số liệu và giới hạn — mọi con số trình bày phải lấy từ các file đó.
+
+| Mã | Hạng mục | Ghi chú quyết định | Lệnh chạy riêng |
+|---|---|---|---|
+| H1 | Phát hiện số đo bất thường: trạm ảo (ước lượng từ 11 trạm khác + thời tiết, không đọc chính trạm), bộ phát hiện tụt/nhảy, đứng số, lệch dần; tiêm lỗi; thay số trước khi cảnh báo | `artifacts/quality/decision_note.md` | `python scripts/run_quality_monitor.py --stage fit`, rồi `--stage all` (flag → inject → evaluate), rồi `--stage load` |
+| H1 | Duyệt mù 100 ca (2 người dán nhãn độc lập) | như trên | `python scripts/export_blind_review.py`; sau khi điền `label_rater1/2` trong `artifacts/quality/blind_review/cases.csv`: `python scripts/export_blind_review.py --score`. Đáp án ở `artifacts/quality/blind_review_key/` — người dán nhãn không mở. |
+| H2 | Mô hình "đổi trạng thái" cho cảnh báo t+1 (nền persistence, mô hình up/down chỉ học khi nào trạng thái sắp đổi). Đã thử thêm vùng gần ngưỡng và tăng trọng số (4 bản, chọn trên val: giữ bản không vùng) và nhóm trạm gác (tệ hơn trên val, không dùng). Số chính: tỉ lệ đúng ở giờ đổi chiều; bootstrap theo khối ngày | `artifacts/classification_v3/flip/decision_note.md` | `python scripts/run_classification_flip.py` |
+| H3a | Trạm gác ngoài Bắc Kinh: thời tiết 7 điểm cách 110–560 km (Trương Gia Khẩu, Bảo Định, Thiên Tân, Thừa Đức, Hohhot, Erenhot, Thạch Gia Trang), đặc trưng chỉ đọc ≤ t. Dữ liệu tái phân tích ERA5 nên mức tăng là **cận trên** cho chạy thời gian thực | `artifacts/regional/decision_note.md`, `artifacts/regional/ablation_downstream.csv` | `python scripts/fetch_regional_weather.py`; `python scripts/run_regional_ablation.py`; `python scripts/run_sentinel_downstream.py --task all --stage val` (H2/H3b, chỉ val) |
+| H3 | Báo trước cả ngày tới: +3, +6, …, +24 giờ theo 4 mức màu (mỗi tầm một mô hình, dải làm mượt chọn trên val), độ đúng ở giờ đổi mức, đường giới hạn tầm báo (1–72h), giải thích từng ô | `artifacts/classification_v3/horizons/decision_note.md` | `python scripts/run_classification_v3.py --horizons 3 6 9 12 15 18 21 24`; `python scripts/run_horizon_curve.py --max-h 72`. Trên máy bận đặt `OPENBLAS_NUM_THREADS=1` (≈30 phút) |
+| H3 + trạm gác | **Chưa xong**: bản có trạm gác đã train đủ 8 tầm nhưng bị dừng vì máy hết bộ nhớ trước khi ghi kết quả; web vẫn dùng bản không trạm gác | — | `python scripts/run_classification_v3.py --horizons 3 6 9 12 15 18 21 24 --feature-set sentinel --out artifacts/classification_v3/horizons_sentinel --models-dir models/pm25_alert_v3_horizons_sentinel`, rồi `python scripts/run_sentinel_ablation_h3.py --stage decide`, `--stage test`, `--stage promote`; `python scripts/run_horizon_curve.py --max-h 72 --modes causal_sentinel --keep-other-modes` |
+| H3b | Dự kiến bao giờ đợt ô nhiễm kết thúc: HistGB thời gian rời rạc, mốc Kaplan–Meier, RSF thử nhưng không giữ; dùng nhóm trạm gác tây bắc (thắng trên val, test đọc một lần) | `artifacts/classification_v3/episode_end/decision_note.md` | `python scripts/run_episode_end.py --stage all --skip-rsf --feature-set sentinel`, rồi `--stage load` |
+| H4a | Nhân chứng độc lập: máy đo Đại sứ quán Mỹ (UCI #394, CC BY 4.0) | `artifacts/quality/witness/decision_note.md` | `python scripts/download_uci_394.py` (cần 7-Zip); `python -m src.quality.witness --flags artifacts/quality/flags.parquet --train-oof artifacts/quality/train_oof_virtual_cache.parquet` |
+| H4b | Dự báo thời tiết lưu trữ NOAA GEFSv12: **hoãn** (≈176 GB cần tải) | `artifacts/weather_forecast/decision_note.md` | `python scripts/fetch_gefs_reforecast.py` (tự từ chối khi vượt `--max-gb`, mặc định 5); cần thêm `pip install cfgrib eccodes xarray` |
+| H5 | Chính sách hay thời tiết | đã có ở mục trên (`src/policy_eval/`) | — |
+
+**Kho, API, web.** `python scripts/run_all.py --with-quality --with-v3 --with-regional` nạp thêm kết quả v3 vào kho (mặc định nạp từ artifact; thêm `--retrain-all` để tính lại). Không có các cờ này pipeline chạy đúng như bản đã bảo vệ.
+
+- H1: `staging.station_quality_*_raw` → `dwh.dim_alarm_reason`, `dwh.fact_quality_alarm`, `mart.mart_station_quality_daily`, `mart.v_air_quality_hourly_audited` (fact gốc + cờ + trạm ảo + giá trị thay; `fact_air_quality_hourly` không đổi). Kiểm: `dbt build --select tag:v3_quality`, `python scripts/check_mart_quality.py`. API `/api/quality/alarms`, `/api/quality/alarms/summary`, `/api/quality/virtual`; trang **Máy đo hỏng** (`/may-do-hong`). Trang Phát lại (`/phat-lai?moc=2016-12-20 17:00&tram=Wanshouxigong`, không có trên thanh bên) hiện cờ nghi hỏng theo từng giờ. `downstream_alert_impact.csv` có thêm tỉ lệ đúng ở giờ đổi chiều.
+- H2 + H3: `staging.pm25_alert_v3_*_raw` → `mart.mart_pm25_alerts_v3`, `mart.mart_pm25_alert_v3_explanations`. Kiểm: `dbt build --select tag:v3_alerts`, `python scripts/check_mart_alerts_v3.py`. API `/api/alerts/v3/{summary,timeline,explain,horizon-curve,horizons,next24}`; trang **Cảnh báo đổi trạng thái** (`/doi-trang-thai`) và **Báo trước cả ngày tới** (`/bao-truoc`).
+- H3b: `staging.episode_end_v3_raw` → `mart.mart_episode_end_v3`. Kiểm: `python scripts/check_mart_episode_end.py`. API `/api/alerts/v3/episode_end?station=&time=`, `/api/alerts/v3/episode_end/summary`; dòng "Dự kiến hết sau khoảng…" dưới biểu đồ tab Theo giờ của `/doi-trang-thai`.
+- Trên web, ba trang v3 nằm trong nhóm **Bản cải tiến v3** ở thanh bên; các trang của bản đã bảo vệ (`/canh-bao`, `/chat-luong`, …) giữ nguyên.
+- Lưu ý: dbt xoá `mart.v_air_quality_hourly_audited` (CASCADE) mỗi khi dựng lại `fact_air_quality_hourly`; chạy lại `dbt run --select tag:v3_quality` sau khi dựng lại kho (bước `quality` của `run_all.py` đã làm việc này).
 
 ### Đối chiếu yêu cầu bài tập lớn (Bài 12)
 
