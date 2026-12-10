@@ -1,0 +1,434 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "check": "fact rows",
+      "ok": true,
+      "warehouse": 36211,
+      "artifact": 36211
+    },
+    {
+      "check": "fact rows = report flags_parquet_rows",
+      "ok": true,
+      "warehouse": 36211,
+      "artifact": 36211
+    },
+    {
+      "check": "fact rows by mode|reason",
+      "ok": true,
+      "warehouse": {
+        "offline|SPIKE_DROP": 209,
+        "offline|PM25_GT_PM10": 14992,
+        "causal|SPIKE_DROP": 158,
+        "causal|STUCK": 282,
+        "causal|SPIKE_UP": 21,
+        "causal|PM25_GT_PM10": 14992,
+        "offline|DRIFT": 3384,
+        "causal|DRIFT": 1407,
+        "offline|STUCK": 745,
+        "offline|SPIKE_UP": 21
+      },
+      "artifact": {
+        "causal|DRIFT": 1407,
+        "causal|PM25_GT_PM10": 14992,
+        "causal|SPIKE_DROP": 158,
+        "causal|SPIKE_UP": 21,
+        "causal|STUCK": 282,
+        "offline|DRIFT": 3384,
+        "offline|PM25_GT_PM10": 14992,
+        "offline|SPIKE_DROP": 209,
+        "offline|SPIKE_UP": 21,
+        "offline|STUCK": 745
+      }
+    },
+    {
+      "check": "fact rows by mode|reason = report",
+      "ok": true,
+      "warehouse": {
+        "offline|SPIKE_DROP": 209,
+        "offline|PM25_GT_PM10": 14992,
+        "causal|SPIKE_DROP": 158,
+        "causal|STUCK": 282,
+        "causal|SPIKE_UP": 21,
+        "causal|PM25_GT_PM10": 14992,
+        "offline|DRIFT": 3384,
+        "causal|DRIFT": 1407,
+        "offline|STUCK": 745,
+        "offline|SPIKE_UP": 21
+      },
+      "artifact": {
+        "causal|DRIFT": 1407,
+        "causal|PM25_GT_PM10": 14992,
+        "causal|SPIKE_DROP": 158,
+        "causal|SPIKE_UP": 21,
+        "causal|STUCK": 282,
+        "offline|DRIFT": 3384,
+        "offline|PM25_GT_PM10": 14992,
+        "offline|SPIKE_DROP": 209,
+        "offline|SPIKE_UP": 21,
+        "offline|STUCK": 745
+      }
+    },
+    {
+      "check": "fact alarm_rows by mode = report alarm_rows_by_mode",
+      "ok": true,
+      "warehouse": {
+        "causal": 1868,
+        "offline": 4359
+      },
+      "artifact": {
+        "causal": 1868,
+        "offline": 4359
+      }
+    },
+    {
+      "check": "fact alarm_hours by mode = report alarm_station_hours_by_mode",
+      "ok": true,
+      "warehouse": {
+        "causal": 1865,
+        "offline": 4353
+      },
+      "artifact": {
+        "causal": 1865,
+        "offline": 4353
+      }
+    },
+    {
+      "check": "fact episodes by mode = report alarm_episodes_by_mode",
+      "ok": true,
+      "warehouse": {
+        "causal": 294,
+        "offline": 373
+      },
+      "artifact": {
+        "causal": 294,
+        "offline": 373
+      }
+    },
+    {
+      "check": "fact soft_rows by mode = report soft_rows_by_mode",
+      "ok": true,
+      "warehouse": {
+        "causal": 14992,
+        "offline": 14992
+      },
+      "artifact": {
+        "causal": 14992,
+        "offline": 14992
+      }
+    },
+    {
+      "check": "fact alarm episodes by mode = flags.parquet",
+      "ok": true,
+      "warehouse": {
+        "causal": 294,
+        "offline": 373
+      },
+      "artifact": {
+        "causal": 294,
+        "offline": 373
+      }
+    },
+    {
+      "check": "daily mart flag_hours by mode|reason",
+      "ok": true,
+      "warehouse": {
+        "offline|SPIKE_DROP": 209,
+        "causal|SPIKE_DROP": 158,
+        "offline|PM25_GT_PM10": 14992,
+        "causal|STUCK": 282,
+        "causal|SPIKE_UP": 21,
+        "causal|PM25_GT_PM10": 14992,
+        "offline|DRIFT": 3384,
+        "causal|DRIFT": 1407,
+        "offline|STUCK": 745,
+        "offline|SPIKE_UP": 21
+      },
+      "artifact": {
+        "causal|DRIFT": 1407,
+        "causal|PM25_GT_PM10": 14992,
+        "causal|SPIKE_DROP": 158,
+        "causal|SPIKE_UP": 21,
+        "causal|STUCK": 282,
+        "offline|DRIFT": 3384,
+        "offline|PM25_GT_PM10": 14992,
+        "offline|SPIKE_DROP": 209,
+        "offline|SPIKE_UP": 21,
+        "offline|STUCK": 745
+      }
+    },
+    {
+      "check": "daily mart causal alarm rows by station|year",
+      "ok": true,
+      "warehouse": {
+        "2|2015": 6,
+        "9|2016": 5,
+        "3|2017": 2,
+        "11|2013": 7,
+        "4|2016": 1096,
+        "2|2013": 25,
+        "4|2014": 40,
+        "9|2014": 4,
+        "7|2015": 4,
+        "10|2017": 9,
+        "5|2017": 6,
+        "7|2014": 4,
+        "3|2014": 9,
+        "12|2015": 2,
+        "2|2016": 7,
+        "3|2016": 16,
+        "2|2014": 7,
+        "8|2014": 3,
+        "1|2017": 4,
+        "10|2016": 318,
+        "1|2014": 5,
+        "6|2014": 4,
+        "11|2017": 1,
+        "12|2013": 26,
+        "11|2015": 3,
+        "4|2015": 3,
+        "5|2013": 7,
+        "10|2013": 5,
+        "9|2015": 2,
+        "1|2015": 4,
+        "9|2013": 8,
+        "8|2017": 3,
+        "10|2015": 7,
+        "11|2016": 7,
+        "6|2017": 1,
+        "8|2016": 3,
+        "7|2013": 56,
+        "4|2013": 10,
+        "7|2017": 1,
+        "9|2017": 2,
+        "1|2016": 12,
+        "6|2015": 1,
+        "6|2013": 19,
+        "5|2016": 3,
+        "5|2014": 3,
+        "7|2016": 16,
+        "3|2013": 19,
+        "11|2014": 2,
+        "8|2013": 9,
+        "2|2017": 4,
+        "8|2015": 4,
+        "4|2017": 10,
+        "12|2016": 7,
+        "10|2014": 4,
+        "3|2015": 12,
+        "12|2017": 4,
+        "1|2013": 7
+      },
+      "artifact": {
+        "1|2013": 7,
+        "1|2014": 5,
+        "1|2015": 4,
+        "1|2016": 12,
+        "1|2017": 4,
+        "2|2013": 25,
+        "2|2014": 7,
+        "2|2015": 6,
+        "2|2016": 7,
+        "2|2017": 4,
+        "3|2013": 19,
+        "3|2014": 9,
+        "3|2015": 12,
+        "3|2016": 16,
+        "3|2017": 2,
+        "4|2013": 10,
+        "4|2014": 40,
+        "4|2015": 3,
+        "4|2016": 1096,
+        "4|2017": 10,
+        "5|2013": 7,
+        "5|2014": 3,
+        "5|2016": 3,
+        "5|2017": 6,
+        "6|2013": 19,
+        "6|2014": 4,
+        "6|2015": 1,
+        "6|2017": 1,
+        "7|2013": 56,
+        "7|2014": 4,
+        "7|2015": 4,
+        "7|2016": 16,
+        "7|2017": 1,
+        "8|2013": 9,
+        "8|2014": 3,
+        "8|2015": 4,
+        "8|2016": 3,
+        "8|2017": 3,
+        "9|2013": 8,
+        "9|2014": 4,
+        "9|2015": 2,
+        "9|2016": 5,
+        "9|2017": 2,
+        "10|2013": 5,
+        "10|2014": 4,
+        "10|2015": 7,
+        "10|2016": 318,
+        "10|2017": 9,
+        "11|2013": 7,
+        "11|2014": 2,
+        "11|2015": 3,
+        "11|2016": 7,
+        "11|2017": 1,
+        "12|2013": 26,
+        "12|2015": 2,
+        "12|2016": 7,
+        "12|2017": 4
+      }
+    },
+    {
+      "check": "audited view rows",
+      "ok": true,
+      "warehouse": 420768,
+      "artifact": 420768
+    },
+    {
+      "check": "audited view rows with a virtual value",
+      "ok": true,
+      "warehouse": 420768,
+      "artifact": 420768
+    },
+    {
+      "check": "audited view observed hours",
+      "ok": true,
+      "warehouse": 412029,
+      "artifact": 412029
+    },
+    {
+      "check": "audited view causal alarm hours",
+      "ok": true,
+      "warehouse": 1865,
+      "artifact": 1865
+    },
+    {
+      "check": "audited view offline alarm hours",
+      "ok": true,
+      "warehouse": 4353,
+      "artifact": 4353
+    },
+    {
+      "check": "audited view substituted hours",
+      "ok": true,
+      "warehouse": 1865,
+      "artifact": 1865
+    },
+    {
+      "check": "audited view sum(pm25_used)",
+      "ok": true,
+      "warehouse": 32885668.39193988,
+      "artifact": 32885668.39193988,
+      "tolerance": 32.88566839193988
+    },
+    {
+      "check": "dim_alarm_reason",
+      "ok": true,
+      "warehouse": [
+        [
+          "DRIFT",
+          "Lệch dần",
+          "Độ lệch so với trạm ảo cộng dồn theo thời gian (CUSUM hai phía) vượt ngưỡng: dấu hiệu máy đo trôi dần, cần hiệu chuẩn lại.",
+          true
+        ],
+        [
+          "PM25_GT_PM10",
+          "PM2.5 > PM10",
+          "PM2.5 lớn hơn PM10 từ 10 µg/m³ trở lên tại cùng trạm, cùng giờ. Cờ mềm chỉ để hiển thị, không tính là báo động và không thay số.",
+          false
+        ],
+        [
+          "SPIKE_DROP",
+          "Tụt/nhảy bất thường",
+          "Số đo thấp hơn hẳn mức trạm ảo ước lượng từ các trạm khác (z ≤ −k và lệch ≥ 20 µg/m³). Thường gặp khi máy đo có lúc hỏng hoặc mất mẫu trong một vài giờ.",
+          true
+        ],
+        [
+          "SPIKE_UP",
+          "Tụt/nhảy bất thường",
+          "Số đo cao hơn hẳn mức trạm ảo ước lượng từ các trạm khác (z ≥ k và lệch ≥ 20 µg/m³). Có thể là nguồn bụi rất gần trạm hoặc máy đo có lúc hỏng.",
+          true
+        ],
+        [
+          "STUCK",
+          "Đứng số",
+          "Số đo giữ gần như nguyên một giá trị (trong khoảng 1 µg/m³) từ L giờ trở lên, trong khi trung vị các trạm khác thay đổi ít nhất 20 µg/m³.",
+          true
+        ]
+      ],
+      "artifact": [
+        [
+          "DRIFT",
+          "Lệch dần",
+          "Độ lệch so với trạm ảo cộng dồn theo thời gian (CUSUM hai phía) vượt ngưỡng: dấu hiệu máy đo trôi dần, cần hiệu chuẩn lại.",
+          true
+        ],
+        [
+          "PM25_GT_PM10",
+          "PM2.5 > PM10",
+          "PM2.5 lớn hơn PM10 từ 10 µg/m³ trở lên tại cùng trạm, cùng giờ. Cờ mềm chỉ để hiển thị, không tính là báo động và không thay số.",
+          false
+        ],
+        [
+          "SPIKE_DROP",
+          "Tụt/nhảy bất thường",
+          "Số đo thấp hơn hẳn mức trạm ảo ước lượng từ các trạm khác (z ≤ −k và lệch ≥ 20 µg/m³). Thường gặp khi máy đo có lúc hỏng hoặc mất mẫu trong một vài giờ.",
+          true
+        ],
+        [
+          "SPIKE_UP",
+          "Tụt/nhảy bất thường",
+          "Số đo cao hơn hẳn mức trạm ảo ước lượng từ các trạm khác (z ≥ k và lệch ≥ 20 µg/m³). Có thể là nguồn bụi rất gần trạm hoặc máy đo có lúc hỏng.",
+          true
+        ],
+        [
+          "STUCK",
+          "Đứng số",
+          "Số đo giữ gần như nguyên một giá trị (trong khoảng 1 µg/m³) từ L giờ trở lên, trong khi trung vị các trạm khác thay đổi ít nhất 20 µg/m³.",
+          true
+        ]
+      ]
+    },
+    {
+      "check": "case 2016-12-20 15:00 reading",
+      "ok": true,
+      "warehouse": 3.0,
+      "artifact": 3.0
+    },
+    {
+      "check": "case 2016-12-20 15:00 virtual",
+      "ok": true,
+      "warehouse": 461.34357,
+      "artifact": 461.3,
+      "tolerance": 0.05
+    },
+    {
+      "check": "case 2016-12-20 15:00 z",
+      "ok": true,
+      "warehouse": -25.99801,
+      "artifact": -26.0,
+      "tolerance": 0.005
+    },
+    {
+      "check": "case 2016-12-20 15:00 causal reasons",
+      "ok": true,
+      "warehouse": "SPIKE_DROP",
+      "artifact": "SPIKE_DROP"
+    },
+    {
+      "check": "case 2016-12-20 15:00 offline reasons",
+      "ok": true,
+      "warehouse": "SPIKE_DROP",
+      "artifact": "SPIKE_DROP"
+    },
+    {
+      "check": "case 2016-12-20 15:00 pm25_used",
+      "ok": true,
+      "warehouse": 461.34357,
+      "artifact": 461.3,
+      "tolerance": 0.05
+    }
+  ],
+  "issues": []
+}

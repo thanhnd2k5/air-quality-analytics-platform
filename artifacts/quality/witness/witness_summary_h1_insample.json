@@ -1,0 +1,1366 @@
+{
+  "generated_at_utc": "2026-12-10T15:14:53+00:00",
+  "provisional": false,
+  "flag_source": "H1 as shipped: artifacts/quality/flags.parquet + artifacts/quality/virtual_series.parquet",
+  "virtual_on_train_years": "in_sample_on_train",
+  "h1_call_check": {},
+  "period": {
+    "start": "2013-03-01 00:00:00",
+    "end": "2015-12-31 23:00:00",
+    "split": "train (2013-03-01..2015-12-31): a check on real data, not a test score"
+  },
+  "witness": "UCI #394 PM_US Post (US Embassy monitor), labels shifted +1 h to #501 time",
+  "uci394_hour_shift_h": 1,
+  "alignment_best_lag": {
+    "Dongsi": {
+      "lag_h": -1,
+      "n": 24063,
+      "identical_share": 0.9720317499896106,
+      "abs_diff_eq_1_share": 0.02742800149607281,
+      "abs_diff_gt_1_hours": 13,
+      "non_identical_share_by_year": {
+        "2013": 0.00043465662126919734,
+        "2014": 0.0,
+        "2015": 0.07793416308014424
+      }
+    },
+    "Nongzhanguan": {
+      "lag_h": -1,
+      "n": 23942,
+      "identical_share": 0.9704285356277671,
+      "abs_diff_eq_1_share": 0.028903182691504468,
+      "abs_diff_gt_1_hours": 16,
+      "non_identical_share_by_year": {
+        "2013": 0.00042936882782310007,
+        "2014": 0.0,
+        "2015": 0.08319565730469672
+      }
+    }
+  },
+  "rule": {
+    "min_separation_scales": 2.0,
+    "consistent_z": 2.0,
+    "scale_floor_log": 0.05,
+    "gap_reference": "per station x season, train hours, alarm hours excluded",
+    "background": "train hours without an alarm (soft flags count as background)"
+  },
+  "normal_gap": [
+    {
+      "station": "Dongsi",
+      "season": "winter",
+      "n": 4893,
+      "gap_ref": 0.09614386055290236,
+      "scale": 0.271545955180558,
+      "source": "season"
+    },
+    {
+      "station": "Dongsi",
+      "season": "spring",
+      "n": 6457,
+      "gap_ref": 0.030636969461889763,
+      "scale": 0.1917127776061198,
+      "source": "season"
+    },
+    {
+      "station": "Dongsi",
+      "season": "summer",
+      "n": 6411,
+      "gap_ref": -0.06730368189610658,
+      "scale": 0.20448204393057443,
+      "source": "season"
+    },
+    {
+      "station": "Dongsi",
+      "season": "autumn",
+      "n": 6379,
+      "gap_ref": 0.06595796779179697,
+      "scale": 0.23743124809563015,
+      "source": "season"
+    },
+    {
+      "station": "Nongzhanguan",
+      "season": "winter",
+      "n": 4902,
+      "gap_ref": 0.06729029181658075,
+      "scale": 0.17391003619125597,
+      "source": "season"
+    },
+    {
+      "station": "Nongzhanguan",
+      "season": "spring",
+      "n": 6408,
+      "gap_ref": 0.06884470138659271,
+      "scale": 0.17393071530779264,
+      "source": "season"
+    },
+    {
+      "station": "Nongzhanguan",
+      "season": "summer",
+      "n": 6462,
+      "gap_ref": 0.019109055539207276,
+      "scale": 0.2076554259476546,
+      "source": "season"
+    },
+    {
+      "station": "Nongzhanguan",
+      "season": "autumn",
+      "n": 6310,
+      "gap_ref": 0.035476718726328293,
+      "scale": 0.17944466831099876,
+      "source": "season"
+    }
+  ],
+  "by_mode_station_hours": {
+    "causal": {
+      "n_flags": 69,
+      "n_with_witness": 69,
+      "n_decided": 28,
+      "n_virtual": 28,
+      "n_station": 0,
+      "n_undecided": 41,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "undecided": 41,
+        "neither": 18,
+        "virtual": 9,
+        "both": 1
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 28,
+        "observed_virtual": 28,
+        "n_matched": 6,
+        "observed_virtual_matched": 6,
+        "expected_virtual": 5.624402414486922,
+        "expected_share": 0.937400402414487,
+        "n_unmatched_bins": 22,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[12.0, inf)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[12.0, inf)",
+          "n": 19,
+          "n_virtual": 19
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 2,
+          "n_virtual": 2
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 2,
+          "n_virtual": 2
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 53,
+          "n_with_witness": 53,
+          "n_decided": 15,
+          "n_virtual": 15,
+          "n_station": 0,
+          "n_undecided": 38,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 38,
+            "neither": 9,
+            "virtual": 5,
+            "both": 1
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 16,
+          "n_with_witness": 16,
+          "n_decided": 13,
+          "n_virtual": 13,
+          "n_station": 0,
+          "n_undecided": 3,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 9,
+            "virtual": 4,
+            "undecided": 3
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    },
+    "offline": {
+      "n_flags": 88,
+      "n_with_witness": 88,
+      "n_decided": 34,
+      "n_virtual": 34,
+      "n_station": 0,
+      "n_undecided": 54,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "undecided": 54,
+        "neither": 21,
+        "virtual": 11,
+        "both": 2
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 34,
+        "observed_virtual": 34,
+        "n_matched": 12,
+        "observed_virtual_matched": 12,
+        "expected_virtual": 11.324417848865345,
+        "expected_share": 0.9437014874054453,
+        "n_unmatched_bins": 22,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[12.0, inf)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[12.0, inf)",
+          "n": 19,
+          "n_virtual": 19
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 2,
+          "n_virtual": 2
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[6.0, 8.0)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 2,
+          "n_virtual": 2
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 59,
+          "n_with_witness": 59,
+          "n_decided": 18,
+          "n_virtual": 18,
+          "n_station": 0,
+          "n_undecided": 41,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 41,
+            "neither": 9,
+            "virtual": 7,
+            "both": 2
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 29,
+          "n_with_witness": 29,
+          "n_decided": 16,
+          "n_virtual": 16,
+          "n_station": 0,
+          "n_undecided": 13,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 13,
+            "neither": 12,
+            "virtual": 4
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    }
+  },
+  "by_mode_note": "all alarm rows (is_alarm), one vote per station-hour; DRIFT dominates where it fires, see by_mode_group",
+  "by_mode_group": {
+    "causal|SPIKE_DROP+SPIKE_UP+STUCK": {
+      "n_flags": 69,
+      "n_with_witness": 69,
+      "n_decided": 28,
+      "n_virtual": 28,
+      "n_station": 0,
+      "n_undecided": 41,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "undecided": 41,
+        "neither": 18,
+        "virtual": 9,
+        "both": 1
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 28,
+        "observed_virtual": 28,
+        "n_matched": 6,
+        "observed_virtual_matched": 6,
+        "expected_virtual": 5.624402414486922,
+        "expected_share": 0.937400402414487,
+        "n_unmatched_bins": 22,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[12.0, inf)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[12.0, inf)",
+          "n": 19,
+          "n_virtual": 19
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 2,
+          "n_virtual": 2
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 2,
+          "n_virtual": 2
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 53,
+          "n_with_witness": 53,
+          "n_decided": 15,
+          "n_virtual": 15,
+          "n_station": 0,
+          "n_undecided": 38,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 38,
+            "neither": 9,
+            "virtual": 5,
+            "both": 1
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 16,
+          "n_with_witness": 16,
+          "n_decided": 13,
+          "n_virtual": 13,
+          "n_station": 0,
+          "n_undecided": 3,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 9,
+            "virtual": 4,
+            "undecided": 3
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    },
+    "offline|SPIKE_DROP+SPIKE_UP+STUCK": {
+      "n_flags": 88,
+      "n_with_witness": 88,
+      "n_decided": 34,
+      "n_virtual": 34,
+      "n_station": 0,
+      "n_undecided": 54,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "undecided": 54,
+        "neither": 21,
+        "virtual": 11,
+        "both": 2
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 34,
+        "observed_virtual": 34,
+        "n_matched": 12,
+        "observed_virtual_matched": 12,
+        "expected_virtual": 11.324417848865345,
+        "expected_share": 0.9437014874054453,
+        "n_unmatched_bins": 22,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[12.0, inf)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[12.0, inf)",
+          "n": 19,
+          "n_virtual": 19
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 2,
+          "n_virtual": 2
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[6.0, 8.0)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 2,
+          "n_virtual": 2
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 59,
+          "n_with_witness": 59,
+          "n_decided": 18,
+          "n_virtual": 18,
+          "n_station": 0,
+          "n_undecided": 41,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 41,
+            "neither": 9,
+            "virtual": 7,
+            "both": 2
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 29,
+          "n_with_witness": 29,
+          "n_decided": 16,
+          "n_virtual": 16,
+          "n_station": 0,
+          "n_undecided": 13,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 13,
+            "neither": 12,
+            "virtual": 4
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    }
+  },
+  "by_mode_reason": {
+    "causal|PM25_GT_PM10": {
+      "n_flags": 2910,
+      "n_with_witness": 2890,
+      "n_decided": 120,
+      "n_virtual": 92,
+      "n_station": 28,
+      "n_undecided": 2770,
+      "n_no_witness": 20,
+      "share_virtual": 0.7666666666666667,
+      "strict": {
+        "undecided": 2770,
+        "virtual": 67,
+        "both": 21,
+        "no_witness": 20,
+        "neither": 16,
+        "station": 16
+      },
+      "strict_share_virtual": 0.8072289156626506,
+      "matched_background": {
+        "n_decided": 120,
+        "observed_virtual": 92,
+        "n_matched": 120,
+        "observed_virtual_matched": 92,
+        "expected_virtual": 76.31288519800579,
+        "expected_share": 0.6359407099833816,
+        "n_unmatched_bins": 0,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 61,
+          "n_virtual": 46
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 25,
+          "n_virtual": 21
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 20,
+          "n_virtual": 18
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[6.0, 8.0)",
+          "n": 5,
+          "n_virtual": 5
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 7,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 1,
+          "n_virtual": 0
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 1543,
+          "n_with_witness": 1533,
+          "n_decided": 76,
+          "n_virtual": 66,
+          "n_station": 10,
+          "n_undecided": 1457,
+          "n_no_witness": 10,
+          "share_virtual": 0.868421052631579,
+          "strict": {
+            "undecided": 1457,
+            "virtual": 50,
+            "neither": 12,
+            "no_witness": 10,
+            "both": 9,
+            "station": 5
+          },
+          "strict_share_virtual": 0.9090909090909091
+        },
+        "Nongzhanguan": {
+          "n_flags": 1367,
+          "n_with_witness": 1357,
+          "n_decided": 44,
+          "n_virtual": 26,
+          "n_station": 18,
+          "n_undecided": 1313,
+          "n_no_witness": 10,
+          "share_virtual": 0.5909090909090909,
+          "strict": {
+            "undecided": 1313,
+            "virtual": 17,
+            "both": 12,
+            "station": 11,
+            "no_witness": 10,
+            "neither": 4
+          },
+          "strict_share_virtual": 0.6071428571428571
+        }
+      }
+    },
+    "causal|SPIKE_DROP": {
+      "n_flags": 21,
+      "n_with_witness": 21,
+      "n_decided": 21,
+      "n_virtual": 21,
+      "n_station": 0,
+      "n_undecided": 0,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "neither": 14,
+        "virtual": 7
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 21,
+        "observed_virtual": 21,
+        "n_matched": 2,
+        "observed_virtual_matched": 2,
+        "expected_virtual": 2.0,
+        "expected_share": 1.0,
+        "n_unmatched_bins": 19,
+        "min_background_n": 8
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_low",
+          "sep_bin": "[12.0, inf)",
+          "n": 19,
+          "n_virtual": 19
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 2,
+          "n_virtual": 2
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 12,
+          "n_with_witness": 12,
+          "n_decided": 12,
+          "n_virtual": 12,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 8,
+            "virtual": 4
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 9,
+          "n_with_witness": 9,
+          "n_decided": 9,
+          "n_virtual": 9,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 6,
+            "virtual": 3
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    },
+    "causal|SPIKE_UP": {
+      "n_flags": 4,
+      "n_with_witness": 4,
+      "n_decided": 4,
+      "n_virtual": 4,
+      "n_station": 0,
+      "n_undecided": 0,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "neither": 3,
+        "virtual": 1
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 4,
+        "observed_virtual": 4,
+        "n_matched": 1,
+        "observed_virtual_matched": 1,
+        "expected_virtual": 1.0,
+        "expected_share": 1.0,
+        "n_unmatched_bins": 3,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[12.0, inf)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 1,
+          "n_with_witness": 1,
+          "n_decided": 1,
+          "n_virtual": 1,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 1
+          },
+          "strict_share_virtual": null
+        },
+        "Nongzhanguan": {
+          "n_flags": 3,
+          "n_with_witness": 3,
+          "n_decided": 3,
+          "n_virtual": 3,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 2,
+            "virtual": 1
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    },
+    "causal|STUCK": {
+      "n_flags": 44,
+      "n_with_witness": 44,
+      "n_decided": 3,
+      "n_virtual": 3,
+      "n_station": 0,
+      "n_undecided": 41,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "undecided": 41,
+        "virtual": 1,
+        "both": 1,
+        "neither": 1
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 3,
+        "observed_virtual": 3,
+        "n_matched": 3,
+        "observed_virtual_matched": 3,
+        "expected_virtual": 2.6244024144869216,
+        "expected_share": 0.8748008048289738,
+        "n_unmatched_bins": 0,
+        "min_background_n": 142
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 2,
+          "n_virtual": 2
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 1,
+          "n_virtual": 1
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 40,
+          "n_with_witness": 40,
+          "n_decided": 2,
+          "n_virtual": 2,
+          "n_station": 0,
+          "n_undecided": 38,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 38,
+            "virtual": 1,
+            "both": 1
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 4,
+          "n_with_witness": 4,
+          "n_decided": 1,
+          "n_virtual": 1,
+          "n_station": 0,
+          "n_undecided": 3,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 3,
+            "neither": 1
+          },
+          "strict_share_virtual": null
+        }
+      }
+    },
+    "offline|PM25_GT_PM10": {
+      "n_flags": 2910,
+      "n_with_witness": 2890,
+      "n_decided": 120,
+      "n_virtual": 92,
+      "n_station": 28,
+      "n_undecided": 2770,
+      "n_no_witness": 20,
+      "share_virtual": 0.7666666666666667,
+      "strict": {
+        "undecided": 2770,
+        "virtual": 67,
+        "both": 21,
+        "no_witness": 20,
+        "neither": 16,
+        "station": 16
+      },
+      "strict_share_virtual": 0.8072289156626506,
+      "matched_background": {
+        "n_decided": 120,
+        "observed_virtual": 92,
+        "n_matched": 120,
+        "observed_virtual_matched": 92,
+        "expected_virtual": 76.31288519800579,
+        "expected_share": 0.6359407099833816,
+        "n_unmatched_bins": 0,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 61,
+          "n_virtual": 46
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 25,
+          "n_virtual": 21
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 20,
+          "n_virtual": 18
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[6.0, 8.0)",
+          "n": 5,
+          "n_virtual": 5
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 7,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 1,
+          "n_virtual": 0
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 1543,
+          "n_with_witness": 1533,
+          "n_decided": 76,
+          "n_virtual": 66,
+          "n_station": 10,
+          "n_undecided": 1457,
+          "n_no_witness": 10,
+          "share_virtual": 0.868421052631579,
+          "strict": {
+            "undecided": 1457,
+            "virtual": 50,
+            "neither": 12,
+            "no_witness": 10,
+            "both": 9,
+            "station": 5
+          },
+          "strict_share_virtual": 0.9090909090909091
+        },
+        "Nongzhanguan": {
+          "n_flags": 1367,
+          "n_with_witness": 1357,
+          "n_decided": 44,
+          "n_virtual": 26,
+          "n_station": 18,
+          "n_undecided": 1313,
+          "n_no_witness": 10,
+          "share_virtual": 0.5909090909090909,
+          "strict": {
+            "undecided": 1313,
+            "virtual": 17,
+            "both": 12,
+            "station": 11,
+            "no_witness": 10,
+            "neither": 4
+          },
+          "strict_share_virtual": 0.6071428571428571
+        }
+      }
+    },
+    "offline|SPIKE_DROP": {
+      "n_flags": 21,
+      "n_with_witness": 21,
+      "n_decided": 21,
+      "n_virtual": 21,
+      "n_station": 0,
+      "n_undecided": 0,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "neither": 14,
+        "virtual": 7
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 21,
+        "observed_virtual": 21,
+        "n_matched": 2,
+        "observed_virtual_matched": 2,
+        "expected_virtual": 2.0,
+        "expected_share": 1.0,
+        "n_unmatched_bins": 19,
+        "min_background_n": 8
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_low",
+          "sep_bin": "[12.0, inf)",
+          "n": 19,
+          "n_virtual": 19
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 2,
+          "n_virtual": 2
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 12,
+          "n_with_witness": 12,
+          "n_decided": 12,
+          "n_virtual": 12,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 8,
+            "virtual": 4
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 9,
+          "n_with_witness": 9,
+          "n_decided": 9,
+          "n_virtual": 9,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 6,
+            "virtual": 3
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    },
+    "offline|SPIKE_UP": {
+      "n_flags": 4,
+      "n_with_witness": 4,
+      "n_decided": 4,
+      "n_virtual": 4,
+      "n_station": 0,
+      "n_undecided": 0,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "neither": 3,
+        "virtual": 1
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 4,
+        "observed_virtual": 4,
+        "n_matched": 1,
+        "observed_virtual_matched": 1,
+        "expected_virtual": 1.0,
+        "expected_share": 1.0,
+        "n_unmatched_bins": 3,
+        "min_background_n": 6
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_high",
+          "sep_bin": "[12.0, inf)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_high",
+          "sep_bin": "[8.0, 12.0)",
+          "n": 1,
+          "n_virtual": 1
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 1,
+          "n_with_witness": 1,
+          "n_decided": 1,
+          "n_virtual": 1,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 1
+          },
+          "strict_share_virtual": null
+        },
+        "Nongzhanguan": {
+          "n_flags": 3,
+          "n_with_witness": 3,
+          "n_decided": 3,
+          "n_virtual": 3,
+          "n_station": 0,
+          "n_undecided": 0,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "neither": 2,
+            "virtual": 1
+          },
+          "strict_share_virtual": 1.0
+        }
+      }
+    },
+    "offline|STUCK": {
+      "n_flags": 63,
+      "n_with_witness": 63,
+      "n_decided": 9,
+      "n_virtual": 9,
+      "n_station": 0,
+      "n_undecided": 54,
+      "n_no_witness": 0,
+      "share_virtual": 1.0,
+      "strict": {
+        "undecided": 54,
+        "neither": 4,
+        "virtual": 3,
+        "both": 2
+      },
+      "strict_share_virtual": 1.0,
+      "matched_background": {
+        "n_decided": 9,
+        "observed_virtual": 9,
+        "n_matched": 9,
+        "observed_virtual_matched": 9,
+        "expected_virtual": 8.324417848865345,
+        "expected_share": 0.9249353165405938,
+        "n_unmatched_bins": 0,
+        "min_background_n": 18
+      },
+      "by_direction_separation": [
+        {
+          "direction": "station_low",
+          "sep_bin": "[2.0, 3.0)",
+          "n": 3,
+          "n_virtual": 3
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[3.0, 4.0)",
+          "n": 1,
+          "n_virtual": 1
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[4.0, 6.0)",
+          "n": 2,
+          "n_virtual": 2
+        },
+        {
+          "direction": "station_low",
+          "sep_bin": "[6.0, 8.0)",
+          "n": 3,
+          "n_virtual": 3
+        }
+      ],
+      "by_station": {
+        "Dongsi": {
+          "n_flags": 46,
+          "n_with_witness": 46,
+          "n_decided": 5,
+          "n_virtual": 5,
+          "n_station": 0,
+          "n_undecided": 41,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 41,
+            "virtual": 3,
+            "both": 2
+          },
+          "strict_share_virtual": 1.0
+        },
+        "Nongzhanguan": {
+          "n_flags": 17,
+          "n_with_witness": 17,
+          "n_decided": 4,
+          "n_virtual": 4,
+          "n_station": 0,
+          "n_undecided": 13,
+          "n_no_witness": 0,
+          "share_virtual": 1.0,
+          "strict": {
+            "undecided": 13,
+            "neither": 4
+          },
+          "strict_share_virtual": null
+        }
+      }
+    }
+  },
+  "drift_gap_shift": [
+    {
+      "mode": "no_alarm",
+      "station": "Dongsi",
+      "year": 2013,
+      "n": 7115,
+      "station_minus_virtual": 0.018825790016786303,
+      "us_minus_station": 0.026894143558229718,
+      "us_minus_virtual": 0.0518121786724679
+    },
+    {
+      "mode": "no_alarm",
+      "station": "Dongsi",
+      "year": 2014,
+      "n": 8520,
+      "station_minus_virtual": -0.02755401440597849,
+      "us_minus_station": 0.07647825123020491,
+      "us_minus_virtual": 0.055475016626783
+    },
+    {
+      "mode": "no_alarm",
+      "station": "Dongsi",
+      "year": 2015,
+      "n": 8505,
+      "station_minus_virtual": 0.02276853859997985,
+      "us_minus_station": -0.09276875056889633,
+      "us_minus_virtual": -0.06046102767717887
+    },
+    {
+      "mode": "no_alarm",
+      "station": "Nongzhanguan",
+      "year": 2013,
+      "n": 7211,
+      "station_minus_virtual": 0.009311766835484292,
+      "us_minus_station": 0.03577002114636141,
+      "us_minus_virtual": 0.05337156051112047
+    },
+    {
+      "mode": "no_alarm",
+      "station": "Nongzhanguan",
+      "year": 2014,
+      "n": 8469,
+      "station_minus_virtual": 0.006539769826918507,
+      "us_minus_station": 0.027410960095686217,
+      "us_minus_virtual": 0.039806007255470455
+    },
+    {
+      "mode": "no_alarm",
+      "station": "Nongzhanguan",
+      "year": 2015,
+      "n": 8402,
+      "station_minus_virtual": 0.0007855739280566709,
+      "us_minus_station": -0.06729029181658075,
+      "us_minus_virtual": -0.06109204033224247
+    }
+  ],
+  "drift_gap_shift_note": "medians of log gaps net of the normal station-embassy gap; mode no_alarm = background hours",
+  "control_unflagged_train_hours": {
+    "n_flags": 49640,
+    "n_with_witness": 48222,
+    "n_decided": 2392,
+    "n_virtual": 1764,
+    "n_station": 628,
+    "n_undecided": 45830,
+    "n_no_witness": 569,
+    "share_virtual": 0.7374581939799331,
+    "strict": {
+      "undecided": 45830,
+      "virtual": 1011,
+      "no_observed": 849,
+      "no_witness": 569,
+      "neither": 552,
+      "both": 460,
+      "station": 369
+    },
+    "strict_share_virtual": 0.7326086956521739,
+    "note": "train hours without an alarm; vote counted where station and virtual differ by >= min_separation",
+    "n_decided_by_station": {
+      "Dongsi": 831,
+      "Nongzhanguan": 1561
+    },
+    "by_direction_separation": [
+      {
+        "direction": "station_high",
+        "sep_bin": "[2.0, 3.0)",
+        "n": 741,
+        "n_virtual": 387,
+        "share_virtual": 0.5222672064777328
+      },
+      {
+        "direction": "station_high",
+        "sep_bin": "[3.0, 4.0)",
+        "n": 198,
+        "n_virtual": 127,
+        "share_virtual": 0.6414141414141414
+      },
+      {
+        "direction": "station_high",
+        "sep_bin": "[4.0, 6.0)",
+        "n": 75,
+        "n_virtual": 59,
+        "share_virtual": 0.7866666666666666
+      },
+      {
+        "direction": "station_high",
+        "sep_bin": "[6.0, 8.0)",
+        "n": 13,
+        "n_virtual": 13,
+        "share_virtual": 1.0
+      },
+      {
+        "direction": "station_high",
+        "sep_bin": "[8.0, 12.0)",
+        "n": 6,
+        "n_virtual": 6,
+        "share_virtual": 1.0
+      },
+      {
+        "direction": "station_low",
+        "sep_bin": "[2.0, 3.0)",
+        "n": 875,
+        "n_virtual": 723,
+        "share_virtual": 0.8262857142857143
+      },
+      {
+        "direction": "station_low",
+        "sep_bin": "[3.0, 4.0)",
+        "n": 316,
+        "n_virtual": 285,
+        "share_virtual": 0.9018987341772152
+      },
+      {
+        "direction": "station_low",
+        "sep_bin": "[4.0, 6.0)",
+        "n": 142,
+        "n_virtual": 138,
+        "share_virtual": 0.971830985915493
+      },
+      {
+        "direction": "station_low",
+        "sep_bin": "[6.0, 8.0)",
+        "n": 18,
+        "n_virtual": 18,
+        "share_virtual": 1.0
+      },
+      {
+        "direction": "station_low",
+        "sep_bin": "[8.0, 12.0)",
+        "n": 8,
+        "n_virtual": 8,
+        "share_virtual": 1.0
+      }
+    ]
+  }
+}

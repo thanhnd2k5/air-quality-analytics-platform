@@ -1,0 +1,75 @@
+version: 2
+
+# H1 station-quality monitor marts (plan v3 §3.5); tag v3_quality, built only on request.
+models:
+  - name: mart_station_quality_daily
+    description: >
+      Flag counts per station × day × reason × mode, rolled from dwh.fact_quality_alarm.
+      flag_hours = hours with that flag; alarm_episodes = distinct alarm episodes with an hour
+      of that reason on that day (0 for the soft PM25_GT_PM10 flag). The sum of flag_hours over
+      a station, reason and mode equals the fact (test quality_daily_mart_partitions_fact).
+    config:
+      tags: ['v3_quality']
+    columns:
+      - name: station_key
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_station')
+              field: station_key
+      - name: date_key
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: date_day
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: mode
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['causal', 'offline']
+      - name: reason_code
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_alarm_reason')
+              field: reason_code
+      - name: flag_hours
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: alarm_episodes
+        tags: ['v3_quality']
+        tests: [not_null]
+
+  - name: v_air_quality_hourly_audited
+    description: >
+      Materialized view: every row and column of dwh.fact_air_quality_hourly (not modified),
+      plus the H1 monitor beside the published reading: virtual_pm25, quality_z, causal_alarm /
+      causal_reasons, offline_alarm / offline_reasons, pm25_gt_pm10_soft, pm25_used (the virtual
+      value on causal alarm hours, else pm25_ug_m3) and quality_status_causal (ok / nghi_hong).
+      Dropped by dbt's cascade whenever fact_air_quality_hourly is rebuilt; rebuild with
+      dbt run --select tag:v3_quality.
+    config:
+      tags: ['v3_quality']
+    columns:
+      - name: station_key
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: event_time_local
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: causal_alarm
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: offline_alarm
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: quality_status_causal
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['ok', 'nghi_hong']

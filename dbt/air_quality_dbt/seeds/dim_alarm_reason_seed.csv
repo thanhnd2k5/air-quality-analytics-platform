@@ -1,0 +1,6 @@
+reason_code,reason_name_vi,reason_description_vi,is_alarm
+SPIKE_DROP,Tụt/nhảy bất thường,Số đo thấp hơn hẳn mức trạm ảo ước lượng từ các trạm khác (z ≤ −k và lệch ≥ 20 µg/m³). Thường gặp khi máy đo có lúc hỏng hoặc mất mẫu trong một vài giờ.,True
+SPIKE_UP,Tụt/nhảy bất thường,Số đo cao hơn hẳn mức trạm ảo ước lượng từ các trạm khác (z ≥ k và lệch ≥ 20 µg/m³). Có thể là nguồn bụi rất gần trạm hoặc máy đo có lúc hỏng.,True
+STUCK,Đứng số,"Số đo giữ gần như nguyên một giá trị (trong khoảng 1 µg/m³) từ L giờ trở lên, trong khi trung vị các trạm khác thay đổi ít nhất 20 µg/m³.",True
+DRIFT,Lệch dần,"Độ lệch so với trạm ảo cộng dồn theo thời gian (CUSUM hai phía) vượt ngưỡng: dấu hiệu máy đo trôi dần, cần hiệu chuẩn lại.",True
+PM25_GT_PM10,PM2.5 > PM10,"PM2.5 lớn hơn PM10 từ 10 µg/m³ trở lên tại cùng trạm, cùng giờ. Cờ mềm chỉ để hiển thị, không tính là báo động và không thay số.",False

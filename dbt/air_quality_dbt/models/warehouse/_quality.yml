@@ -1,0 +1,94 @@
+version: 2
+
+# H1 station-quality monitor (plan v3 §3.5). All nodes carry tag v3_quality:
+#   dbt seed --select tag:v3_quality ; dbt run --select tag:v3_quality ; dbt test --select tag:v3_quality
+models:
+  - name: dim_alarm_reason
+    description: >
+      Reasons of the H1 station-quality monitor (seed dim_alarm_reason_seed, mirror of
+      artifacts/quality/dim_alarm_reason.csv). Vietnamese display name and description;
+      is_alarm separates alarms (substituted downstream) from the soft display-only flag.
+      SPIKE_DROP and SPIKE_UP share the display name "Tụt/nhảy bất thường".
+    config:
+      tags: ['v3_quality']
+    columns:
+      - name: reason_code
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - unique
+          - accepted_values:
+              values: ['SPIKE_DROP', 'SPIKE_UP', 'STUCK', 'DRIFT', 'PM25_GT_PM10']
+      - name: reason_name_vi
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: is_alarm
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: sort_order
+        tags: ['v3_quality']
+        tests: [not_null]
+
+  - name: fact_quality_alarm
+    description: >
+      One flag per station × hour × reason × mode from the H1 station-quality monitor
+      (artifacts/quality/flags.parquet, every row kept with its is_alarm flag).
+      observed_pm25 equals the published fact_air_quality_hourly.pm25_ug_m3 and is never
+      overwritten; virtual_pm25 is estimated from the other 11 stations; z is the
+      standardised log gap. mode causal reads data at or before the hour (alerting);
+      offline may read t+1 (review, clean labels). Grain test: quality_fact_alarm_grain_unique.
+    config:
+      tags: ['v3_quality']
+    columns:
+      - name: station_key
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_station')
+              field: station_key
+      - name: date_key
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: time_key
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: time_key
+      - name: event_time_local
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: mode
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['causal', 'offline']
+      - name: reason_code
+        tags: ['v3_quality']
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_alarm_reason')
+              field: reason_code
+      - name: detector
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: is_alarm
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: observed_pm25
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: virtual_pm25
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: z
+        tags: ['v3_quality']
+        tests: [not_null]

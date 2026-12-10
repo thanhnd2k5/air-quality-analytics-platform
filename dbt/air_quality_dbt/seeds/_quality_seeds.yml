@@ -1,0 +1,26 @@
+version: 2
+
+seeds:
+  - name: dim_alarm_reason_seed
+    description: >
+      H1 station-quality monitor: reason code, Vietnamese name and description, and whether the
+      reason is an alarm (substituted downstream) or a soft display-only flag. Mirror of
+      artifacts/quality/dim_alarm_reason.csv; refresh the seed when that file changes.
+    config:
+      schema: staging
+      tags: ['v3_quality']
+      column_types:
+        reason_code: text
+        reason_name_vi: text
+        reason_description_vi: text
+        is_alarm: boolean
+    columns:
+      - name: reason_code
+        tags: ['v3_quality']
+        tests: [not_null, unique]
+      - name: reason_name_vi
+        tags: ['v3_quality']
+        tests: [not_null]
+      - name: is_alarm
+        tags: ['v3_quality']
+        tests: [not_null]

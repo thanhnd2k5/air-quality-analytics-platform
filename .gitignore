@@ -61,6 +61,9 @@ data/temp/
 data/processed/
 artifacts/policy_eval/*_cache.parquet
 artifacts/policy_eval/panel_5y.parquet
+# v3: external downloads (UCI #394, GEFS smoke file) and local caches
+data/external/
+artifacts/quality/*_cache.parquet
 
 
 # ML / Large Artifacts
@@ -77,6 +80,8 @@ airflow/airflow.cfg
 
 # dbt runtime artifacts
 dbt/air_quality_dbt/target/
+dbt/air_quality_dbt/target_*/
+dbt/air_quality_dbt/logs_*/
 dbt/air_quality_dbt/dbt_packages/
 dbt/air_quality_dbt/logs/
 

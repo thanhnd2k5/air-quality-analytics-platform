@@ -1,0 +1,144 @@
+{
+  "flags": {
+    "period": {
+      "start": "2013-03-01 00:00:00",
+      "end": "2017-02-28 23:00:00"
+    },
+    "thresholds": {
+      "k_drop": 12.0,
+      "k_up": 12.0,
+      "stuck_hours": 4,
+      "cusum_h": 500.0,
+      "or_frozen_causal": false
+    },
+    "virtual_station_method": "histgb",
+    "flags_parquet_rows": 36211,
+    "flags_rows_by_mode_detector": {
+      "causal|DRIFT": 1407,
+      "causal|PM25_GT_PM10": 14992,
+      "causal|SPIKE_DROP": 158,
+      "causal|SPIKE_UP": 21,
+      "causal|STUCK": 282,
+      "offline|DRIFT": 3384,
+      "offline|PM25_GT_PM10": 14992,
+      "offline|SPIKE_DROP": 209,
+      "offline|SPIKE_UP": 21,
+      "offline|STUCK": 745
+    },
+    "alarm_rows_by_mode": {
+      "causal": 1868,
+      "offline": 4359
+    },
+    "alarm_station_hours_by_mode": {
+      "causal": 1865,
+      "offline": 4353
+    },
+    "alarm_episodes_by_mode": {
+      "causal": 294,
+      "offline": 373
+    },
+    "soft_rows_by_mode": {
+      "causal": 14992,
+      "offline": 14992
+    },
+    "virtual_series_rows": 420768,
+    "substituted_station_hours_causal": 1865,
+    "observed_station_hours": 412029,
+    "real_data_2013_2016": {
+      "causal_alarm_hours": 1818,
+      "causal_alarm_episodes": 260,
+      "offline_alarm_hours": 4290,
+      "offline_alarm_episodes": 335,
+      "observed_hours": 395301
+    },
+    "case_20161220": {
+      "dwh_status_source": "dwh.fact_air_quality_hourly (read-only)",
+      "dwh_status_at_15h_all_stations": {
+        "Wanshouxigong": "OK",
+        "Guanyuan": "OK",
+        "Aotizhongxin": "OK",
+        "Changping": "OK",
+        "Huairou": "OK",
+        "Shunyi": "OK",
+        "Dongsi": "OK",
+        "Gucheng": "OK",
+        "Nongzhanguan": "OK",
+        "Dingling": "OK",
+        "Wanliu": "OK",
+        "Tiantan": "OK"
+      }
+    },
+    "created_at": "2026-12-10T15:04:02Z"
+  },
+  "selection_on_val": {
+    "rule": "Clean validation 2016-01..06, causal mode. Budget ~1 alarm episode per station-month split as SPIKE_DROP 0.25, SPIKE_UP 0.25, STUCK 0.20, DRIFT 0.30 (x 72 station-months). For each detector take the most sensitive grid value whose validation episodes <= its share; if none fits, the least sensitive grid value. Secondary parameters fixed a priori.",
+    "budget_episodes": {
+      "SPIKE_DROP": 18.0,
+      "SPIKE_UP": 18.0,
+      "STUCK": 14.4,
+      "DRIFT": 21.599999999999998
+    },
+    "val_station_months": 72,
+    "frozen_causal_flag_alone_val_episodes": 71,
+    "or_frozen_causal": false,
+    "or_frozen_causal_fits_share": false,
+    "fits_share": {
+      "SPIKE_DROP": true,
+      "SPIKE_UP": true,
+      "STUCK": true,
+      "DRIFT": true
+    },
+    "thresholds": {
+      "k_drop": 12.0,
+      "k_up": 12.0,
+      "stuck_hours": 4,
+      "cusum_h": 500.0,
+      "or_frozen_causal": false
+    },
+    "secondary_fixed_a_priori": {
+      "spike_min_gap_ug": 20.0,
+      "stuck_tol_ug": 1.0,
+      "stuck_others_range_ug": 20.0,
+      "cusum_k": 0.5,
+      "cusum_clip": 4.0,
+      "cusum_cap_factor": 1.5,
+      "pm25_gt_pm10_margin_ug": 10.0
+    },
+    "val_union_alarm_episodes": 50,
+    "val_union_alarm_episodes_per_station_month": 0.6944444444444444,
+    "val_union_alarm_hours": 1388,
+    "val_observed_station_hours": 51343,
+    "virtual_station": {
+      "method": "histgb",
+      "pick_rule": "Lowest pooled validation MAE of log1p(PM2.5) over station-hours with an observed reading; ties go to the earlier (simpler) method in VIRTUAL_METHODS. Learned methods are fit on train only, one model per station.",
+      "scale_source": "out-of-fold (leave one train year out)"
+    },
+    "created_at": "2026-12-10T14:52:36Z"
+  },
+  "evaluation": {
+    "old_model_reproduced": {
+      "f1": 0.9269694240747888,
+      "onsets_detected": 304,
+      "onsets": 1000
+    },
+    "clean_test_false_alarm_episodes_per_station_month_causal": 0.4583333333333333,
+    "clean_test_alarm_episodes_causal": 33,
+    "clean_test_alarm_hours_causal": 100,
+    "injection": {
+      "replicates": 20,
+      "faults": 760,
+      "fault_station_hours_mean_per_replicate": 485.6,
+      "test_observed_station_hours": 51808
+    },
+    "label_hours_flagged_offline_in_test": 370,
+    "origin_hours_flagged_offline_in_test": 369,
+    "h2_flip": "ran",
+    "h2_flip_bundle": {
+      "path": "models/pm25_alert_v3_flip/flip_bundle.joblib",
+      "sha256": "7e93028a810311cbc93eca2445f30d76d430be73528fc0e71d8f4b327eb2e3c1",
+      "modified_utc": "2026-12-10T14:51:28.436608+00:00",
+      "note": "rows from 2016-06-01 passed to add_flip_features so neighbour clock lags exist at the test start"
+    },
+    "created_at": "2026-12-10T17:54:09Z"
+  }
+}

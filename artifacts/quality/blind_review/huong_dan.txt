@@ -1,0 +1,10 @@
+Hướng dẫn duyệt mù (H1)
+
+Mỗi ca là một trạm × một giờ (đường dọc trên hình). Hình vẽ PM2.5 của trạm (xanh đậm),
+PM10 của trạm (nét đứt) và PM2.5 của 11 trạm còn lại (xám), 24 giờ trước và sau.
+Hãy tự quyết định, không bàn với người kia. Kết luận của máy không nằm trong thư mục này;
+đừng tìm xem trước khi điền xong:
+  1 = số đo PM2.5 ở giờ đó có vẻ do máy đo hỏng (tụt/nhảy vô lý, đứng số, lệch dần)
+  0 = số đo có vẻ là thật (ô nhiễm cục bộ, gió đổi, mưa...)
+Người 1 điền cột label_rater1, người 2 điền cột label_rater2. Không để trống.
+Sau khi cả hai điền xong: python scripts/export_blind_review.py --score

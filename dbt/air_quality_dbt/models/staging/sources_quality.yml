@@ -1,0 +1,30 @@
+version: 2
+
+# H1 station-quality monitor (plan v3 §3.5). Loaded by
+#   python scripts/run_quality_monitor.py --stage load   (src/quality/persist.py, TRUNCATE + COPY)
+# Kept apart from sources.yml so the default pipeline never needs these tables: every node
+# reading them carries tag v3_quality and is built only on request.
+sources:
+  - name: quality_staging
+    description: >
+      Raw output of the H1 station-quality monitor (artifacts/quality/). Not the warehouse:
+      dbt audits these tables and publishes dwh.fact_quality_alarm and the quality marts.
+    schema: staging
+    tags: ['v3_quality']
+    tables:
+      - name: station_quality_flags_raw
+        description: >
+          1:1 artifacts/quality/flags.parquet. One row per station × hour × mode × detector
+          (reason): alarms (SPIKE_DROP, SPIKE_UP, STUCK, DRIFT) and the soft PM25_GT_PM10 flag
+          (is_alarm = false). Mode causal reads data at or before the hour; offline may read t+1.
+          alarm_episode_id numbers the runs of alarm hours per station and mode; NULL on soft-only hours.
+      - name: station_quality_virtual_raw
+        description: >
+          1:1 artifacts/quality/virtual_series.parquet. Every station-hour 2013-03..2017-02:
+          observed PM2.5, virtual station estimate, z, causal / offline alarm, and pm25_used
+          (the virtual value on causal alarm hours, else the reading).
+      - name: station_quality_expected_raw
+        description: >
+          The totals of artifacts/quality/quality_report.json section flags, one row per
+          metric × mode × reason_code ('all' when not split). Read by the singular test
+          quality_totals_match_report.
