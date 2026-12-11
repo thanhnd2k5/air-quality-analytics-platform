@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layout/AppLayout'
+import { AdvicePage } from './pages/AdvicePage'
 import { AlertsPage } from './pages/AlertsPage'
 import { ClustersPage } from './pages/ClustersPage'
 import { FlipAlertPage } from './pages/FlipAlertPage'
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/may-do-hong" element={<SensorFaultPage />} />
           <Route path="/doi-trang-thai" element={<FlipAlertPage />} />
           <Route path="/bao-truoc" element={<ForecastLevelsPage />} />
+          <Route path="/loi-khuyen" element={<AdvicePage />} />
           {/* not in the sidebar: demo by URL, e.g. /phat-lai?moc=2016-12-20 17:00&tram=Wanshouxigong */}
           <Route path="/phat-lai" element={<ReplayPage />} />
           <Route path="/nguoi-gac" element={<GuardianPage />} />

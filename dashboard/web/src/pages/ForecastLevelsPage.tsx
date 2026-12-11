@@ -1,5 +1,6 @@
-import { Accordion, Grid, Group, SegmentedControl, Select, SimpleGrid, Stack, Tabs, Text, Tooltip } from '@mantine/core'
-import { IconInfoCircle } from '@tabler/icons-react'
+import { Accordion, Grid, Group, SegmentedControl, Select, SimpleGrid, Stack, Switch, Tabs, Text, Tooltip } from '@mantine/core'
+import { DateTimePicker } from '@mantine/dates'
+import { IconCalendar, IconInfoCircle } from '@tabler/icons-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   STRIP_HORIZONS,
@@ -8,6 +9,7 @@ import {
   fetchAlertV3Horizons,
   fetchAlertV3Next24,
   fetchAlertV3Summary,
+  fetchAlertV3Timeline,
   type AlertV3Explanation,
   type AlertV3HorizonCurve as Curve,
   type AlertV3Horizons,
@@ -21,42 +23,70 @@ import { AlertV3Explainer } from '../components/AlertV3Explainer'
 import { AlertV3HorizonCurve, HorizonCurveTable } from '../components/AlertV3HorizonCurve'
 import { AlertV3HorizonScoreChart, ChangeHoursTable } from '../components/AlertV3HorizonScores'
 import { AlertV3LevelMatrix } from '../components/AlertV3LevelMatrix'
-import { LEVEL_COLORS, LEVEL_NAMES, LEVEL_RANGES } from '../components/AlertV3Levels'
-import { AlertV3Next24Strip } from '../components/AlertV3Next24Strip'
-import { ciText, count, fullHour, lastSureHorizon, pct, toneOf, toneOfCI, viDecimals } from '../components/AlertV3Utils'
-import { DateField } from '../components/DateField'
+import { LEVEL_NAMES } from '../components/AlertV3Levels'
+import { AlertV3Next24Chart, type Observed } from '../components/AlertV3Next24Chart'
+import {
+  TIP_EVENTS,
+  ciText,
+  count,
+  fullHour,
+  lastSureHorizon,
+  msOf,
+  pct,
+  toneOf,
+  toneOfCI,
+  viDecimals,
+} from '../components/AlertV3Utils'
 import { PageHeader } from '../components/PageHeader'
+import { Recommendations } from '../components/Recommendations'
 import { Panel } from '../components/Panel'
-import { Dot } from '../components/Pm25Badge'
+import { SafeHoursCard } from '../components/SafeHoursCard'
 import { EmptyState, ErrorAlert, LoadingBlock } from '../components/States'
 import { fmtNum, fmtSigned } from '../format'
 import { INK } from '../theme'
-
-const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h).padStart(2, '0'), label: `${String(h).padStart(2, '0')}:00` }))
 
 function errorText(err: unknown) {
   return err instanceof Error ? err.message : String(err)
 }
 
-function LevelLegend() {
-  return (
-    <Group gap="md" wrap="wrap">
-      {LEVEL_NAMES.map((name, k) => (
-        <Group key={name} gap={6} wrap="nowrap">
-          <Dot color={LEVEL_COLORS[k]} size={10} />
-          <Text size="xs">
-            {name}{' '}
-            <Text span inherit c="dimmed">
-              {LEVEL_RANGES[k]}
-            </Text>
-          </Text>
-        </Group>
-      ))}
-      <Text size="xs" c="dimmed">
-        µg/m³
-      </Text>
-    </Group>
-  )
+const HOUR_MS = 3600_000
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+const clock = (ms: number) => `${String(new Date(ms).getUTCHours()).padStart(2, '0')}:00`
+
+/** "16:00" on the origin's day, "04:00 sáng mai" on the next one. */
+function whenText(t: number, origin: number) {
+  if (isoDay(t) === isoDay(origin)) return clock(t)
+  const h = new Date(t).getUTCHours()
+  const part = h < 11 ? 'sáng mai' : h < 14 ? 'trưa mai' : h < 18 ? 'chiều mai' : 'tối mai'
+  return `${clock(t)} ${part}`
+}
+
+/** "Cam đến khoảng 16:00, rồi Đỏ từ 19:00 đến 04:00 sáng mai": consecutive horizons with the same level. */
+function answerText(data: AlertV3Next24) {
+  const origin = msOf(data.origin_time)
+  const runs: { level: number; from: number; to: number }[] = []
+  let prev: number | null = null
+  for (const c of data.cells) {
+    const lv = c.available && c.target_time ? (c.pred_level ?? null) : null
+    if (lv == null) {
+      prev = null
+      continue
+    }
+    const t = msOf(c.target_time as string)
+    const last = runs[runs.length - 1]
+    if (prev === lv && last) last.to = t
+    else runs.push({ level: lv, from: t, to: t })
+    prev = lv
+  }
+  if (runs.length === 0) return null
+  if (runs.length === 1 && data.cells.every((c) => c.available)) return `${LEVEL_NAMES[runs[0].level]} suốt 24 giờ tới.`
+  const parts = runs.map((r, k) => {
+    const name = LEVEL_NAMES[r.level]
+    if (k === 0) return `${name} đến khoảng ${whenText(r.to, origin)}`
+    if (r.from === r.to) return `rồi ${name} khoảng ${whenText(r.from, origin)}`
+    return `rồi ${name} từ ${whenText(r.from, origin)} đến ${whenText(r.to, origin)}`
+  })
+  return `${parts.join(', ')}.`
 }
 
 // ---------------------------------------------------------------------------
@@ -69,6 +99,8 @@ function Next24Tab({ stations }: { stations: Station[] }) {
   // null = the API's default origin for this station (fixed rule, see default_rule_vi).
   const [origin, setOrigin] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<{ key: string; data: AlertV3Next24 | null; error: string | null } | null>(null)
+  const [observed, setObserved] = useState<{ key: string; points: Observed } | null>(null)
+  const [review, setReview] = useState(true)
   const [picked, setPicked] = useState<number | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [explain, setExplain] = useState<Explain>({ opened: false, data: null })
@@ -82,7 +114,7 @@ function Next24Tab({ stations }: { stations: Station[] }) {
       .then((d) => {
         if (cancelled) return
         setLoaded({ key, data: d, error: null })
-        // A new strip: the picked cell and its explanation no longer apply.
+        // A new forecast: the picked block and its explanation no longer apply.
         request.current += 1
         setPicked(null)
         setNote(null)
@@ -99,10 +131,35 @@ function Next24Tab({ stations }: { stations: Station[] }) {
   const loading = loaded?.key !== queryKey
   const shownOrigin = data?.origin_time ?? ''
 
-  const setDay = (day: string) => setOrigin(`${day}T${shownOrigin.slice(11, 13) || '00'}:00`)
-  const setHour = (hh: string | null) => hh && shownOrigin && setOrigin(`${shownOrigin.slice(0, 10)}T${hh}:00`)
+  // Hourly PM2.5 around the origin, from the hourly (+1 h) timeline: each origin hour's reading
+  // and each target hour's reading. Nothing new is computed here.
+  const obsKey = data ? `${data.station_key}|${data.origin_time}` : ''
+  useEffect(() => {
+    if (!data) return
+    let cancelled = false
+    const key = `${data.station_key}|${data.origin_time}`
+    const o = msOf(data.origin_time)
+    fetchAlertV3Timeline({ station: data.station_key, horizon: 1, start: isoDay(o - 24 * HOUR_MS), end: isoDay(o + 24 * HOUR_MS) })
+      .then((tl) => {
+        if (cancelled) return
+        const byHour = new Map<number, number>()
+        for (const p of tl.series) {
+          if (p.pm25_at_origin != null) byHour.set(msOf(p.origin_time), p.pm25_at_origin)
+          if (p.pm25_target != null) byHour.set(msOf(p.target_time), p.pm25_target)
+        }
+        const points = [...byHour.entries()].sort((a, b) => a[0] - b[0]).map(([t, v]) => ({ t, v }))
+        setObserved({ key, points })
+      })
+      .catch(() => {
+        if (!cancelled) setObserved({ key, points: [] })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [data])
+  const points = observed?.key === obsKey ? observed.points : EMPTY_OBSERVED
 
-  // Click a cell: an explained hour opens the side panel; any other hour shows the API's one-line reason.
+  // Click a block: an explained hour opens the side panel; any other hour shows the API's one-line reason.
   const pick = useCallback(
     (h: number) => {
       if (!data) return
@@ -118,7 +175,7 @@ function Next24Tab({ stations }: { stations: Station[] }) {
             const cell = data.cells.find((c) => c.horizon_h === h)
             setNote(
               cell?.pred_level_raw != null && cell.pred_level != null && cell.pred_level_raw !== cell.pred_level
-                ? `Ô +${h} giờ hiện mức ${LEVEL_NAMES[cell.pred_level]} sau khi làm mượt; mô hình riêng của tầm này báo ${LEVEL_NAMES[cell.pred_level_raw]}, và giải thích là cho mô hình đó.`
+                ? `+${h} giờ hiện mức ${LEVEL_NAMES[cell.pred_level]} sau khi làm mượt; mô hình riêng của tầm này báo ${LEVEL_NAMES[cell.pred_level_raw]}, và giải thích là cho mô hình đó.`
                 : null,
             )
           } else {
@@ -140,69 +197,92 @@ function Next24Tab({ stations }: { stations: Station[] }) {
     setNote(null)
   }, [])
 
-  const explained = data?.cells.filter((c) => c.has_explanation).length ?? 0
+  const answer = data ? answerText(data) : null
   return (
     <Stack gap="md">
       <Panel busy={loading && data != null}>
-        <Group align="flex-end" gap="md" wrap="wrap" mb="md">
-          <Select
-            label="Trạm"
-            data={stations.map((s) => ({ value: String(s.station_key), label: s.station_name }))}
-            value={stationKey}
-            onChange={(v) => {
-              if (!v) return
-              setStationKey(v)
-              setOrigin(null)
-            }}
-            allowDeselect={false}
-            searchable
-            w={180}
+        <Group justify="space-between" align="flex-end" gap="md" wrap="wrap" mb="md">
+          <Group align="flex-end" gap="md" wrap="wrap">
+            <Select
+              label="Trạm"
+              data={stations.map((s) => ({ value: String(s.station_key), label: s.station_name }))}
+              value={stationKey}
+              onChange={(v) => {
+                if (!v) return
+                setStationKey(v)
+                setOrigin(null)
+              }}
+              allowDeselect={false}
+              searchable
+              w={180}
+            />
+            <DateTimePicker
+              label="Thời điểm xem"
+              value={shownOrigin ? `${shownOrigin.slice(0, 10)} ${shownOrigin.slice(11, 13)}:00:00` : null}
+              onChange={(v) => v && setOrigin(`${v.slice(0, 10)}T${v.slice(11, 13)}:00`)}
+              minDate={data?.data_min.slice(0, 10)}
+              maxDate={data?.data_max.slice(0, 10)}
+              valueFormat="DD/MM/YYYY HH:00"
+              timePickerProps={{ minutesStep: 60, withDropdown: true }}
+              leftSection={<IconCalendar size={16} stroke={1.5} />}
+              leftSectionPointerEvents="none"
+              popoverProps={{ shadow: 'md' }}
+              w={200}
+              rightSection={
+                data?.origin_is_default ? (
+                  <Tooltip label={data.default_rule_vi} multiline w={320} events={TIP_EVENTS}>
+                    <IconInfoCircle
+                      size={16}
+                      stroke={1.6}
+                      color={INK.muted}
+                      tabIndex={0}
+                      aria-label={`Thời điểm mặc định: ${data.default_rule_vi}`}
+                      style={{ cursor: 'help' }}
+                    />
+                  </Tooltip>
+                ) : undefined
+              }
+            />
+          </Group>
+          <Switch
+            label="Xem lại kết quả thật"
+            checked={review}
+            onChange={(e) => setReview(e.currentTarget.checked)}
+            mb={8}
           />
-          <DateField
-            label="Ngày gốc"
-            value={shownOrigin.slice(0, 10)}
-            min={data?.data_min.slice(0, 10)}
-            max={data?.data_max.slice(0, 10)}
-            onChange={setDay}
-          />
-          <Select label="Giờ gốc" data={HOURS} value={shownOrigin.slice(11, 13) || null} onChange={setHour} w={110} allowDeselect={false} />
-          {data?.origin_is_default && (
-            <Tooltip label={data.default_rule_vi} multiline w={320} withArrow>
-              <Group gap={4} wrap="nowrap" pb={8} style={{ cursor: 'help' }}>
-                <IconInfoCircle size={16} stroke={1.6} color={INK.muted} />
-                <Text size="xs" c="dimmed">
-                  Giờ mặc định theo luật cố định
-                </Text>
-              </Group>
-            </Tooltip>
-          )}
         </Group>
         {loaded?.error ? (
           <EmptyState title="Không tải được dự báo cả ngày" description={loaded.error} />
         ) : data ? (
-          <Stack gap="sm">
-            <Text size="sm">
-              <b>{data.station_name}</b>, giờ gốc {fullHour(data.origin_time)}: PM2.5 {fmtNum(data.pm25_at_origin, 0)} µg/m³
-              {data.current_level_vi && <> (mức {data.current_level_vi})</>}. Mỗi ô là mức báo trước cho giờ đó, chỉ dùng
-              dữ liệu đến giờ gốc.
+          <Stack gap="xs">
+            <Text size="md" fw={500}>
+              {answer ? (
+                <>
+                  <b>{data.station_name}</b>, 24 giờ tới: {answer}
+                </>
+              ) : (
+                'Thời điểm này không có dự báo (ngoài tập kiểm tra hoặc thiếu số đo).'
+              )}
             </Text>
-            <AlertV3Next24Strip data={data} selected={picked} onPick={pick} />
-            <LevelLegend />
-            <Text size="sm" c={note ? INK.primary : 'dimmed'} lineClamp={2}>
+            <AlertV3Next24Chart data={data} observed={points} review={review} selected={picked} onPick={pick} />
+            <Text size="xs" c={note ? INK.primary : 'dimmed'} lineClamp={2}>
               {note ??
-                (data.cells.some((c) => c.available)
-                  ? `Bấm một ô để xem vì sao mô hình báo mức đó · ${explained}/8 ô có giải thích (chỉ ô mà mô hình riêng của tầm đó báo Cam hoặc Đỏ).`
-                  : 'Giờ gốc này không có dự báo nào (ngoài tập kiểm tra hoặc thiếu số đo).')}
+                `Lúc ${fullHour(data.origin_time, true)}: PM2.5 ${fmtNum(data.pm25_at_origin, 0)} µg/m³${
+                  data.current_level_vi ? ` (${data.current_level_vi})` : ''
+                }. Đường liền: đã đo${review ? '; nét đứt: đo thật sau đó' : ''}. Khối càng đậm, mô hình càng chắc; bấm một khối để xem vì sao.`}
             </Text>
           </Stack>
         ) : (
-          <LoadingBlock height={200} />
+          <LoadingBlock height={340} />
         )}
       </Panel>
+      <SafeHoursCard station={stationKey} origin={shownOrigin || null} />
       <AlertV3Explainer opened={explain.opened} data={explain.data} onClose={close} />
     </Stack>
   )
 }
+
+const EMPTY_OBSERVED: Observed = []
 
 // ---------------------------------------------------------------------------
 // Tab 2: accuracy by horizon
@@ -486,6 +566,8 @@ export function ForecastLevelsPage() {
           <LimitTab curve={curve} error={curveError} />
         </Tabs.Panel>
       </Tabs>
+
+      <Recommendations page="bao-truoc" />
 
       {notes.length > 0 && <HowToRead items={notes} />}
     </Stack>

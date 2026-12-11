@@ -19,6 +19,7 @@ import { CITY, orderPollutants, polLabel, scopeFigures, span } from '../componen
 import { PolicyStationChart, PolicyStationTable } from '../components/PolicyStationChart'
 import { PolicySummary } from '../components/PolicySummary'
 import { PolicyWhatIf } from '../components/PolicyWhatIf'
+import { Recommendations } from '../components/Recommendations'
 import { ErrorAlert, LoadingBlock } from '../components/States'
 
 function errorText(err: unknown) {
@@ -306,6 +307,8 @@ export function PolicyAuditPage() {
           )}
         </Tabs.Panel>
       </Tabs>
+
+      <Recommendations page="chinh-sach" />
 
       <HowToRead items={notes(overview, stations.length)} />
     </Stack>

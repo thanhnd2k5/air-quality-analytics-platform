@@ -12,6 +12,7 @@ import {
   IconCloud,
   IconCube,
   IconDatabase,
+  IconHeartHandshake,
   IconHome,
   IconMap2,
   IconScale,
@@ -64,6 +65,7 @@ const SECTIONS: NavSection[] = [
       { to: '/nguoi-gac', label: 'Người gác dữ liệu', icon: IconShieldCheck },
       { to: '/doi-trang-thai', label: 'Cảnh báo đổi trạng thái', icon: IconArrowsExchange },
       { to: '/bao-truoc', label: 'Báo trước cả ngày', icon: IconClockHour4 },
+      { to: '/loi-khuyen', label: 'Lời khuyên sức khỏe', icon: IconHeartHandshake },
     ],
   },
   {

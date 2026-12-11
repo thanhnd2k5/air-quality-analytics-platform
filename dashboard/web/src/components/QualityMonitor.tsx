@@ -1,6 +1,6 @@
 import { Accordion, Box, Group, List, Paper, SimpleGrid, Stack, Tabs, Text } from '@mantine/core'
 import dayjs from 'dayjs'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { fetchAlarmSummary, type AlarmSummary, type QualityMode } from '../api/quality'
 import { fmtNum } from '../format'
 import { StatCard } from './Metric'
@@ -101,10 +101,14 @@ function ReadingGuide({ stations }: { stations: number }) {
   )
 }
 
-type Props = { mode: QualityMode }
+type Props = {
+  mode: QualityMode
+  /** Shown after the detail views, just above the reading guide (e.g. the page's recommendations). */
+  beforeGuide?: ReactNode
+}
 
 /** H1 "máy đo có lúc hỏng": KPIs, then one view at a time (case chart, station × month, hour list). */
-export function QualityMonitor({ mode }: Props) {
+export function QualityMonitor({ mode, beforeGuide }: Props) {
   const [summary, setSummary] = useState<{ mode: QualityMode; data: AlarmSummary | null; error: string | null } | null>(
     null,
   )
@@ -154,7 +158,6 @@ export function QualityMonitor({ mode }: Props) {
       <Box aria-busy={busy || undefined} style={{ opacity: busy ? 0.55 : 1, transition: 'opacity 150ms ease-out' }}>
         <Kpis data={data} />
       </Box>
-
       <Tabs value={view} onChange={(v) => v && setView(v as View)} keepMountedMode="display-none">
         <Tabs.List mb="md">
           <Tabs.Tab value="case">{caseLabel}</Tabs.Tab>
@@ -194,6 +197,8 @@ export function QualityMonitor({ mode }: Props) {
           />
         </Tabs.Panel>
       </Tabs>
+
+      {beforeGuide}
 
       <ReadingGuide stations={stations.length} />
     </Stack>

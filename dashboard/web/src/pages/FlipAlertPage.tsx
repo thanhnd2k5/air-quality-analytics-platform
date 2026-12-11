@@ -19,10 +19,14 @@ import { EpisodeEndNote } from '../components/EpisodeEndNote'
 import { ModelExplainer } from '../components/ModelExplainer'
 import { PageHeader } from '../components/PageHeader'
 import { Panel } from '../components/Panel'
+import { Recommendations } from '../components/Recommendations'
 import { EmptyState, ErrorAlert, LoadingBlock } from '../components/States'
 import { fmtNum, fmtSigned } from '../format'
 
 type Model = 'v1_locked' | 'v3_flip'
+
+// Kept off this page to keep it short (still in artifacts/recommendations/recommendations.json).
+const HIDDEN_RECOMMENDATIONS = ['Chuẩn bị cho nhiều báo nhầm', 'Báo “hết ô nhiễm” theo mô hình cũ']
 
 const MODELS: { value: Model; label: string }[] = [
   { value: 'v1_locked', label: 'Mô hình cũ' },
@@ -52,22 +56,11 @@ function toAlertPoints(t: AlertV3Timeline): AlertPoint[] {
 function Kpis({ old, flip }: { old: AlertV3Summary; flip: AlertV3Summary }) {
   const o = old.model
   const f = flip.model
-  const f1 = ((f.binary.f1 ?? 0) - (o.binary.f1 ?? 0)) * 100
   const onsets = f.binary.onsets_detected - o.binary.onsets_detected
-  const fp = f.binary.fp - o.binary.fp
   const sw = ((f.switch.all.accuracy ?? 0) - (o.switch.all.accuracy ?? 0)) * 100
   const ci = flip.delta_ci ?? {}
   return (
-    <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="md">
-      <CompareStat
-        label="F1 (thước đo chính)"
-        value={pct(f.binary.f1)}
-        baseName="cũ"
-        baseValue={pct(o.binary.f1)}
-        delta={`${fmtSigned(f1)} điểm`}
-        tone={toneOfCI(ci.f1, true, toneOf(f1, true, 0.5))}
-        ci={ciText(ci.f1, 100, 1, 'điểm')}
-      />
+    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
       <CompareStat
         label="Báo trước lúc ô nhiễm bắt đầu"
         value={count(f.binary.onsets_detected)}
@@ -77,16 +70,6 @@ function Kpis({ old, flip }: { old: AlertV3Summary; flip: AlertV3Summary }) {
         delta={fmtSigned(onsets, 0)}
         tone={toneOfCI(ci.onsets_detected, true, toneOf(onsets, true))}
         ci={ciText(ci.onsets_detected, 1, 0)}
-      />
-      <CompareStat
-        label="Báo nhầm"
-        value={count(f.binary.fp)}
-        unit="giờ"
-        baseName="cũ"
-        baseValue={count(o.binary.fp)}
-        delta={fmtSigned(fp, 0)}
-        tone={toneOfCI(ci.false_alarms, false, toneOf(fp, false))}
-        ci={ciText(ci.false_alarms, 1, 0)}
       />
       <CompareStat
         label="Đúng ở giờ đổi trạng thái"
@@ -255,8 +238,8 @@ export function FlipAlertPage() {
         <Tabs.Panel value="compare" pt="md">
           {old && flip ? (
             <Panel
-              title="Tỉ lệ đoán đúng ở giờ đổi trạng thái, và số giờ báo nhầm"
-              description="Tập kiểm tra. Số in đậm: tốt nhất mỗi hàng."
+              title="Tỉ lệ đoán đúng ở giờ đổi trạng thái"
+              description="Tập kiểm tra."
             >
               <AlertV3SwitchTable old={old} flip={flip} />
             </Panel>
@@ -323,6 +306,8 @@ export function FlipAlertPage() {
           </Panel>
         </Tabs.Panel>
       </Tabs>
+
+      <Recommendations page="doi-trang-thai" hide={HIDDEN_RECOMMENDATIONS} />
 
       {old && flip && (
         <HowToRead

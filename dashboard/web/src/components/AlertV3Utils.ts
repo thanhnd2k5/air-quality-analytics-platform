@@ -1,5 +1,7 @@
 import type { AlertV3DeltaCI, AlertV3HorizonCurve } from '../api/alerts'
+import { IconArrowDownRight, IconArrowUpRight, IconEqual } from '@tabler/icons-react'
 import { fmtNum, fmtPct, fmtSigned } from '../format'
+import { INK, STATUS } from '../theme'
 
 /** Share 0–1 → "92,8%"; null → "—". */
 export function pct(v: number | null | undefined, digits = 1) {
@@ -54,3 +56,18 @@ export function lastSureHorizon(curve: AlertV3HorizonCurve) {
   const sure = curve.points.filter((p) => p.mode === curve.product_mode && p.gap_positive && p.horizon_h < end)
   return sure.length ? Math.max(...sure.map((p) => p.horizon_h)) : null
 }
+
+/** Words, colour and icon of a tone (the colour is never shown alone). */
+export const TONE = {
+  better: { word: 'tốt hơn', color: STATUS.good, Icon: IconArrowUpRight },
+  worse: { word: 'kém hơn', color: STATUS.critical, Icon: IconArrowDownRight },
+  same: { word: 'ngang', color: INK.muted, Icon: IconEqual },
+  // The 95% interval of the gain contains 0: the point estimate alone does not say which is better.
+  unsure: { word: 'chưa chắc khác', color: INK.muted, Icon: IconEqual },
+} as const
+
+/** Tooltips that open on hover, keyboard focus and touch. */
+export const TIP_EVENTS = { hover: true, focus: true, touch: true }
+
+/** ISO hour without zone → ms, read as UTC so the clock hour is kept as written. */
+export const msOf = (iso: string) => Date.parse(`${iso.slice(0, 16)}:00Z`)

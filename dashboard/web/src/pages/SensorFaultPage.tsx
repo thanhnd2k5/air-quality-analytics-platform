@@ -4,6 +4,7 @@ import type { QualityMode } from '../api/quality'
 import { PageHeader } from '../components/PageHeader'
 import { GuardianNotificationTable } from '../components/GuardianNotificationTable'
 import { QualityMonitor } from '../components/QualityMonitor'
+import { Recommendations } from '../components/Recommendations'
 
 const MODES = [
   { value: 'causal', label: 'Cảnh báo tức thời' },
@@ -28,7 +29,7 @@ export function SensorFaultPage() {
           />
         }
       />
-      <QualityMonitor mode={mode} />
+      <QualityMonitor mode={mode} beforeGuide={<Recommendations page="may-do-hong" />} />
       <GuardianNotificationTable />
     </Stack>
   )

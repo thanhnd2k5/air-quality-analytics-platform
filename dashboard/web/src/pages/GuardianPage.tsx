@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom'
 import { AlertNow, GuardianFeed, GuardianStationChart, SimLabel } from '../components/Guardian'
 import { hourShort, useGuardianWindow } from '../components/guardianShared'
 import { PageHeader } from '../components/PageHeader'
+import { Recommendations } from '../components/Recommendations'
 import { ErrorAlert, LoadingBlock } from '../components/States'
 
 const START_HOUR = '2016-12-20T15:00:00'
@@ -121,6 +122,7 @@ export function GuardianPage() {
           </Grid>
         </>
       )}
+      <Recommendations page="nguoi-gac" />
     </Stack>
   )
 }

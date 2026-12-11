@@ -1,16 +1,8 @@
 import { Accordion, Group, List, Paper, Text } from '@mantine/core'
-import { IconArrowDownRight, IconArrowUpRight, IconEqual, IconInfoCircle } from '@tabler/icons-react'
+import { IconInfoCircle } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { INK, STATUS } from '../theme'
-import type { Tone } from './AlertV3Utils'
-
-const TONE = {
-  better: { word: 'tốt hơn', color: STATUS.good, Icon: IconArrowUpRight },
-  worse: { word: 'kém hơn', color: STATUS.critical, Icon: IconArrowDownRight },
-  same: { word: 'ngang', color: INK.muted, Icon: IconEqual },
-  // The 95% interval of the gain contains 0: the point estimate alone does not say which is better.
-  unsure: { word: 'chưa chắc khác', color: INK.muted, Icon: IconEqual },
-} as const
+import { INK } from '../theme'
+import { TONE, type Tone } from './AlertV3Utils'
 
 type CompareStatProps = {
   label: string

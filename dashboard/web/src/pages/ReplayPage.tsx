@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertNow, GuardianFeed, GuardianStationChart, SimLabel } from '../components/Guardian'
 import { toIso, useGuardianWindow } from '../components/guardianShared'
+import { ReplayAdvice } from '../components/ReplayAdvice'
 import { INK, STATUS } from '../theme'
 
 type Counts = {
@@ -219,7 +220,7 @@ export function ReplayPage() {
       <div>
         <Title order={2}>Phát lại cảnh báo</Title>
         <Text size="sm" c="dimmed">
-          Chọn một mốc dữ liệu. Cảnh báo phát cho giờ tới. Số đo thật chỉ hiện khi mốc đã đi qua giờ đó.
+          Chọn giờ đang xem và trạm.
         </Text>
       </div>
 
@@ -254,6 +255,8 @@ export function ReplayPage() {
           Lô cảnh báo gần nhất: {watermark ? stamp(watermark).slice(0, 16) : 'chưa có'}
         </Text>
       </Group>
+
+      {station && <ReplayAdvice station={station} hour={hour} />}
 
       <SimpleGrid cols={{ base: 2, md: 4 }}>
         <Paper withBorder p="md">
