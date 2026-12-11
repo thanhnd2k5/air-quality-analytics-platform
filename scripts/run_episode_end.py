@@ -548,16 +548,24 @@ def _style(ax) -> None:
 
 
 def plot_importance(imp: pd.DataFrame, path: Path) -> None:
+    """Grouped permutation on validation: Brier increase when a group is shuffled, share as label."""
     d = imp.sort_values("drop_mean")
-    fig, ax = plt.subplots(figsize=(7.2, 3.6), dpi=150)
-    ax.barh(d["group_vi"], d["drop_mean"] * 1000, xerr=d["drop_std"] * 1000, color=SERIES[0], height=0.55,
-            error_kw={"ecolor": INK_2, "elinewidth": 1})
-    for y, (val_, share) in enumerate(zip(d["drop_mean"] * 1000, d["share"])):
-        ax.text(max(val_, 0) + 0.05 * max(1e-9, (d["drop_mean"] * 1000).max()), y, f"{share:.0%}", va="center",
-                fontsize=8, color=INK)
+    val = d["drop_mean"].to_numpy() * 1000
+    err = d["drop_std"].to_numpy() * 1000
+    fig, ax = plt.subplots(figsize=(8.2, 3.9), dpi=170)
+    y = np.arange(len(d))
+    ax.barh(y, val, height=0.55, color=SERIES[0])
+    ax.errorbar(val, y, xerr=err, fmt="none", ecolor=INK_2, elinewidth=1, capsize=2)
+    pad = 0.02 * val.max()
+    for yy, v, e, share in zip(y, val, err, d["share"]):
+        ax.text(v + e + pad, yy, f"{share:.0%}", va="center", ha="left", fontsize=8.5, color=INK)
+    ax.set_yticks(y, d["group_vi"])
+    ax.tick_params(axis="y", length=0, labelsize=9)
+    ax.set_xlim(0, (val + err).max() * 1.15)
     _style(ax)
-    ax.set_xlabel("Brier tăng thêm khi xáo trộn nhóm (×1000), tập validation", color=INK_2, fontsize=9)
-    ax.set_title("Nhóm đặc trưng nào quyết định lúc đợt kết thúc (grouped permutation)", color=INK, fontsize=10, loc="left")
+    ax.set_xlabel("Brier tăng thêm khi xáo trộn nhóm (×1000) · nhãn = % độ quan trọng · tập validation",
+                  color=INK_2, fontsize=8.5)
+    ax.set_title("Nhóm đặc trưng nào quyết định lúc đợt ô nhiễm kết thúc", color=INK, fontsize=11, loc="left")
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)

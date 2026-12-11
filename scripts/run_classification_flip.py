@@ -680,29 +680,51 @@ def _shares(table: pd.DataFrame, model: str) -> list[float]:
 
 
 def plot_importance_main(groups_table: pd.DataFrame, path: Path) -> None:
-    """Plan figure (old model, all hours vs new model, switch hours) plus the old model
-    measured the same way as the new one, so the shift is not credited to the model alone."""
-    fig, ax = plt.subplots(figsize=(7.6, 5.0))
-    _share_bars(
-        ax,
-        _plot_groups(groups_table),
-        [
-            (_shares(groups_table, "old_all_hours"), "Mọi giờ (mô hình cũ)", SERIES[0]),
-            (_shares(groups_table, "old_switch_hours"), "Giờ đổi trạng thái (mô hình cũ, cùng cách đo)", SERIES[2]),
-            (_shares(groups_table, "flip_switch_hours"), "Giờ đổi trạng thái (mô hình mới)", SERIES[1]),
-        ],
-        "Phần trăm độ quan trọng (hoán vị theo nhóm, tập val 2016 H1)",
-    )
-    ax.set_title("Độ quan trọng theo nhóm đặc trưng", color=INK, fontsize=11, loc="left")
+    """Two panels sharing the group axis: (1) the old model on every hour; (2) switch hours, old
+    model vs the new one measured the same way, so the shift is not credited to the model alone.
+    Groups are ordered by the new model's share on switch hours."""
+    groups = _plot_groups(groups_table)
+    old_all = dict(zip(groups, _shares(groups_table, "old_all_hours")))
+    old_sw = dict(zip(groups, _shares(groups_table, "old_switch_hours")))
+    new_sw = dict(zip(groups, _shares(groups_table, "flip_switch_hours")))
+    order = sorted(groups, key=lambda g: -np.nan_to_num(new_sw[g], nan=-1))
+    y = np.arange(len(order))
+    grey = "#9aa5b1"
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.4), sharey=True, gridspec_kw={"width_ratios": [1, 1.35]})
+
+    def bars(ax, values, offset, height, color):
+        vals = np.array([values[g] for g in order], dtype=float)
+        ax.barh(y + offset, np.nan_to_num(vals), height=height, color=color)
+        for yy, v in zip(y + offset, vals):
+            if np.isfinite(v):
+                ax.text(v + 1.2, yy, f"{v:.0f}%", va="center", ha="left", fontsize=8, color=INK)
+            else:
+                ax.text(1.2, yy, "không có", va="center", ha="left", fontsize=7.5, color=INK_2, style="italic")
+
+    bars(ax1, old_all, 0.0, 0.5, grey)
+    ax1.set_title("Mọi giờ · mô hình cũ", color=INK, fontsize=10, loc="left")
+    bars(ax2, old_sw, -0.2, 0.36, grey)
+    bars(ax2, new_sw, 0.2, 0.36, SERIES[1])
+    ax2.set_title("Giờ đổi trạng thái · cũ (xám) và mới (cam)", color=INK, fontsize=10, loc="left")
+    ax1.set_yticks(y, order)
+    ax1.invert_yaxis()
+    for ax in (ax1, ax2):
+        _style(ax)
+        ax.set_xlim(0, 100)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0, labelsize=9.5)
+        ax.set_xlabel("% độ quan trọng", color=INK_2, fontsize=8.5)
+    fig.suptitle("Mô hình dựa vào nhóm đặc trưng nào", x=0.01, y=0.995, ha="left", fontsize=12, color=INK)
     fig.text(
-        0.01, 0.01,
-        "Mọi giờ: giảm F1 cảnh báo khi xáo nhóm trên mọi dòng. Giờ đổi trạng thái: giảm F1 nhận ra giờ đổi trên\n"
-        f"đúng các dòng mô hình mới học (vùng {FLIP_ZONE[0]:.0f}–{FLIP_ZONE[1]:.0f} nếu có vùng), xáo trong cùng s_t. "
-        f"{PERMUTATION_REPEATS} lần xáo mỗi nhóm.",
+        0.01, 0.015,
+        f"Hoán vị theo nhóm trên tập val 2016 H1, {PERMUTATION_REPEATS} lần xáo mỗi nhóm. Mọi giờ: giảm F1 cảnh báo. "
+        "Giờ đổi trạng thái: giảm F1 nhận ra giờ đổi, xáo trong cùng trạng thái hiện tại.",
         fontsize=7, color=INK_2,
     )
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.savefig(path, dpi=160)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.99))
+    fig.savefig(path, dpi=170)
     plt.close(fig)
 
 
