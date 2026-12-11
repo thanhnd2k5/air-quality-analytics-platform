@@ -62,6 +62,7 @@ const SECTIONS: NavSection[] = [
       { to: '/may-do-hong', label: 'Máy đo hỏng', icon: IconActivityHeartbeat },
       { to: '/doi-trang-thai', label: 'Cảnh báo đổi trạng thái', icon: IconArrowsExchange },
       { to: '/bao-truoc', label: 'Báo trước cả ngày', icon: IconClockHour4 },
+      { to: '/phac-thao-nguoi-gac', label: 'Người gác (phác thảo)', icon: IconActivityHeartbeat, hidden: true },
     ],
   },
   {
