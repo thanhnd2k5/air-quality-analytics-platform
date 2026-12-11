@@ -1,6 +1,5 @@
-// SKETCH ONLY: "Người gác dữ liệu" flow on simulated numbers, for the team to review the layout
-// (plan step 0). Not in the sidebar; route /phac-thao-nguoi-gac. Remove or hide once the real
-// flow (steps B → C → D → A) is wired to artifacts.
+// SKETCH: "Người gác dữ liệu" flow on simulated numbers (plan step 0), for the team to review the
+// layout. Route /phac-thao-nguoi-gac. Replace with the real flow (steps B → C → D → A) later.
 import {
   Accordion,
   ActionIcon,
@@ -16,11 +15,10 @@ import {
   Select,
   Slider,
   Stack,
-  Table,
   Text,
   Title,
 } from '@mantine/core'
-import { IconAlertTriangle, IconCheck, IconInfoCircle, IconPlayerPause, IconPlayerPlay, IconX } from '@tabler/icons-react'
+import { IconInfoCircle, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Chart } from '../components/Chart'
 import { PageHeader } from '../components/PageHeader'
@@ -28,12 +26,11 @@ import { INK, NEUTRAL_SERIES, SERIES, STATUS } from '../theme'
 import {
   ALERT_THRESHOLD,
   buildSketch,
+  DETECTOR_LABEL,
   HOURS,
   hourLabel,
   SCENARIOS,
-  scenarioOutcome,
   SEVERITY_LABEL,
-  SEVERITY_RULE,
   STATIONS,
   type HourRow,
   type Notification,
@@ -49,6 +46,7 @@ const SEVERITY_COLOR: Record<Severity, string> = {
 const fmt = (n: number) => Math.round(n).toLocaleString('vi-VN')
 const pct = (p: number) => `${Math.round(p * 100)}%`
 const shortHour = (t: number) => `N${Math.floor(t / 24) + 1} ${String(t % 24).padStart(2, '0')}h`
+const stationName = (id: string) => STATIONS.find((s) => s.id === id)!.name
 
 function SeverityBadge({ s }: { s: Severity }) {
   return (
@@ -61,22 +59,6 @@ function SeverityBadge({ s }: { s: Severity }) {
     >
       {SEVERITY_LABEL[s]}
     </Badge>
-  )
-}
-
-function SketchBanner() {
-  return (
-    <Alert
-      color="yellow"
-      variant="light"
-      icon={<IconAlertTriangle size={18} />}
-      title="Bản phác thảo – số giả lập"
-      styles={{ title: { fontSize: 15 } }}
-    >
-      Mọi con số trên trang này do máy tạo ra (4 trạm giả, 3 ngày) để nhóm duyệt bố cục luồng "Người gác". Trạm ảo,
-      bộ phát hiện và mô hình cảnh báo ở đây là bản đơn giản hoá, <b>không</b> phải H1 đã đóng băng; không đọc hay ghi
-      gì vào artifacts.
-    </Alert>
   )
 }
 
@@ -98,11 +80,7 @@ function StationChart({ rows, now, name }: { rows: HourRow[]; now: number; name:
           return `${hourLabel(r.t)}<br/>Số đo: ${fmt(r.raw)} µg/m³<br/>Trạm ảo: ${fmt(r.virtual)} µg/m³${flag}`
         },
       },
-      xAxis: {
-        type: 'category',
-        data: rows.map((r) => shortHour(r.t)),
-        axisLabel: { interval: 5 },
-      },
+      xAxis: { type: 'category', data: rows.map((r) => shortHour(r.t)), axisLabel: { interval: 5 } },
       yAxis: { type: 'value', name: 'PM2.5 (µg/m³)', min: 0 },
       series: [
         {
@@ -116,8 +94,16 @@ function StationChart({ rows, now, name }: { rows: HourRow[]; now: number; name:
             symbol: 'none',
             silent: true,
             data: [
-              { yAxis: ALERT_THRESHOLD, lineStyle: { type: 'dashed', color: INK.muted }, label: { formatter: 'Ngưỡng 115', color: INK.muted, position: 'insideEndTop' } },
-              { xAxis: now, lineStyle: { type: 'solid', color: INK.primary, width: 1 }, label: { formatter: 'Bây giờ', color: INK.primary } },
+              {
+                yAxis: ALERT_THRESHOLD,
+                lineStyle: { type: 'dashed', color: INK.muted },
+                label: { formatter: 'Ngưỡng 115', color: INK.muted, position: 'insideEndTop' },
+              },
+              {
+                xAxis: now,
+                lineStyle: { type: 'solid', color: INK.primary, width: 1 },
+                label: { formatter: 'Bây giờ', color: INK.primary },
+              },
             ],
           },
         },
@@ -149,39 +135,34 @@ function StationChart({ rows, now, name }: { rows: HourRow[]; now: number; name:
       ],
     }
   }, [rows, now])
-  return <Chart option={option} height={320} label={`PM2.5 của ${name} theo giờ, số đo và trạm ảo (số giả lập)`} />
+  return <Chart option={option} height={300} label={`PM2.5 của ${name} theo giờ: số đo và trạm ảo`} />
 }
 
 /** What the t+1 alert sees at "now": the raw value (struck through when flagged) vs the value used. */
 function AlertNow({ r }: { r: HourRow }) {
   const decision = (p: number) => (p >= 0.5 ? 'Cảnh báo' : 'Không cảnh báo')
   return (
-    <Paper withBorder p="md">
-      <Group justify="space-between" mb="xs">
-        <Text fw={600}>Cảnh báo giờ tới · {hourLabel(r.t)}</Text>
-        {r.flagged ? <SeverityBadge s={r.severity!} /> : <Badge variant="light" color="gray" radius="sm">Không có cờ</Badge>}
-      </Group>
-      <Grid>
-        <Grid.Col span={6}>
-          <Text size="xs" c="dimmed">Nếu tin số đo</Text>
-          <Text fz={24} fw={650} td={r.flagged ? 'line-through' : undefined} c={r.flagged ? 'dimmed' : undefined}>
-            {fmt(r.raw)} <Text span size="sm" c="dimmed">µg/m³</Text>
-          </Text>
-          <Text size="sm" c={r.flagged ? 'dimmed' : undefined}>
-            khả năng vượt 115: {pct(r.pRaw)} → {decision(r.pRaw)}
-          </Text>
-        </Grid.Col>
-        <Grid.Col span={6}>
-          <Text size="xs" c="dimmed">Người gác cho cảnh báo dùng</Text>
-          <Text fz={24} fw={650}>
-            {fmt(r.used)} <Text span size="sm" c="dimmed">µg/m³ {r.flagged ? '(số ước lượng)' : '(số đo)'}</Text>
-          </Text>
-          <Text size="sm">
-            khả năng vượt 115: {pct(r.pUsed)} → <b>{decision(r.pUsed)}</b>
-          </Text>
-        </Grid.Col>
-      </Grid>
-    </Paper>
+    <Group justify="space-between" align="flex-end" wrap="wrap" gap="lg" mt="sm">
+      <Stack gap={2}>
+        <Text size="xs" c="dimmed">Số đo</Text>
+        <Text fz={22} fw={650} td={r.flagged ? 'line-through' : undefined} c={r.flagged ? 'dimmed' : undefined}>
+          {fmt(r.raw)} <Text span size="sm" c="dimmed">µg/m³</Text>
+        </Text>
+      </Stack>
+      <Stack gap={2}>
+        <Text size="xs" c="dimmed">Cảnh báo dùng</Text>
+        <Text fz={22} fw={650}>
+          {fmt(r.used)} <Text span size="sm" c="dimmed">{r.flagged ? 'số ước lượng' : 'số đo'}</Text>
+        </Text>
+      </Stack>
+      <Stack gap={2}>
+        <Text size="xs" c="dimmed">Giờ tới vượt 115?</Text>
+        <Text fz={22} fw={650}>
+          {decision(r.pUsed)} <Text span size="sm" c="dimmed">({pct(r.pUsed)})</Text>
+        </Text>
+      </Stack>
+      {r.flagged ? <SeverityBadge s={r.severity!} /> : <Badge variant="light" color="gray" radius="sm">Không có cờ</Badge>}
+    </Group>
   )
 }
 
@@ -193,16 +174,32 @@ function NotificationCard({ n, onOpen, latest }: { n: Notification; onOpen: () =
       style={{ cursor: 'pointer', borderColor: latest ? SEVERITY_COLOR[n.severity] : undefined }}
       onClick={onOpen}
       role="button"
-      aria-label={`Mở ${STATIONS.find((s) => s.id === n.station)!.name} lúc ${hourLabel(n.t)}`}
+      aria-label={`Mở ${stationName(n.station)} lúc ${hourLabel(n.t)}`}
     >
-      <Group justify="space-between" gap="xs" mb={4}>
+      <Group justify="space-between" gap="xs">
         <Group gap={6}>
           <SeverityBadge s={n.severity} />
-          {n.escalation && <Badge variant="outline" color="gray" radius="sm">Nâng mức</Badge>}
+          {n.escalation && (
+            <Badge variant="outline" color="gray" radius="sm">
+              Nâng mức
+            </Badge>
+          )}
         </Group>
         <Text size="xs" c="dimmed">{hourLabel(n.t)}</Text>
       </Group>
-      <Text size="sm">{n.text}</Text>
+      <Text size="sm" fw={600} mt={6}>
+        {stationName(n.station)} · {n.detectors.map((d) => DETECTOR_LABEL[d]).join(', ')}
+      </Text>
+      <Text size="sm">
+        Số đo{' '}
+        <Text span inherit td="line-through" c="dimmed">
+          {fmt(n.raw)}
+        </Text>{' '}
+        → dùng {fmt(n.virtual)} µg/m³
+      </Text>
+      <Text size="xs" c="dimmed" mt={2}>
+        {n.action}
+      </Text>
     </Paper>
   )
 }
@@ -217,7 +214,7 @@ function citySurgeNow(rows: Record<string, HourRow[]>, now: number) {
 export function GuardianSketch() {
   const sketch = useMemo(() => buildSketch(), [])
   const [station, setStation] = useState('A')
-  // Opens on the drop at Trạm A (Ngày 2 10:00), so the struck-through raw value shows at once.
+  // Opens on the drop at Trạm A, so the struck-through raw value shows at once.
   const [now, setNow] = useState(SCENARIOS[0].start)
   const [playing, setPlaying] = useState(false)
 
@@ -236,15 +233,9 @@ export function GuardianSketch() {
   }, [playing])
 
   const rows = sketch.rows[station]
-  const name = STATIONS.find((s) => s.id === station)!.name
+  const name = stationName(station)
   const issued = sketch.notifications.filter((n) => n.t <= now).reverse()
   const surge = citySurgeNow(sketch.rows, now)
-  const outcomes = SCENARIOS.map((sc) => ({ sc, out: scenarioOutcome(sketch, sc) }))
-  const counts = (['critical', 'notable', 'watch'] as Severity[]).map((s) => ({
-    s,
-    n: sketch.notifications.filter((x) => x.severity === s && !x.escalation).length,
-    up: sketch.notifications.filter((x) => x.severity === s && x.escalation).length,
-  }))
 
   const open = (id: string, t: number) => {
     setPlaying(false)
@@ -254,58 +245,54 @@ export function GuardianSketch() {
 
   return (
     <Stack gap="lg">
-      <SketchBanner />
       <PageHeader
-        title="Người gác dữ liệu (phác thảo)"
-        description="Mỗi giờ, so số đo từng trạm với trạm ảo; máy nghi hỏng thì báo ngay, xếp mức nghiêm trọng, và cho cảnh báo dùng số ước lượng thay số hỏng."
-      />
-
-      <Paper withBorder p="md">
-        <Group gap="md" align="flex-end" wrap="wrap">
+        title="Người gác dữ liệu"
+        description="Máy đo lệch khỏi trạm ảo thì báo ngay, và cảnh báo dùng số ước lượng thay số hỏng."
+        actions={
           <Select
-            label="Trạm"
             data={STATIONS.map((s) => ({ value: s.id, label: s.name }))}
             value={station}
             onChange={(v) => v && setStation(v)}
             allowDeselect={false}
-            w={140}
+            w={130}
+            aria-label="Trạm"
           />
-          <Stack gap={4} style={{ flex: 1, minWidth: 280 }}>
-            <Text size="sm" fw={500}>
-              Phát lại: <span className="tabular">{hourLabel(now)}</span>
-            </Text>
-            <Group gap="sm" wrap="nowrap">
-              <ActionIcon
-                variant="default"
-                size="lg"
-                onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? 'Tạm dừng' : 'Phát'}
-              >
-                {playing ? <IconPlayerPause size={18} /> : <IconPlayerPlay size={18} />}
-              </ActionIcon>
-              <Slider
-                style={{ flex: 1 }}
-                min={0}
-                max={HOURS - 1}
-                value={now}
-                onChange={(v) => {
-                  setPlaying(false)
-                  setNow(v)
-                }}
-                label={(v) => hourLabel(v)}
-                marks={[0, 24, 48].map((v) => ({ value: v, label: `Ngày ${v / 24 + 1}` }))}
-                aria-label="Giờ đang xem"
-              />
-            </Group>
-          </Stack>
+        }
+      />
+
+      <Paper withBorder p="md">
+        <Group gap="sm" wrap="nowrap" align="center">
+          <ActionIcon
+            variant="default"
+            size="lg"
+            onClick={() => setPlaying((p) => !p)}
+            aria-label={playing ? 'Tạm dừng' : 'Phát'}
+          >
+            {playing ? <IconPlayerPause size={18} /> : <IconPlayerPlay size={18} />}
+          </ActionIcon>
+          <Text size="sm" fw={600} className="tabular" w={120}>
+            {hourLabel(now)}
+          </Text>
+          <Slider
+            style={{ flex: 1 }}
+            min={0}
+            max={HOURS - 1}
+            value={now}
+            onChange={(v) => {
+              setPlaying(false)
+              setNow(v)
+            }}
+            label={(v) => hourLabel(v)}
+            aria-label="Giờ đang xem"
+          />
         </Group>
-        <Group gap="xs" mt="lg" wrap="wrap">
-          <Text size="sm" c="dimmed">Tới tình huống:</Text>
+        <Group gap="xs" mt="sm" wrap="wrap">
           {SCENARIOS.map((sc) => (
             <Button
               key={sc.key}
-              size="compact-sm"
-              variant="default"
+              size="compact-xs"
+              variant="subtle"
+              color="gray"
               onClick={() => open(sc.station === '*' ? station : sc.station, sc.key === 'stuck' ? sc.end : sc.start)}
             >
               {sc.title}
@@ -316,103 +303,41 @@ export function GuardianSketch() {
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, md: 8 }}>
-          <Stack gap="lg">
-            <Paper withBorder p="md">
-              <Title order={3} size="h4">PM2.5 của {name}: số đo và trạm ảo (số giả lập)</Title>
-              <Text size="sm" c="dimmed" mb="xs">
-                Trạm ảo ước PM2.5 của trạm này từ 3 trạm còn lại, không đọc chính nó. Chấm đỏ: giờ bị gắn cờ; hình thoi cam:
-                số thay mà cảnh báo dùng.
-              </Text>
-              <StationChart rows={rows} now={now} name={name} />
-            </Paper>
+          <Paper withBorder p="md">
+            <Title order={3} size="h4">
+              {name}
+            </Title>
+            <StationChart rows={rows} now={now} name={name} />
             <AlertNow r={rows[now]} />
-          </Stack>
+          </Paper>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 4 }}>
           <Paper withBorder p="md" h="100%">
-            <Group justify="space-between" mb="xs">
-              <Title order={3} size="h4">Người gác</Title>
-              <Text size="xs" c="dimmed">{issued.length} thông báo tới {hourLabel(now)}</Text>
+            <Group justify="space-between" mb="sm">
+              <Title order={3} size="h4">
+                Thông báo
+              </Title>
+              <Text size="xs" c="dimmed">
+                {issued.length}
+              </Text>
             </Group>
             {surge && (
               <Alert variant="light" color="gray" icon={<IconInfoCircle size={16} />} mb="sm">
-                Cả 4 trạm cùng tăng mạnh trong 6 giờ qua; trạm ảo tăng theo nên không trạm nào bị báo.
+                Cả thành phố cùng tăng: trạm ảo tăng theo, không báo.
               </Alert>
             )}
-            <ScrollArea.Autosize mah={560} type="auto" offsetScrollbars>
+            <ScrollArea.Autosize mah={470} type="auto" offsetScrollbars>
               <Stack gap="sm">
-                {issued.length === 0 && <Text size="sm" c="dimmed">Chưa có thông báo nào.</Text>}
+                {issued.length === 0 && (
+                  <Text size="sm" c="dimmed">
+                    Chưa có thông báo.
+                  </Text>
+                )}
                 {issued.map((n, i) => (
                   <NotificationCard key={n.id} n={n} latest={i === 0 && n.t === now} onOpen={() => open(n.station, n.t)} />
                 ))}
               </Stack>
             </ScrollArea.Autosize>
-          </Paper>
-        </Grid.Col>
-      </Grid>
-
-      <Grid gap="lg">
-        <Grid.Col span={{ base: 12, md: 8 }}>
-          <Paper withBorder p="md">
-            <Title order={3} size="h4" mb="xs">Tình huống có sẵn trong số giả lập</Title>
-            <Table verticalSpacing="xs" fz="sm">
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Tình huống</Table.Th>
-                  <Table.Th>Mong đợi</Table.Th>
-                  <Table.Th>Người gác</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {outcomes.map(({ sc, out }) => (
-                  <Table.Tr key={sc.key}>
-                    <Table.Td>
-                      <Text size="sm" fw={500}>{sc.title}</Text>
-                      <Text size="xs" c="dimmed">
-                        {sc.station === '*' ? 'Cả 4 trạm' : STATIONS.find((s) => s.id === sc.station)!.name} ·{' '}
-                        {hourLabel(sc.start)}
-                        {sc.end > sc.start ? ` → ${hourLabel(sc.end)}` : ''}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>{sc.expectText}</Table.Td>
-                    <Table.Td>
-                      <Group gap={6} wrap="nowrap">
-                        {out.ok ? (
-                          <IconCheck size={16} color={STATUS.good} aria-hidden />
-                        ) : (
-                          <IconX size={16} color={STATUS.critical} aria-hidden />
-                        )}
-                        <Text size="sm">
-                          {out.ok ? 'Đúng' : 'Sai'}:{' '}
-                          {out.flagged
-                            ? `báo lúc ${hourLabel(out.firstHit!)}${out.flaggedHours > 1 ? ` (${out.flaggedHours} giờ có cờ)` : ''}`
-                            : 'không báo'}
-                        </Text>
-                      </Group>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Paper>
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, md: 4 }}>
-          <Paper withBorder p="md" h="100%">
-            <Title order={3} size="h4" mb="xs">Số thông báo theo mức</Title>
-            <Stack gap="xs">
-              {counts.map(({ s, n, up }) => (
-                <Group key={s} justify="space-between">
-                  <Stack gap={0}>
-                    <SeverityBadge s={s} />
-                    <Text size="xs" c="dimmed" mt={2}>{SEVERITY_RULE[s]}</Text>
-                  </Stack>
-                  <Text fw={600} className="tabular">
-                    {n}
-                    {up > 0 && <Text span size="xs" c="dimmed" fw={400}> + {up} nâng mức</Text>}
-                  </Text>
-                </Group>
-              ))}
-            </Stack>
           </Paper>
         </Grid.Col>
       </Grid>
@@ -423,25 +348,14 @@ export function GuardianSketch() {
           <Accordion.Panel>
             <List size="sm" spacing={6}>
               <List.Item>
-                <b>Trạm ảo</b>: số PM2.5 mà trạm này "lẽ ra" đo được, ước từ các trạm còn lại. Số đo lệch xa trạm ảo, hoặc
-                đứng yên trong khi trạm ảo thay đổi, thì bị gắn cờ.
+                <b>Trạm ảo</b>: số trạm này lẽ ra đo được, ước từ các trạm còn lại. Số đo lệch xa, hoặc đứng yên khi trạm ảo
+                thay đổi, thì bị gắn cờ.
               </List.Item>
               <List.Item>
-                <b>Mức nghiêm trọng</b> đo bằng tác động lên cảnh báo giờ tới: Nghiêm trọng nếu dùng số đo hay số ước lượng
-                cho ra quyết định cảnh báo khác nhau; Đáng chú ý nếu khả năng cảnh báo chênh từ 0,2; còn lại là Theo dõi.
+                <b>Mức</b>: Nghiêm trọng nếu số hỏng làm đổi quyết định cảnh báo; Đáng chú ý nếu khả năng cảnh báo chênh từ
+                0,2; còn lại là Theo dõi.
               </List.Item>
-              <List.Item>
-                Mỗi đợt cờ sinh một thông báo lúc bắt đầu; nếu mức tăng lên giữa chừng thì có thêm thông báo "Nâng mức".
-                Kẹt số chỉ phát hiện được sau 6 giờ đứng yên.
-              </List.Item>
-              <List.Item>
-                Khi cả thành phố cùng tăng, trạm ảo tăng theo nên không trạm nào bị báo: người gác chỉ báo máy lệch khỏi các
-                trạm khác, không báo ô nhiễm.
-              </List.Item>
-              <List.Item>
-                Bản thật sẽ dùng 12 trạm của Bắc Kinh, trạm ảo và ngưỡng đã đóng băng của H1, mô hình cảnh báo cũ, và
-                ca Wanshouxigong ngày 20/12/2016 trên trang Phát lại.
-              </List.Item>
+              <List.Item>Cả thành phố cùng tăng thì trạm ảo tăng theo, nên không bị báo.</List.Item>
             </List>
           </Accordion.Panel>
         </Accordion.Item>
