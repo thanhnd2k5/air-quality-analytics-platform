@@ -1,3 +1,75 @@
+# H3: four-level alert for the next day (+3 … +24 h), now with the sentinel group (upper bound)
+
+## Feature set: +"Trạm gác ngoài Bắc Kinh" (H3a), chosen on validation
+
+**Rule** (`src/classification/multi_horizon.py` → `FEATURE_SET_RULE`, written before the +sentinel run): one set for all 8 horizons; +sentinel only if the mean validation macro-F1 of the raw chosen model is higher (6 decimals, tie → base). Validation means: base 0.5072, +sentinel 0.5792 → **sentinel**. This folder now holds the +sentinel run; the base run is in `artifacts/classification_v3/horizons_base/` (models in `models/pm25_alert_v3_horizons_base/`).
+
+**Run notes.** The +sentinel run was trained with `--skip-perfect-prog` (the first attempt was killed by low memory during the perfect-prog fit), so `metrics.csv` here has no four-level perfect-prog rows; they remain in `horizons_base/`. The training script scores test at the end of the run, as for the base run; that test reading happened before `decide`, but the rule and the code were fixed before the run and `decide` reads validation only. With sentinels, validation picked HistGB at every horizon (base used logistic regression at 15–24 h).
+
+### Validation, raw chosen model (point values; the choice)
+
+| h | model base → +sentinel | macro-F1 base | +sentinel | Δ | Δ kappa | Δ F1 Đỏ | Δ acc. giờ đổi mức |
+|---|---|---|---|---|---|---|---|
+| 3 | HistGB → HistGB | 0.711 | 0.723 | +0.012 | +0.016 | +0.012 | +0.050 |
+| 6 | HistGB → HistGB | 0.607 | 0.646 | +0.038 | +0.064 | +0.044 | +0.112 |
+| 9 | HistGB → HistGB | 0.539 | 0.613 | +0.074 | +0.126 | +0.078 | +0.152 |
+| 12 | HistGB → HistGB | 0.492 | 0.573 | +0.082 | +0.162 | +0.075 | +0.160 |
+| 15 | LR → HistGB | 0.458 | 0.560 | +0.102 | +0.207 | +0.098 | +0.237 |
+| 18 | LR → HistGB | 0.437 | 0.537 | +0.100 | +0.231 | +0.109 | +0.230 |
+| 21 | LR → HistGB | 0.414 | 0.507 | +0.094 | +0.252 | +0.116 | +0.229 |
+| 24 | LR → HistGB | 0.400 | 0.475 | +0.075 | +0.242 | +0.116 | +0.201 |
+
+### Test (2016 H2, read once), raw model, +sentinel − base, day-block bootstrap 95% CI
+
+| h | macro-F1 | kappa (qw) | F1 Đỏ | acc. giờ đổi mức |
+|---|---|---|---|---|
+| 3 | +0.008 [+0.002, +0.013] | +0.010 [+0.006, +0.014] | +0.007 [+0.001, +0.015] | +0.037 [+0.022, +0.053] |
+| 6 | +0.025 [+0.015, +0.036] | +0.049 [+0.033, +0.064] | +0.033 [+0.022, +0.046] | +0.093 [+0.068, +0.117] |
+| 9 | +0.048 [+0.033, +0.062] | +0.089 [+0.062, +0.118] | +0.041 [+0.024, +0.059] | +0.129 [+0.094, +0.164] |
+| 12 | +0.068 [+0.046, +0.090] | +0.136 [+0.103, +0.173] | +0.065 [+0.041, +0.092] | +0.158 [+0.117, +0.196] |
+| 15 | +0.107 [+0.086, +0.129] | +0.190 [+0.151, +0.234] | +0.084 [+0.053, +0.110] | +0.212 [+0.172, +0.255] |
+| 18 | +0.107 [+0.081, +0.133] | +0.191 [+0.140, +0.247] | +0.091 [+0.057, +0.121] | +0.209 [+0.167, +0.254] |
+| 21 | +0.131 [+0.102, +0.161] | +0.207 [+0.150, +0.268] | +0.091 [+0.051, +0.126] | +0.211 [+0.169, +0.252] |
+| 24 | +0.127 [+0.098, +0.158] | +0.219 [+0.155, +0.284] | +0.091 [+0.044, +0.134] | +0.185 [+0.143, +0.223] |
+
+All other variants (the shown strip) are in `sentinel_ablation/bootstrap_test_sentinel_minus_base.csv`; model − persistence for both runs in `sentinel_ablation/bootstrap_test_vs_persistence.csv`.
+
+### Test, macro-F1 of the deployed model − persistence (95% CI)
+
+| h | base run | +sentinel run |
+|---|---|---|
+| 3 | +0.039 [+0.029, +0.049] | +0.046 [+0.035, +0.058] |
+| 6 | +0.052 [+0.035, +0.072] | +0.077 [+0.060, +0.096] |
+| 9 | +0.064 [+0.047, +0.086] | +0.112 [+0.091, +0.136] |
+| 12 | +0.058 [+0.036, +0.084] | +0.126 [+0.101, +0.156] |
+| 15 | +0.036 [+0.014, +0.061] | +0.143 [+0.118, +0.174] |
+| 18 | +0.034 [+0.009, +0.061] | +0.141 [+0.110, +0.176] |
+| 21 | +0.017 [-0.007, +0.040] | +0.147 [+0.116, +0.181] |
+| 24 | +0.025 [+0.001, +0.049] | +0.152 [+0.121, +0.185] |
+
+### How much of the gain would survive in real time (validation, h = 24, diagnostic only)
+
+ERA5 at hour t is fitted with observations from an assimilation window that can close up to ~12 h after t; a real-time analysis is a few hours old. `scripts/check_h3_sentinel_lag.py` refits the 24-h HistGB (decision alpha 0.5) with the sentinel and Beijing-reference series read k hours earlier. k = −24 reads the future and shows what real leakage looks like. Not used for the decision.
+
+| sentinel data read | macro-F1 | kappa (qw) | share of the k = 0 gain |
+|---|---|---|---|
+| no sentinel group | 0.365 | 0.278 | — |
+| 0 h earlier | 0.475 | 0.576 | 100% |
+| 3 h earlier | 0.448 | 0.515 | 76% |
+| 6 h earlier | 0.421 | 0.451 | 51% |
+| 12 h earlier | 0.381 | 0.344 | 15% |
+| 24 h earlier | 0.364 | 0.272 | -1% |
+| 48 h earlier | 0.372 | 0.278 | 6% |
+| 24 h later (future, control) | 0.565 | 0.733 | 182% |
+
+**Reading.** The join is correct (the future control scores far higher, and the unit tests check that no value after t is read). But the gain fades quickly with the age of the sentinel data: it is about half at 6 h and nearly gone at 12 h, when every ERA5 value comes from a window closed by t. Part of that fade is real (recent weather matters more), part is reanalysis look-ahead; the two cannot be separated with these data. Report the +sentinel numbers as an **upper bound** for a real-time system, and the 3–6 h rows as a more realistic range. The web strip uses the +sentinel models under the pre-written rule, with this caveat in "Cách đọc". The "no sentinel group" row here is a HistGB refit, so it differs from the base run's 24-h model (logistic regression).
+
+**Horizon curve.** `horizon_curve.csv` still holds the base lines ("(A) không trạm gác" and the perfect-prog line). The run that adds "(A) có trạm gác" (`python scripts/run_horizon_curve.py --max-h 72 --modes causal_sentinel --keep-other-modes`) was killed by low memory after h = 1 and has not been rerun.
+
+---
+
+*Everything below describes the base run (now in `horizons_base/`), kept as written.*
+
 # H3 — Four-level alert for the whole next day (+3 … +24 h, every 3 h): ahead of persistence up to about 18 h, then a narrow win
 
 **Decision:** publish `v3_horizons` as a new, separate model with one direct model per horizon h ∈ {3, 6, 9, 12, 15, 18, 21, 24}. HistGB was chosen on validation at 3–12 h and logistic regression at 15–24 h. On test, using causal inputs only, the chosen model beats persistence on macro-F1 at every horizon except 21 h. There, the 95% interval of the gain contains 0 (+0.017, −0.007 … 0.040). The gain in Đỏ F1 is significant at every horizon. The gain in quadratic kappa is not significant at 15–24 h. The web shows the **smoothed** strip: level probabilities are averaged with the neighbouring horizons, chosen by validation macro-F1 (mean 0.511 smoothed against 0.507 raw). On the binary horizon curve, the fixed stop rule ends at **18 h**. At 21, 24 and 48 h the lower bound is above 0 again, so the edge is not sharp.

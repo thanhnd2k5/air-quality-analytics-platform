@@ -1,0 +1,43 @@
+{
+  "created_at_utc": "2026-12-11T03:36:28Z",
+  "rule": "product uses +sentinel at all MAIN_HORIZONS iff mean val macro-F1 (chosen raw causal model per horizon) over MAIN_HORIZONS is higher with sentinels than without (6 d.p.); tie → base",
+  "rule_fixed_in": "src/classification/multi_horizon.py (FEATURE_SET_RULE, choose_feature_set)",
+  "val_macro_f1_by_horizon": {
+    "base": {
+      "3": 0.7108130102330721,
+      "6": 0.6073928361927993,
+      "9": 0.53882664992049,
+      "12": 0.4915890183119497,
+      "15": 0.458138460341532,
+      "18": 0.4372114810843432,
+      "21": 0.4137659508768486,
+      "24": 0.3995778221020915
+    },
+    "sentinel": {
+      "3": 0.7227718249357469,
+      "6": 0.645795283303211,
+      "9": 0.6126368681266869,
+      "12": 0.5732819510285895,
+      "15": 0.5602794608684193,
+      "18": 0.5369618891824386,
+      "21": 0.507337578542133,
+      "24": 0.474654590472688
+    }
+  },
+  "val_macro_f1_mean": {
+    "base": 0.5071644036328908,
+    "sentinel": 0.5792149308074892
+  },
+  "val_macro_f1_mean_rounded": {
+    "base": 0.507164,
+    "sentinel": 0.579215
+  },
+  "product_feature_set": "sentinel",
+  "horizons_better_with_sentinel_val": 8,
+  "runs": {
+    "base": "artifacts/classification_v3/horizons",
+    "sentinel": "artifacts/classification_v3/horizons_sentinel"
+  },
+  "test_read": false,
+  "caveat": "Sentinel weather is ERA5 reanalysis (Open-Meteo archive); ERA5 assimilates a 12-hour window, so the value at t is partly informed by later observations. Gains are an upper bound for real time."
+}

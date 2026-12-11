@@ -1,0 +1,14 @@
+{
+  "created_at_utc": "2026-12-11T03:36:41Z",
+  "product_feature_set": "sentinel",
+  "bootstrap": {
+    "block_days": 5,
+    "reps": 1000,
+    "seed": 42
+  },
+  "variants": {
+    "raw": "chosen raw per-horizon model",
+    "shown_strip": "strip each run shows ({'base': 'smoothed', 'sentinel': 'smoothed'})"
+  },
+  "caveat": "Sentinel weather is ERA5 reanalysis (Open-Meteo archive); ERA5 assimilates a 12-hour window, so the value at t is partly informed by later observations. Gains are an upper bound for real time."
+}

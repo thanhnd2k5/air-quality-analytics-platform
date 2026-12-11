@@ -1,0 +1,49 @@
+{
+  "created_at": "2026-12-11T03:49:19+00:00",
+  "split": "val",
+  "horizon_h": 24,
+  "model": "hist_gradient_boosting",
+  "decision_alpha": 0.5,
+  "note": "Diagnostic only, not used for the feature-set decision. Lag k>0 = sentinel and Beijing-reference series read k hours earlier; k<0 reads the future (positive control). Values rounded to 4 decimals by the first run; same computation as scripts/check_h3_sentinel_lag.py.",
+  "base": {
+    "macro_f1": 0.3653,
+    "kappa_qw": 0.2783
+  },
+  "lags": {
+    "0": {
+      "macro_f1": 0.4747,
+      "kappa_qw": 0.5761,
+      "share_of_lag0_macro_f1_gain": 1.0
+    },
+    "3": {
+      "macro_f1": 0.4483,
+      "kappa_qw": 0.5151,
+      "share_of_lag0_macro_f1_gain": 0.7586837294332721
+    },
+    "6": {
+      "macro_f1": 0.4215,
+      "kappa_qw": 0.451,
+      "share_of_lag0_macro_f1_gain": 0.5137111517367456
+    },
+    "12": {
+      "macro_f1": 0.3814,
+      "kappa_qw": 0.3438,
+      "share_of_lag0_macro_f1_gain": 0.14716636197440588
+    },
+    "24": {
+      "macro_f1": 0.364,
+      "kappa_qw": 0.2724,
+      "share_of_lag0_macro_f1_gain": -0.011882998171846649
+    },
+    "48": {
+      "macro_f1": 0.3716,
+      "kappa_qw": 0.2775,
+      "share_of_lag0_macro_f1_gain": 0.05758683729433247
+    },
+    "-24": {
+      "macro_f1": 0.5645,
+      "kappa_qw": 0.7325,
+      "share_of_lag0_macro_f1_gain": 1.8208409506398537
+    }
+  }
+}

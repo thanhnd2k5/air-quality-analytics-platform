@@ -1,0 +1,1371 @@
+{
+  "model_version": "v3_horizons",
+  "created_at_utc": "2026-12-10T18:14:23Z",
+  "horizons": [
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24
+  ],
+  "modes": {
+    "causal": "nhân quả: chỉ dữ liệu đến giờ t",
+    "perfect_prog": "giả định: thời tiết thật tại t+h cộng nhiễu"
+  },
+  "perfect_prog_level_horizons": [
+    12,
+    24
+  ],
+  "modes_skipped": {
+    "forecast_weather": "skipped: no archived weather forecast for 2013–2016 in this repo"
+  },
+  "rules": {
+    "model_selection": "max val macro_f1, tie → max val kappa_qw, tie → MODEL_NAMES order",
+    "decision_alpha_grid": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "proba_cut_grid": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9
+    ],
+    "pm_cut_grid": [
+      35.0,
+      250.0,
+      5.0
+    ],
+    "best_baseline": "max val macro_f1 (levels) / max val alert F1 (binary); ties → LEVEL_BASELINES order",
+    "bootstrap": {
+      "block_days": 5,
+      "reps": 1000,
+      "seed": 42,
+      "versus": "persistence always; also the val-best baseline when it is not persistence"
+    },
+    "smoothing": "web shows the smoothed strip iff its mean validation macro-F1 over MAIN_HORIZONS is higher than the raw strip's (both rounded to 6 d.p.); tie → raw",
+    "change_hours": "level at t+h ≠ level of PM2.5(t); persistence scores 0 there by construction",
+    "perfect_prog_noise": {
+      "temperature_c_sd": 1.5,
+      "relative_humidity_pct_sd": 10.0,
+      "wind_speed_m_s_sd": 1.0,
+      "wind_dir_deg_sd": 30.0,
+      "rain_log_sd": 0.5,
+      "noisy_splits": [
+        "val",
+        "test"
+      ],
+      "seed": 20160701
+    },
+    "explain": {
+      "k": 50,
+      "seed": 20160701,
+      "levels": [
+        2,
+        3
+      ],
+      "cap_per_horizon": 40000,
+      "explains": "the raw per-horizon model (before smoothing)",
+      "groups": {
+        "pm_now": "Mức bụi hiện tại (trạm + xung quanh)",
+        "trend": "Đà tăng giảm",
+        "weather": "Thời tiết",
+        "other_pollutants": "Chất ô nhiễm khác",
+        "calendar": "Lịch",
+        "station_fixed": "Đặc điểm trạm (giữ cố định)"
+      }
+    }
+  },
+  "selections": [
+    {
+      "horizon_h": 3,
+      "mode": "causal",
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.45,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 105.0,
+        "recent_mean_24h": 95.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.7108130102330721,
+          "kappa_qw": 0.8460331039064077,
+          "f1_red": 0.7811977715877437,
+          "alert_f1": 0.7923428495727628
+        },
+        "logistic_regression": {
+          "macro_f1": 0.7008730540363982,
+          "kappa_qw": 0.845332643170726,
+          "f1_red": 0.7743057972023105,
+          "alert_f1": 0.7844601677148847
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.6779662649656131,
+          "kappa_qw": 0.8285586415220385,
+          "f1_red": 0.7573002754820937,
+          "alert_f1": 0.7602205742536604
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.4756929164241277,
+          "kappa_qw": 0.5663367257695378,
+          "f1_red": 0.5376280243431795,
+          "alert_f1": 0.5641628511322856
+        },
+        "climatology": {
+          "macro_f1": 0.2834018167513269,
+          "kappa_qw": 0.036789515439452525,
+          "f1_red": 0.2885085574572127,
+          "alert_f1": 0.3037638291111817
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18416507045751584,
+          "kappa_qw": -0.002888962773576642,
+          "f1_red": 0.16648300415359837,
+          "alert_f1": 0.283960320326274
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.7083957055652446,
+            "kappa_qw": 0.8490967866914595
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.7107913419687694,
+            "kappa_qw": 0.8484899719242175
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.7108130102330721,
+            "kappa_qw": 0.8460331039064077
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.6917205777155161,
+            "kappa_qw": 0.8443755486895226
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.7008730540363982,
+            "kappa_qw": 0.845332643170726
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.6992176187715938,
+            "kappa_qw": 0.8418337381709025
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 101.9,
+        "logistic_regression": 55.2
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 272121,
+        "val": 46127,
+        "test": 47960
+      },
+      "class_prior_train": [
+        0.34504870994888304,
+        0.2407348201719088,
+        0.16178464727088318,
+        0.252431822608325
+      ],
+      "selected_at_utc": "2026-12-10T17:47:05Z"
+    },
+    {
+      "horizon_h": 6,
+      "mode": "causal",
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.4,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 100.0,
+        "recent_mean_24h": 95.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 75.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.6073928361927993,
+          "kappa_qw": 0.7364963291727677,
+          "f1_red": 0.6766743648960739,
+          "alert_f1": 0.6856127886323268
+        },
+        "logistic_regression": {
+          "macro_f1": 0.588346467730863,
+          "kappa_qw": 0.7224882820125585,
+          "f1_red": 0.6635813456746174,
+          "alert_f1": 0.6866178776790381
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.5623760007499164,
+          "kappa_qw": 0.7038148728575486,
+          "f1_red": 0.6321871476888388,
+          "alert_f1": 0.6484803188839063
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.43244335664133243,
+          "kappa_qw": 0.48471296614314885,
+          "f1_red": 0.46891329042029534,
+          "alert_f1": 0.5068467217769925
+        },
+        "climatology": {
+          "macro_f1": 0.283334665471432,
+          "kappa_qw": 0.03773231886594697,
+          "f1_red": 0.28808787557114507,
+          "alert_f1": 0.30126035710117866
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18278934064433236,
+          "kappa_qw": -0.0023282161103146404,
+          "f1_red": 0.16443696287764686,
+          "alert_f1": 0.2818220307324484
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.5989582654360843,
+            "kappa_qw": 0.7337419476679572
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.6065021571085398,
+            "kappa_qw": 0.7366975916472667
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.6073928361927993,
+            "kappa_qw": 0.7364963291727677
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.5739572508761694,
+            "kappa_qw": 0.7165244817991825
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.588031245854064,
+            "kappa_qw": 0.7225040046595061
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.588346467730863,
+            "kappa_qw": 0.7224882820125585
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 126.1,
+        "logistic_regression": 31.9
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 269288,
+        "val": 45311,
+        "test": 47423
+      },
+      "class_prior_train": [
+        0.34477213986512584,
+        0.24073854015032234,
+        0.1618156026261846,
+        0.25267371735836724
+      ],
+      "selected_at_utc": "2026-12-10T17:56:37Z"
+    },
+    {
+      "horizon_h": 9,
+      "mode": "causal",
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.35,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 90.0,
+        "recent_mean_24h": 90.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.53882664992049,
+          "kappa_qw": 0.6388979639230372,
+          "f1_red": 0.601743622860833,
+          "alert_f1": 0.6098098330241187
+        },
+        "logistic_regression": {
+          "macro_f1": 0.5303117504206347,
+          "kappa_qw": 0.6261588063823187,
+          "f1_red": 0.6032216755408776,
+          "alert_f1": 0.6170556669037305
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.5052911239209966,
+          "kappa_qw": 0.6122402772016959,
+          "f1_red": 0.5571934798015592,
+          "alert_f1": 0.5833476986726427
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.3995128928237345,
+          "kappa_qw": 0.4174832266726616,
+          "f1_red": 0.41762598155065944,
+          "alert_f1": 0.46166696497822324
+        },
+        "climatology": {
+          "macro_f1": 0.28033280800707605,
+          "kappa_qw": 0.03185387883500923,
+          "f1_red": 0.286963324283282,
+          "alert_f1": 0.30085118872908717
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18347013017652553,
+          "kappa_qw": -0.002257591086000321,
+          "f1_red": 0.1668305766651766,
+          "alert_f1": 0.28079372644166195
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.531385169450352,
+            "kappa_qw": 0.6378338938930777
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.5383177600041023,
+            "kappa_qw": 0.6417086209267976
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.53882664992049,
+            "kappa_qw": 0.6388979639230372
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.5023178819109834,
+            "kappa_qw": 0.6124549965631416
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.5253867685085147,
+            "kappa_qw": 0.6253871802931913
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.5303117504206347,
+            "kappa_qw": 0.6261588063823187
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 42.7,
+        "logistic_regression": 30.3
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 267969,
+        "val": 45036,
+        "test": 47139
+      },
+      "class_prior_train": [
+        0.3449951300336979,
+        0.2404419914243812,
+        0.16177990737734588,
+        0.252782971164575
+      ],
+      "selected_at_utc": "2026-12-10T18:01:02Z"
+    },
+    {
+      "horizon_h": 12,
+      "mode": "causal",
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.45,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 90.0,
+        "recent_mean_24h": 60.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.49158901831194973,
+          "kappa_qw": 0.5601303795649031,
+          "f1_red": 0.5569975019801376,
+          "alert_f1": 0.5605706874189365
+        },
+        "logistic_regression": {
+          "macro_f1": 0.48658778818301124,
+          "kappa_qw": 0.5516157524410975,
+          "f1_red": 0.552858958068615,
+          "alert_f1": 0.5645438898450946
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.4610940360745332,
+          "kappa_qw": 0.5394257124853911,
+          "f1_red": 0.49904600381598474,
+          "alert_f1": 0.5300361466521315
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.37324300472095095,
+          "kappa_qw": 0.3557611005919207,
+          "f1_red": 0.37489539748953976,
+          "alert_f1": 0.426178262263546
+        },
+        "climatology": {
+          "macro_f1": 0.27828564425094593,
+          "kappa_qw": 0.028028251364881407,
+          "f1_red": 0.28170558932407114,
+          "alert_f1": 0.3004681100058514
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18446477129183253,
+          "kappa_qw": -0.00291945116014114,
+          "f1_red": 0.1716017316017316,
+          "alert_f1": 0.2809453980850513
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.48215788791735437,
+            "kappa_qw": 0.5530031208007307
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.4907430928525917,
+            "kappa_qw": 0.5591359486221968
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.49158901831194973,
+            "kappa_qw": 0.5601303795649031
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.44711271920254886,
+            "kappa_qw": 0.5335234929194839
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.4765412850559593,
+            "kappa_qw": 0.5461633546497255
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.48658778818301124,
+            "kappa_qw": 0.5516157524410975
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 36.8,
+        "logistic_regression": 28.3
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 268078,
+        "val": 45098,
+        "test": 47081
+      },
+      "class_prior_train": [
+        0.34467207305336506,
+        0.24052328053775393,
+        0.1619677854952663,
+        0.2528368609136147
+      ],
+      "selected_at_utc": "2026-12-10T18:05:40Z"
+    },
+    {
+      "horizon_h": 12,
+      "mode": "perfect_prog",
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.35,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 90.0,
+        "recent_mean_24h": 60.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.5458667929167693,
+          "kappa_qw": 0.6879898262682075,
+          "f1_red": 0.6187797490263955,
+          "alert_f1": 0.6331645240877808
+        },
+        "logistic_regression": {
+          "macro_f1": 0.5133818680224693,
+          "kappa_qw": 0.6544777614107997,
+          "f1_red": 0.6010481053480248,
+          "alert_f1": 0.6055389741098077
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.4610940360745332,
+          "kappa_qw": 0.5394257124853911,
+          "f1_red": 0.49904600381598474,
+          "alert_f1": 0.5300361466521315
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.37324300472095095,
+          "kappa_qw": 0.3557611005919207,
+          "f1_red": 0.37489539748953976,
+          "alert_f1": 0.426178262263546
+        },
+        "climatology": {
+          "macro_f1": 0.27828564425094593,
+          "kappa_qw": 0.028028251364881407,
+          "f1_red": 0.28170558932407114,
+          "alert_f1": 0.3004681100058514
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18446477129183253,
+          "kappa_qw": -0.00291945116014114,
+          "f1_red": 0.1716017316017316,
+          "alert_f1": 0.2809453980850513
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.5319612447022437,
+            "kappa_qw": 0.680746062584979
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.5425275790781865,
+            "kappa_qw": 0.6862251998966832
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.5458667929167693,
+            "kappa_qw": 0.6879898262682075
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.48542386582067065,
+            "kappa_qw": 0.6388770829592424
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.5057216039770789,
+            "kappa_qw": 0.6499665578593565
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.5133818680224693,
+            "kappa_qw": 0.6544777614107997
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 33.6,
+        "logistic_regression": 20.0
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 268078,
+        "val": 45098,
+        "test": 47081
+      },
+      "class_prior_train": [
+        0.34467207305336506,
+        0.24052328053775393,
+        0.1619677854952663,
+        0.2528368609136147
+      ],
+      "selected_at_utc": "2026-12-10T18:09:41Z"
+    },
+    {
+      "horizon_h": 15,
+      "mode": "causal",
+      "chosen_model": "logistic_regression",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.4,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 80.0,
+        "recent_mean_24h": 55.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.4480688065542186,
+          "kappa_qw": 0.4815700884984383,
+          "f1_red": 0.5114065130318686,
+          "alert_f1": 0.5143227631734056
+        },
+        "logistic_regression": {
+          "macro_f1": 0.45813846034153205,
+          "kappa_qw": 0.49124407138056725,
+          "f1_red": 0.5166502220029601,
+          "alert_f1": 0.525197251208959
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.4263967146197906,
+          "kappa_qw": 0.4754448994093935,
+          "f1_red": 0.4519368723098996,
+          "alert_f1": 0.4918724931391176
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.35600358610824545,
+          "kappa_qw": 0.3038677244110617,
+          "f1_red": 0.34469989199197654,
+          "alert_f1": 0.40276354249705804
+        },
+        "climatology": {
+          "macro_f1": 0.28096992069617294,
+          "kappa_qw": 0.03632666888387104,
+          "f1_red": 0.286109191430546,
+          "alert_f1": 0.2983111642504857
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.1852890294304667,
+          "kappa_qw": -0.0038650400681641273,
+          "f1_red": 0.17229848644843365,
+          "alert_f1": 0.27818237320657624
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.4404656122882596,
+            "kappa_qw": 0.4735222199304161
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.447022847685936,
+            "kappa_qw": 0.48041119707553237
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.4480688065542186,
+            "kappa_qw": 0.4815700884984383
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.4188745511055391,
+            "kappa_qw": 0.47243088508630393
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.4507620497796343,
+            "kappa_qw": 0.4848299784003366
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.45813846034153205,
+            "kappa_qw": 0.49124407138056725
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 22.6,
+        "logistic_regression": 16.9
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 266479,
+        "val": 44677,
+        "test": 46722
+      },
+      "class_prior_train": [
+        0.3439933353097242,
+        0.24078069941721486,
+        0.16207656138007123,
+        0.2531494038929897
+      ],
+      "selected_at_utc": "2026-12-10T18:10:21Z"
+    },
+    {
+      "horizon_h": 18,
+      "mode": "causal",
+      "chosen_model": "logistic_regression",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.4,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 80.0,
+        "recent_mean_24h": 55.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 75.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.4187862115121039,
+          "kappa_qw": 0.40484163573961984,
+          "f1_red": 0.4831285148927307,
+          "alert_f1": 0.4831454109949173
+        },
+        "logistic_regression": {
+          "macro_f1": 0.43721148108434327,
+          "kappa_qw": 0.4345108560445353,
+          "f1_red": 0.48466760299625467,
+          "alert_f1": 0.4912501573712703
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.4009688045277687,
+          "kappa_qw": 0.4200448153502724,
+          "f1_red": 0.4150021554821095,
+          "alert_f1": 0.46092184368737477
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.3468051006425197,
+          "kappa_qw": 0.26056469122725956,
+          "f1_red": 0.32574998072029,
+          "alert_f1": 0.3832517177238735
+        },
+        "climatology": {
+          "macro_f1": 0.2806433027924324,
+          "kappa_qw": 0.03721177464614367,
+          "f1_red": 0.2866452501147315,
+          "alert_f1": 0.29669310190034415
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18501527835821083,
+          "kappa_qw": -0.0038132644634290003,
+          "f1_red": 0.17237452921082597,
+          "alert_f1": 0.27782414080873985
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.41330494288346076,
+            "kappa_qw": 0.39922859784111675
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.4187862115121039,
+            "kappa_qw": 0.40484163573961984
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.41613592370753955,
+            "kappa_qw": 0.40445282586177433
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.4028053804744312,
+            "kappa_qw": 0.4205375506812574
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.43099682462395367,
+            "kappa_qw": 0.427663522962067
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.43721148108434327,
+            "kappa_qw": 0.4345108560445353
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 23.7,
+        "logistic_regression": 17.9
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 266419,
+        "val": 44754,
+        "test": 46677
+      },
+      "class_prior_train": [
+        0.3436466618371813,
+        0.24086495332540098,
+        0.16222566708830827,
+        0.25326271774910947
+      ],
+      "selected_at_utc": "2026-12-10T18:11:26Z"
+    },
+    {
+      "horizon_h": 21,
+      "mode": "causal",
+      "chosen_model": "logistic_regression",
+      "decision_alpha": 0.5,
+      "alert_cut": 0.35,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 75.0,
+        "recent_mean_24h": 55.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 75.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.3891373437930498,
+          "kappa_qw": 0.33101574145791524,
+          "f1_red": 0.44132767656600946,
+          "alert_f1": 0.44787803873094356
+        },
+        "logistic_regression": {
+          "macro_f1": 0.41376595087684864,
+          "kappa_qw": 0.3792670765929048,
+          "f1_red": 0.44990643807211855,
+          "alert_f1": 0.45744025966758073
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.38512866847596505,
+          "kappa_qw": 0.3731659566252449,
+          "f1_red": 0.3880317231434751,
+          "alert_f1": 0.432951347004423
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.3367205022577856,
+          "kappa_qw": 0.21981960366386077,
+          "f1_red": 0.30637901598634176,
+          "alert_f1": 0.36285344104870054
+        },
+        "climatology": {
+          "macro_f1": 0.27750175370740093,
+          "kappa_qw": 0.024805336460236527,
+          "f1_red": 0.28102852989278576,
+          "alert_f1": 0.29461790425819634
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18449036406279712,
+          "kappa_qw": -0.0037773110827854506,
+          "f1_red": 0.16973325116647592,
+          "alert_f1": 0.2769308814204185
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.3832264928134553,
+            "kappa_qw": 0.32985674133603116
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.3891373437930498,
+            "kappa_qw": 0.33101574145791524
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.3857120226857619,
+            "kappa_qw": 0.3264765769178668
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.38540481959444456,
+            "kappa_qw": 0.37001915333249646
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.41376595087684864,
+            "kappa_qw": 0.3792670765929048
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.41329307551730315,
+            "kappa_qw": 0.37940269843287044
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 22.8,
+        "logistic_regression": 15.3
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 266097,
+        "val": 44672,
+        "test": 46547
+      },
+      "class_prior_train": [
+        0.3436791846582261,
+        0.24084074604373593,
+        0.16232050718347069,
+        0.25315956211456725
+      ],
+      "selected_at_utc": "2026-12-10T18:12:24Z"
+    },
+    {
+      "horizon_h": 24,
+      "mode": "causal",
+      "chosen_model": "logistic_regression",
+      "decision_alpha": 0.5,
+      "alert_cut": 0.35,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 65.0,
+        "recent_mean_24h": 55.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.3652840259331749,
+          "kappa_qw": 0.2783141589550502,
+          "f1_red": 0.41277545869333077,
+          "alert_f1": 0.41589793014823995
+        },
+        "logistic_regression": {
+          "macro_f1": 0.39957782210209153,
+          "kappa_qw": 0.33426978903131077,
+          "f1_red": 0.42493001326064533,
+          "alert_f1": 0.43544444444444447
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.3721350931213233,
+          "kappa_qw": 0.3328312514055113,
+          "f1_red": 0.3619778469557663,
+          "alert_f1": 0.4116742081447964
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.3246836048464503,
+          "kappa_qw": 0.18545531496765366,
+          "f1_red": 0.28515594465723443,
+          "alert_f1": 0.34156047908774345
+        },
+        "climatology": {
+          "macro_f1": 0.27670180820961016,
+          "kappa_qw": 0.0267907874608031,
+          "f1_red": 0.27916440586001084,
+          "alert_f1": 0.2915849500648704
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18309415892278294,
+          "kappa_qw": -0.007377130142582233,
+          "f1_red": 0.1682358117025957,
+          "alert_f1": 0.27413850049543104
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.36096896148531515,
+            "kappa_qw": 0.2810584108257772
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.3652840259331749,
+            "kappa_qw": 0.2783141589550502
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.3584871068236422,
+            "kappa_qw": 0.27033362838893016
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.37354719859528,
+            "kappa_qw": 0.332052267585077
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.39957782210209153,
+            "kappa_qw": 0.33426978903131077
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.3994740549081362,
+            "kappa_qw": 0.33558337004477556
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 21.3,
+        "logistic_regression": 14.4
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 265844,
+        "val": 44596,
+        "test": 46440
+      },
+      "class_prior_train": [
+        0.34361505243676743,
+        0.24084049292066023,
+        0.16211010968838868,
+        0.25343434495418365
+      ],
+      "selected_at_utc": "2026-12-10T18:13:17Z"
+    },
+    {
+      "horizon_h": 24,
+      "mode": "perfect_prog",
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 1.0,
+      "alert_cut": 0.4,
+      "best_level_baseline_val": "persistence",
+      "best_alert_baseline_val": "persistence",
+      "baseline_alert_cuts": {
+        "persistence": 65.0,
+        "recent_mean_24h": 55.0,
+        "climatology": 0.25,
+        "seasonal_hour_mean": 70.0
+      },
+      "val_scores": {
+        "hist_gradient_boosting": {
+          "macro_f1": 0.4854354228965198,
+          "kappa_qw": 0.5954984479615666,
+          "f1_red": 0.5546681744292883,
+          "alert_f1": 0.5694387546087669
+        },
+        "logistic_regression": {
+          "macro_f1": 0.4730556442608743,
+          "kappa_qw": 0.5835609574211219,
+          "f1_red": 0.5547985205372785,
+          "alert_f1": 0.5673603504928806
+        }
+      },
+      "val_baselines": {
+        "persistence": {
+          "macro_f1": 0.3721350931213233,
+          "kappa_qw": 0.3328312514055113,
+          "f1_red": 0.3619778469557663,
+          "alert_f1": 0.4116742081447964
+        },
+        "recent_mean_24h": {
+          "macro_f1": 0.3246836048464503,
+          "kappa_qw": 0.18545531496765366,
+          "f1_red": 0.28515594465723443,
+          "alert_f1": 0.34156047908774345
+        },
+        "climatology": {
+          "macro_f1": 0.27670180820961016,
+          "kappa_qw": 0.0267907874608031,
+          "f1_red": 0.27916440586001084,
+          "alert_f1": 0.2915849500648704
+        },
+        "seasonal_hour_mean": {
+          "macro_f1": 0.18309415892278294,
+          "kappa_qw": -0.007377130142582233,
+          "f1_red": 0.1682358117025957,
+          "alert_f1": 0.27413850049543104
+        }
+      },
+      "alpha_scores_val": {
+        "hist_gradient_boosting": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.47473377256229304,
+            "kappa_qw": 0.5918248724498043
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.48286008670263947,
+            "kappa_qw": 0.5966542692240755
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.4854354228965198,
+            "kappa_qw": 0.5954984479615666
+          }
+        ],
+        "logistic_regression": [
+          {
+            "alpha": 0.0,
+            "macro_f1": 0.44668403592775796,
+            "kappa_qw": 0.5706175162199666
+          },
+          {
+            "alpha": 0.5,
+            "macro_f1": 0.46243782263105637,
+            "kappa_qw": 0.5776145077688797
+          },
+          {
+            "alpha": 1.0,
+            "macro_f1": 0.4730556442608743,
+            "kappa_qw": 0.5835609574211219
+          }
+        ]
+      },
+      "fit_seconds": {
+        "hist_gradient_boosting": 30.3,
+        "logistic_regression": 13.2
+      },
+      "n_iter": {
+        "hist_gradient_boosting": 200,
+        "logistic_regression": 0
+      },
+      "rows": {
+        "train": 265844,
+        "val": 44596,
+        "test": 46440
+      },
+      "class_prior_train": [
+        0.34361505243676743,
+        0.24084049292066023,
+        0.16211010968838868,
+        0.25343434495418365
+      ],
+      "selected_at_utc": "2026-12-10T18:14:18Z"
+    }
+  ],
+  "strip": {
+    "display_variant": "smoothed",
+    "val_macro_f1": {
+      "raw": {
+        "3": 0.7108130102330721,
+        "6": 0.6073928361927993,
+        "9": 0.53882664992049,
+        "12": 0.49158901831194973,
+        "15": 0.45813846034153205,
+        "18": 0.43721148108434327,
+        "21": 0.41376595087684864,
+        "24": 0.39957782210209153
+      },
+      "smoothed": {
+        "3": 0.7002759306483524,
+        "6": 0.6107118853140534,
+        "9": 0.546002693032979,
+        "12": 0.506145084247105,
+        "15": 0.47055697073079483,
+        "18": 0.4390923935317047,
+        "21": 0.4141275078858162,
+        "24": 0.40167789149229083
+      }
+    },
+    "val_macro_f1_mean": {
+      "raw": 0.5071644036328908,
+      "smoothed": 0.511073794610387
+    },
+    "switches": [
+      {
+        "split": "val",
+        "variant": "raw",
+        "mean_switches_per_strip": 1.2521864041573365,
+        "share_strips_with_3plus_switches": 0.17377159998310027,
+        "n_strips": 47338
+      },
+      {
+        "split": "val",
+        "variant": "smoothed",
+        "mean_switches_per_strip": 0.8041742363428958,
+        "share_strips_with_3plus_switches": 0.05853648231864464,
+        "n_strips": 47338
+      },
+      {
+        "split": "test",
+        "variant": "raw",
+        "mean_switches_per_strip": 1.2706791578688423,
+        "share_strips_with_3plus_switches": 0.17904512002623973,
+        "n_strips": 48781
+      },
+      {
+        "split": "test",
+        "variant": "smoothed",
+        "mean_switches_per_strip": 0.8246858407986716,
+        "share_strips_with_3plus_switches": 0.06233984543162297,
+        "n_strips": 48781
+      }
+    ]
+  },
+  "explanations": {
+    "3": {
+      "candidates_cam_or_red": 21144,
+      "explained": 21144,
+      "cap": 40000,
+      "seconds": 406.6
+    },
+    "6": {
+      "candidates_cam_or_red": 22295,
+      "explained": 22295,
+      "cap": 40000,
+      "seconds": 185.7
+    },
+    "9": {
+      "candidates_cam_or_red": 23377,
+      "explained": 23377,
+      "cap": 40000,
+      "seconds": 208.0
+    },
+    "12": {
+      "candidates_cam_or_red": 23602,
+      "explained": 23602,
+      "cap": 40000,
+      "seconds": 182.0
+    },
+    "15": {
+      "candidates_cam_or_red": 23564,
+      "explained": 23564,
+      "cap": 40000,
+      "seconds": 21.5
+    },
+    "18": {
+      "candidates_cam_or_red": 23772,
+      "explained": 23772,
+      "cap": 40000,
+      "seconds": 19.1
+    },
+    "21": {
+      "candidates_cam_or_red": 19802,
+      "explained": 19802,
+      "cap": 40000,
+      "seconds": 16.4
+    },
+    "24": {
+      "candidates_cam_or_red": 19019,
+      "explained": 19019,
+      "cap": 40000,
+      "seconds": 15.7
+    }
+  },
+  "explain_example": {
+    "rule": "horizon 24 h, predicted Đỏ, p_red closest to the median p_red of predicted-Đỏ test hours",
+    "horizon_h": 24,
+    "station_name": "Nongzhanguan",
+    "event_time_local": "2016-11-28 22:00:00",
+    "p_red": 0.4474613835837654,
+    "summary_vi": "Mô hình báo mức Đỏ cho 24 giờ tới (khả năng Đỏ 45%, từ Cam trở lên 66%). Yếu tố đẩy lên nhiều nhất: thời tiết (+10.8 điểm %).",
+    "sentences_vi": [
+      "Nếu gió, nhiệt độ và độ ẩm lúc đó như trung bình mùa thì khả năng báo Đỏ giảm 10.8 điểm %.",
+      "Nếu mức bụi hiện tại ở trạm và các trạm xung quanh như một giờ bình thường cùng mùa thì khả năng báo Đỏ giảm 6.3 điểm %.",
+      "Nếu giờ trong ngày và ngày trong tuần như một giờ bất kỳ cùng mùa thì khả năng báo Đỏ giảm 4.2 điểm %.",
+      "Nếu đà tăng giảm của bụi trong 24 giờ qua như một giờ bình thường cùng mùa thì khả năng báo Đỏ giảm 1.3 điểm %.",
+      "Nếu PM10, CO và NO2 lúc đó như trung bình mùa thì khả năng báo Đỏ tăng 10.1 điểm %."
+    ]
+  },
+  "model_files": {
+    "3": "models/pm25_alert_v3_horizons_base/h3/model.joblib",
+    "6": "models/pm25_alert_v3_horizons_base/h6/model.joblib",
+    "9": "models/pm25_alert_v3_horizons_base/h9/model.joblib",
+    "12": "models/pm25_alert_v3_horizons_base/h12/model.joblib",
+    "15": "models/pm25_alert_v3_horizons_base/h15/model.joblib",
+    "18": "models/pm25_alert_v3_horizons_base/h18/model.joblib",
+    "21": "models/pm25_alert_v3_horizons_base/h21/model.joblib",
+    "24": "models/pm25_alert_v3_horizons_base/h24/model.joblib"
+  },
+  "outputs": {
+    "metrics": "artifacts/classification_v3/horizons_base/metrics.csv",
+    "strip_smoothing": "artifacts/classification_v3/horizons_base/strip_smoothing.csv",
+    "confusion": "artifacts/classification_v3/horizons_base/confusion_4x4.csv",
+    "calibration": "artifacts/classification_v3/horizons_base/calibration_red.csv",
+    "bootstrap": "artifacts/classification_v3/horizons_base/bootstrap_test.csv",
+    "predictions": {
+      "3": "artifacts/classification_v3/horizons_base/predictions/h03.parquet",
+      "6": "artifacts/classification_v3/horizons_base/predictions/h06.parquet",
+      "9": "artifacts/classification_v3/horizons_base/predictions/h09.parquet",
+      "12": "artifacts/classification_v3/horizons_base/predictions/h12.parquet",
+      "15": "artifacts/classification_v3/horizons_base/predictions/h15.parquet",
+      "18": "artifacts/classification_v3/horizons_base/predictions/h18.parquet",
+      "21": "artifacts/classification_v3/horizons_base/predictions/h21.parquet",
+      "24": "artifacts/classification_v3/horizons_base/predictions/h24.parquet"
+    },
+    "explanations": {
+      "3": "artifacts/classification_v3/horizons_base/explanations_test/h03.parquet",
+      "6": "artifacts/classification_v3/horizons_base/explanations_test/h06.parquet",
+      "9": "artifacts/classification_v3/horizons_base/explanations_test/h09.parquet",
+      "12": "artifacts/classification_v3/horizons_base/explanations_test/h12.parquet",
+      "15": "artifacts/classification_v3/horizons_base/explanations_test/h15.parquet",
+      "18": "artifacts/classification_v3/horizons_base/explanations_test/h18.parquet",
+      "21": "artifacts/classification_v3/horizons_base/explanations_test/h21.parquet",
+      "24": "artifacts/classification_v3/horizons_base/explanations_test/h24.parquet"
+    }
+  },
+  "runtime_seconds": 1807.8
+}

@@ -1,6 +1,20 @@
 {
   "model_version": "v3_horizons",
-  "created_at_utc": "2026-12-10T18:14:23Z",
+  "created_at_utc": "2026-12-11T03:36:19Z",
+  "feature_set": "sentinel",
+  "feature_set_label_vi": "có trạm gác",
+  "n_causal_features": 188,
+  "sentinel": {
+    "group_vi": "Trạm gác ngoài Bắc Kinh",
+    "rings": [
+      "near",
+      "far"
+    ],
+    "north_wind_threshold_m_s": 2.0,
+    "n_columns": 132,
+    "join": "origin hour t (event_time_local); sentinel hours ≤ t only",
+    "caveat": "Open-Meteo/ERA5 reanalysis assimilates a 12-h window, so the value at t is partly informed by later observations: gains are an upper bound for real time"
+  },
   "horizons": [
     3,
     6,
@@ -15,10 +29,7 @@
     "causal": "nhân quả: chỉ dữ liệu đến giờ t",
     "perfect_prog": "giả định: thời tiết thật tại t+h cộng nhiễu"
   },
-  "perfect_prog_level_horizons": [
-    12,
-    24
-  ],
+  "perfect_prog_level_horizons": [],
   "modes_skipped": {
     "forecast_weather": "skipped: no archived weather forecast for 2013–2016 in this repo"
   },
@@ -90,6 +101,7 @@
         "weather": "Thời tiết",
         "other_pollutants": "Chất ô nhiễm khác",
         "calendar": "Lịch",
+        "sentinel": "Trạm gác ngoài Bắc Kinh",
         "station_fixed": "Đặc điểm trạm (giữ cố định)"
       }
     }
@@ -99,8 +111,8 @@
       "horizon_h": 3,
       "mode": "causal",
       "chosen_model": "hist_gradient_boosting",
-      "decision_alpha": 1.0,
-      "alert_cut": 0.45,
+      "decision_alpha": 0.5,
+      "alert_cut": 0.4,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
       "baseline_alert_cuts": {
@@ -111,16 +123,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.7108130102330721,
-          "kappa_qw": 0.8460331039064077,
-          "f1_red": 0.7811977715877437,
-          "alert_f1": 0.7923428495727628
+          "macro_f1": 0.7227718249357469,
+          "kappa_qw": 0.8623035614184096,
+          "f1_red": 0.7928270042194093,
+          "alert_f1": 0.8054506206152185
         },
         "logistic_regression": {
-          "macro_f1": 0.7008730540363982,
-          "kappa_qw": 0.845332643170726,
-          "f1_red": 0.7743057972023105,
-          "alert_f1": 0.7844601677148847
+          "macro_f1": 0.7061530374676248,
+          "kappa_qw": 0.8559069294349618,
+          "f1_red": 0.7861913801588976,
+          "alert_f1": 0.797768479776848
         }
       },
       "val_baselines": {
@@ -153,41 +165,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.7083957055652446,
-            "kappa_qw": 0.8490967866914595
+            "macro_f1": 0.7204049014608667,
+            "kappa_qw": 0.8622227428482139
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.7107913419687694,
-            "kappa_qw": 0.8484899719242175
+            "macro_f1": 0.7227718249357469,
+            "kappa_qw": 0.8623035614184096
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.7108130102330721,
-            "kappa_qw": 0.8460331039064077
+            "macro_f1": 0.7214935837653579,
+            "kappa_qw": 0.8609016161449244
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.6917205777155161,
-            "kappa_qw": 0.8443755486895226
+            "macro_f1": 0.70115147972174,
+            "kappa_qw": 0.8563927522647374
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.7008730540363982,
-            "kappa_qw": 0.845332643170726
+            "macro_f1": 0.7061530374676248,
+            "kappa_qw": 0.8559069294349618
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.6992176187715938,
-            "kappa_qw": 0.8418337381709025
+            "macro_f1": 0.7036144478975582,
+            "kappa_qw": 0.8528699356782796
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 101.9,
-        "logistic_regression": 55.2
+        "hist_gradient_boosting": 66.1,
+        "logistic_regression": 71.1
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -204,13 +216,13 @@
         0.16178464727088318,
         0.252431822608325
       ],
-      "selected_at_utc": "2026-12-10T17:47:05Z"
+      "selected_at_utc": "2026-12-11T02:19:54Z"
     },
     {
       "horizon_h": 6,
       "mode": "causal",
       "chosen_model": "hist_gradient_boosting",
-      "decision_alpha": 1.0,
+      "decision_alpha": 0.5,
       "alert_cut": 0.4,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
@@ -222,16 +234,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.6073928361927993,
-          "kappa_qw": 0.7364963291727677,
-          "f1_red": 0.6766743648960739,
-          "alert_f1": 0.6856127886323268
+          "macro_f1": 0.645795283303211,
+          "kappa_qw": 0.8003150520163353,
+          "f1_red": 0.7205641427452097,
+          "alert_f1": 0.7348474483513476
         },
         "logistic_regression": {
-          "macro_f1": 0.588346467730863,
-          "kappa_qw": 0.7224882820125585,
-          "f1_red": 0.6635813456746174,
-          "alert_f1": 0.6866178776790381
+          "macro_f1": 0.6259701009533191,
+          "kappa_qw": 0.7866827632566478,
+          "f1_red": 0.7176445668290616,
+          "alert_f1": 0.7247433819556997
         }
       },
       "val_baselines": {
@@ -264,41 +276,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.5989582654360843,
-            "kappa_qw": 0.7337419476679572
+            "macro_f1": 0.6452763427876507,
+            "kappa_qw": 0.801847127509143
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.6065021571085398,
-            "kappa_qw": 0.7366975916472667
+            "macro_f1": 0.645795283303211,
+            "kappa_qw": 0.8003150520163353
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.6073928361927993,
-            "kappa_qw": 0.7364963291727677
+            "macro_f1": 0.6425882787146385,
+            "kappa_qw": 0.7963002185491819
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.5739572508761694,
-            "kappa_qw": 0.7165244817991825
+            "macro_f1": 0.6152259621346006,
+            "kappa_qw": 0.7834616790693646
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.588031245854064,
-            "kappa_qw": 0.7225040046595061
+            "macro_f1": 0.6259701009533191,
+            "kappa_qw": 0.7866827632566478
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.588346467730863,
-            "kappa_qw": 0.7224882820125585
+            "macro_f1": 0.625638626345438,
+            "kappa_qw": 0.7864592837870591
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 126.1,
-        "logistic_regression": 31.9
+        "hist_gradient_boosting": 66.6,
+        "logistic_regression": 83.5
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -315,14 +327,14 @@
         0.1618156026261846,
         0.25267371735836724
       ],
-      "selected_at_utc": "2026-12-10T17:56:37Z"
+      "selected_at_utc": "2026-12-11T02:26:32Z"
     },
     {
       "horizon_h": 9,
       "mode": "causal",
       "chosen_model": "hist_gradient_boosting",
-      "decision_alpha": 1.0,
-      "alert_cut": 0.35,
+      "decision_alpha": 0.5,
+      "alert_cut": 0.4,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
       "baseline_alert_cuts": {
@@ -333,16 +345,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.53882664992049,
-          "kappa_qw": 0.6388979639230372,
-          "f1_red": 0.601743622860833,
-          "alert_f1": 0.6098098330241187
+          "macro_f1": 0.6126368681266869,
+          "kappa_qw": 0.7651001014349861,
+          "f1_red": 0.6793345862044964,
+          "alert_f1": 0.6904098416366479
         },
         "logistic_regression": {
-          "macro_f1": 0.5303117504206347,
-          "kappa_qw": 0.6261588063823187,
-          "f1_red": 0.6032216755408776,
-          "alert_f1": 0.6170556669037305
+          "macro_f1": 0.578260266215145,
+          "kappa_qw": 0.7358904901378203,
+          "f1_red": 0.6708963282937365,
+          "alert_f1": 0.6842209725438306
         }
       },
       "val_baselines": {
@@ -375,41 +387,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.531385169450352,
-            "kappa_qw": 0.6378338938930777
+            "macro_f1": 0.6099750308588215,
+            "kappa_qw": 0.7645681730349155
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.5383177600041023,
-            "kappa_qw": 0.6417086209267976
+            "macro_f1": 0.6126368681266869,
+            "kappa_qw": 0.7651001014349861
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.53882664992049,
-            "kappa_qw": 0.6388979639230372
+            "macro_f1": 0.6072236604317388,
+            "kappa_qw": 0.7626585390529748
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.5023178819109834,
-            "kappa_qw": 0.6124549965631416
+            "macro_f1": 0.5698741455736542,
+            "kappa_qw": 0.7323773574292952
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.5253867685085147,
-            "kappa_qw": 0.6253871802931913
+            "macro_f1": 0.578260266215145,
+            "kappa_qw": 0.7358904901378203
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.5303117504206347,
-            "kappa_qw": 0.6261588063823187
+            "macro_f1": 0.5749391096833633,
+            "kappa_qw": 0.7347419641980382
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 42.7,
-        "logistic_regression": 30.3
+        "hist_gradient_boosting": 94.3,
+        "logistic_regression": 155.9
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -426,124 +438,13 @@
         0.16177990737734588,
         0.252782971164575
       ],
-      "selected_at_utc": "2026-12-10T18:01:02Z"
+      "selected_at_utc": "2026-12-11T02:35:55Z"
     },
     {
       "horizon_h": 12,
       "mode": "causal",
       "chosen_model": "hist_gradient_boosting",
-      "decision_alpha": 1.0,
-      "alert_cut": 0.45,
-      "best_level_baseline_val": "persistence",
-      "best_alert_baseline_val": "persistence",
-      "baseline_alert_cuts": {
-        "persistence": 90.0,
-        "recent_mean_24h": 60.0,
-        "climatology": 0.25,
-        "seasonal_hour_mean": 70.0
-      },
-      "val_scores": {
-        "hist_gradient_boosting": {
-          "macro_f1": 0.49158901831194973,
-          "kappa_qw": 0.5601303795649031,
-          "f1_red": 0.5569975019801376,
-          "alert_f1": 0.5605706874189365
-        },
-        "logistic_regression": {
-          "macro_f1": 0.48658778818301124,
-          "kappa_qw": 0.5516157524410975,
-          "f1_red": 0.552858958068615,
-          "alert_f1": 0.5645438898450946
-        }
-      },
-      "val_baselines": {
-        "persistence": {
-          "macro_f1": 0.4610940360745332,
-          "kappa_qw": 0.5394257124853911,
-          "f1_red": 0.49904600381598474,
-          "alert_f1": 0.5300361466521315
-        },
-        "recent_mean_24h": {
-          "macro_f1": 0.37324300472095095,
-          "kappa_qw": 0.3557611005919207,
-          "f1_red": 0.37489539748953976,
-          "alert_f1": 0.426178262263546
-        },
-        "climatology": {
-          "macro_f1": 0.27828564425094593,
-          "kappa_qw": 0.028028251364881407,
-          "f1_red": 0.28170558932407114,
-          "alert_f1": 0.3004681100058514
-        },
-        "seasonal_hour_mean": {
-          "macro_f1": 0.18446477129183253,
-          "kappa_qw": -0.00291945116014114,
-          "f1_red": 0.1716017316017316,
-          "alert_f1": 0.2809453980850513
-        }
-      },
-      "alpha_scores_val": {
-        "hist_gradient_boosting": [
-          {
-            "alpha": 0.0,
-            "macro_f1": 0.48215788791735437,
-            "kappa_qw": 0.5530031208007307
-          },
-          {
-            "alpha": 0.5,
-            "macro_f1": 0.4907430928525917,
-            "kappa_qw": 0.5591359486221968
-          },
-          {
-            "alpha": 1.0,
-            "macro_f1": 0.49158901831194973,
-            "kappa_qw": 0.5601303795649031
-          }
-        ],
-        "logistic_regression": [
-          {
-            "alpha": 0.0,
-            "macro_f1": 0.44711271920254886,
-            "kappa_qw": 0.5335234929194839
-          },
-          {
-            "alpha": 0.5,
-            "macro_f1": 0.4765412850559593,
-            "kappa_qw": 0.5461633546497255
-          },
-          {
-            "alpha": 1.0,
-            "macro_f1": 0.48658778818301124,
-            "kappa_qw": 0.5516157524410975
-          }
-        ]
-      },
-      "fit_seconds": {
-        "hist_gradient_boosting": 36.8,
-        "logistic_regression": 28.3
-      },
-      "n_iter": {
-        "hist_gradient_boosting": 200,
-        "logistic_regression": 0
-      },
-      "rows": {
-        "train": 268078,
-        "val": 45098,
-        "test": 47081
-      },
-      "class_prior_train": [
-        0.34467207305336506,
-        0.24052328053775393,
-        0.1619677854952663,
-        0.2528368609136147
-      ],
-      "selected_at_utc": "2026-12-10T18:05:40Z"
-    },
-    {
-      "horizon_h": 12,
-      "mode": "perfect_prog",
-      "chosen_model": "hist_gradient_boosting",
-      "decision_alpha": 1.0,
+      "decision_alpha": 0.5,
       "alert_cut": 0.35,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
@@ -555,16 +456,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.5458667929167693,
-          "kappa_qw": 0.6879898262682075,
-          "f1_red": 0.6187797490263955,
-          "alert_f1": 0.6331645240877808
+          "macro_f1": 0.5732819510285895,
+          "kappa_qw": 0.7225066715111066,
+          "f1_red": 0.6322607035724025,
+          "alert_f1": 0.644618619766775
         },
         "logistic_regression": {
-          "macro_f1": 0.5133818680224693,
-          "kappa_qw": 0.6544777614107997,
-          "f1_red": 0.6010481053480248,
-          "alert_f1": 0.6055389741098077
+          "macro_f1": 0.5453085390058333,
+          "kappa_qw": 0.6953555210646674,
+          "f1_red": 0.6183683507835008,
+          "alert_f1": 0.643423553312799
         }
       },
       "val_baselines": {
@@ -597,41 +498,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.5319612447022437,
-            "kappa_qw": 0.680746062584979
+            "macro_f1": 0.5697171539697433,
+            "kappa_qw": 0.7184191161426424
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.5425275790781865,
-            "kappa_qw": 0.6862251998966832
+            "macro_f1": 0.5732819510285895,
+            "kappa_qw": 0.7225066715111066
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.5458667929167693,
-            "kappa_qw": 0.6879898262682075
+            "macro_f1": 0.5719544504399012,
+            "kappa_qw": 0.7248441763276428
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.48542386582067065,
-            "kappa_qw": 0.6388770829592424
+            "macro_f1": 0.5365501540326225,
+            "kappa_qw": 0.6899790294922654
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.5057216039770789,
-            "kappa_qw": 0.6499665578593565
+            "macro_f1": 0.5446936001255896,
+            "kappa_qw": 0.6947789465993578
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.5133818680224693,
-            "kappa_qw": 0.6544777614107997
+            "macro_f1": 0.5453085390058333,
+            "kappa_qw": 0.6953555210646674
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 33.6,
-        "logistic_regression": 20.0
+        "hist_gradient_boosting": 90.0,
+        "logistic_regression": 80.6
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -648,14 +549,14 @@
         0.1619677854952663,
         0.2528368609136147
       ],
-      "selected_at_utc": "2026-12-10T18:09:41Z"
+      "selected_at_utc": "2026-12-11T02:46:25Z"
     },
     {
       "horizon_h": 15,
       "mode": "causal",
-      "chosen_model": "logistic_regression",
+      "chosen_model": "hist_gradient_boosting",
       "decision_alpha": 1.0,
-      "alert_cut": 0.4,
+      "alert_cut": 0.45,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
       "baseline_alert_cuts": {
@@ -666,16 +567,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.4480688065542186,
-          "kappa_qw": 0.4815700884984383,
-          "f1_red": 0.5114065130318686,
-          "alert_f1": 0.5143227631734056
+          "macro_f1": 0.5602794608684193,
+          "kappa_qw": 0.6982141004721241,
+          "f1_red": 0.6145811278142423,
+          "alert_f1": 0.619822380106572
         },
         "logistic_regression": {
-          "macro_f1": 0.45813846034153205,
-          "kappa_qw": 0.49124407138056725,
-          "f1_red": 0.5166502220029601,
-          "alert_f1": 0.525197251208959
+          "macro_f1": 0.5279126734517263,
+          "kappa_qw": 0.6644865897296345,
+          "f1_red": 0.5840177104906091,
+          "alert_f1": 0.6122951829493656
         }
       },
       "val_baselines": {
@@ -708,41 +609,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.4404656122882596,
-            "kappa_qw": 0.4735222199304161
+            "macro_f1": 0.547252904826895,
+            "kappa_qw": 0.6853368077395273
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.447022847685936,
-            "kappa_qw": 0.48041119707553237
+            "macro_f1": 0.5558454507266578,
+            "kappa_qw": 0.6925801076594638
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.4480688065542186,
-            "kappa_qw": 0.4815700884984383
+            "macro_f1": 0.5602794608684193,
+            "kappa_qw": 0.6982141004721241
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.4188745511055391,
-            "kappa_qw": 0.47243088508630393
+            "macro_f1": 0.5136783544778647,
+            "kappa_qw": 0.6536112527898028
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.4507620497796343,
-            "kappa_qw": 0.4848299784003366
+            "macro_f1": 0.5253692055460379,
+            "kappa_qw": 0.661281271703757
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.45813846034153205,
-            "kappa_qw": 0.49124407138056725
+            "macro_f1": 0.5279126734517263,
+            "kappa_qw": 0.6644865897296345
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 22.6,
-        "logistic_regression": 16.9
+        "hist_gradient_boosting": 75.9,
+        "logistic_regression": 74.1
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -759,13 +660,13 @@
         0.16207656138007123,
         0.2531494038929897
       ],
-      "selected_at_utc": "2026-12-10T18:10:21Z"
+      "selected_at_utc": "2026-12-11T02:56:58Z"
     },
     {
       "horizon_h": 18,
       "mode": "causal",
-      "chosen_model": "logistic_regression",
-      "decision_alpha": 1.0,
+      "chosen_model": "hist_gradient_boosting",
+      "decision_alpha": 0.5,
       "alert_cut": 0.4,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
@@ -777,16 +678,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.4187862115121039,
-          "kappa_qw": 0.40484163573961984,
-          "f1_red": 0.4831285148927307,
-          "alert_f1": 0.4831454109949173
+          "macro_f1": 0.5369618891824386,
+          "kappa_qw": 0.6659024716215611,
+          "f1_red": 0.5931765314034634,
+          "alert_f1": 0.6026377644293549
         },
         "logistic_regression": {
-          "macro_f1": 0.43721148108434327,
-          "kappa_qw": 0.4345108560445353,
-          "f1_red": 0.48466760299625467,
-          "alert_f1": 0.4912501573712703
+          "macro_f1": 0.5016509006893263,
+          "kappa_qw": 0.6288516193618023,
+          "f1_red": 0.5472189016243584,
+          "alert_f1": 0.5773772877371691
         }
       },
       "val_baselines": {
@@ -819,41 +720,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.41330494288346076,
-            "kappa_qw": 0.39922859784111675
+            "macro_f1": 0.5286711000953483,
+            "kappa_qw": 0.6630321749030379
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.4187862115121039,
-            "kappa_qw": 0.40484163573961984
+            "macro_f1": 0.5369618891824386,
+            "kappa_qw": 0.6659024716215611
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.41613592370753955,
-            "kappa_qw": 0.40445282586177433
+            "macro_f1": 0.5357454249622184,
+            "kappa_qw": 0.6627083623461334
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.4028053804744312,
-            "kappa_qw": 0.4205375506812574
+            "macro_f1": 0.4834057854071133,
+            "kappa_qw": 0.6166848552742594
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.43099682462395367,
-            "kappa_qw": 0.427663522962067
+            "macro_f1": 0.4950713804007605,
+            "kappa_qw": 0.6231561522114848
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.43721148108434327,
-            "kappa_qw": 0.4345108560445353
+            "macro_f1": 0.5016509006893263,
+            "kappa_qw": 0.6288516193618023
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 23.7,
-        "logistic_regression": 17.9
+        "hist_gradient_boosting": 69.4,
+        "logistic_regression": 104.1
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -870,14 +771,14 @@
         0.16222566708830827,
         0.25326271774910947
       ],
-      "selected_at_utc": "2026-12-10T18:11:26Z"
+      "selected_at_utc": "2026-12-11T03:08:18Z"
     },
     {
       "horizon_h": 21,
       "mode": "causal",
-      "chosen_model": "logistic_regression",
+      "chosen_model": "hist_gradient_boosting",
       "decision_alpha": 0.5,
-      "alert_cut": 0.35,
+      "alert_cut": 0.55,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
       "baseline_alert_cuts": {
@@ -888,16 +789,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.3891373437930498,
-          "kappa_qw": 0.33101574145791524,
-          "f1_red": 0.44132767656600946,
-          "alert_f1": 0.44787803873094356
+          "macro_f1": 0.507337578542133,
+          "kappa_qw": 0.6311018542815574,
+          "f1_red": 0.5655533399800599,
+          "alert_f1": 0.563277597273952
         },
         "logistic_regression": {
-          "macro_f1": 0.41376595087684864,
-          "kappa_qw": 0.3792670765929048,
-          "f1_red": 0.44990643807211855,
-          "alert_f1": 0.45744025966758073
+          "macro_f1": 0.48256034439293716,
+          "kappa_qw": 0.5915108509015197,
+          "f1_red": 0.5072750388472949,
+          "alert_f1": 0.5377591312931885
         }
       },
       "val_baselines": {
@@ -930,41 +831,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.3832264928134553,
-            "kappa_qw": 0.32985674133603116
+            "macro_f1": 0.5017486881803881,
+            "kappa_qw": 0.6237138746352595
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.3891373437930498,
-            "kappa_qw": 0.33101574145791524
+            "macro_f1": 0.507337578542133,
+            "kappa_qw": 0.6311018542815574
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.3857120226857619,
-            "kappa_qw": 0.3264765769178668
+            "macro_f1": 0.5056524020780022,
+            "kappa_qw": 0.6297394710477529
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.38540481959444456,
-            "kappa_qw": 0.37001915333249646
+            "macro_f1": 0.4689511932113618,
+            "kappa_qw": 0.584409042317344
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.41376595087684864,
-            "kappa_qw": 0.3792670765929048
+            "macro_f1": 0.4799225320275451,
+            "kappa_qw": 0.591206214930426
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.41329307551730315,
-            "kappa_qw": 0.37940269843287044
+            "macro_f1": 0.48256034439293716,
+            "kappa_qw": 0.5915108509015197
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 22.8,
-        "logistic_regression": 15.3
+        "hist_gradient_boosting": 69.1,
+        "logistic_regression": 98.1
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -981,125 +882,14 @@
         0.16232050718347069,
         0.25315956211456725
       ],
-      "selected_at_utc": "2026-12-10T18:12:24Z"
+      "selected_at_utc": "2026-12-11T03:19:18Z"
     },
     {
       "horizon_h": 24,
       "mode": "causal",
-      "chosen_model": "logistic_regression",
-      "decision_alpha": 0.5,
-      "alert_cut": 0.35,
-      "best_level_baseline_val": "persistence",
-      "best_alert_baseline_val": "persistence",
-      "baseline_alert_cuts": {
-        "persistence": 65.0,
-        "recent_mean_24h": 55.0,
-        "climatology": 0.25,
-        "seasonal_hour_mean": 70.0
-      },
-      "val_scores": {
-        "hist_gradient_boosting": {
-          "macro_f1": 0.3652840259331749,
-          "kappa_qw": 0.2783141589550502,
-          "f1_red": 0.41277545869333077,
-          "alert_f1": 0.41589793014823995
-        },
-        "logistic_regression": {
-          "macro_f1": 0.39957782210209153,
-          "kappa_qw": 0.33426978903131077,
-          "f1_red": 0.42493001326064533,
-          "alert_f1": 0.43544444444444447
-        }
-      },
-      "val_baselines": {
-        "persistence": {
-          "macro_f1": 0.3721350931213233,
-          "kappa_qw": 0.3328312514055113,
-          "f1_red": 0.3619778469557663,
-          "alert_f1": 0.4116742081447964
-        },
-        "recent_mean_24h": {
-          "macro_f1": 0.3246836048464503,
-          "kappa_qw": 0.18545531496765366,
-          "f1_red": 0.28515594465723443,
-          "alert_f1": 0.34156047908774345
-        },
-        "climatology": {
-          "macro_f1": 0.27670180820961016,
-          "kappa_qw": 0.0267907874608031,
-          "f1_red": 0.27916440586001084,
-          "alert_f1": 0.2915849500648704
-        },
-        "seasonal_hour_mean": {
-          "macro_f1": 0.18309415892278294,
-          "kappa_qw": -0.007377130142582233,
-          "f1_red": 0.1682358117025957,
-          "alert_f1": 0.27413850049543104
-        }
-      },
-      "alpha_scores_val": {
-        "hist_gradient_boosting": [
-          {
-            "alpha": 0.0,
-            "macro_f1": 0.36096896148531515,
-            "kappa_qw": 0.2810584108257772
-          },
-          {
-            "alpha": 0.5,
-            "macro_f1": 0.3652840259331749,
-            "kappa_qw": 0.2783141589550502
-          },
-          {
-            "alpha": 1.0,
-            "macro_f1": 0.3584871068236422,
-            "kappa_qw": 0.27033362838893016
-          }
-        ],
-        "logistic_regression": [
-          {
-            "alpha": 0.0,
-            "macro_f1": 0.37354719859528,
-            "kappa_qw": 0.332052267585077
-          },
-          {
-            "alpha": 0.5,
-            "macro_f1": 0.39957782210209153,
-            "kappa_qw": 0.33426978903131077
-          },
-          {
-            "alpha": 1.0,
-            "macro_f1": 0.3994740549081362,
-            "kappa_qw": 0.33558337004477556
-          }
-        ]
-      },
-      "fit_seconds": {
-        "hist_gradient_boosting": 21.3,
-        "logistic_regression": 14.4
-      },
-      "n_iter": {
-        "hist_gradient_boosting": 200,
-        "logistic_regression": 0
-      },
-      "rows": {
-        "train": 265844,
-        "val": 44596,
-        "test": 46440
-      },
-      "class_prior_train": [
-        0.34361505243676743,
-        0.24084049292066023,
-        0.16211010968838868,
-        0.25343434495418365
-      ],
-      "selected_at_utc": "2026-12-10T18:13:17Z"
-    },
-    {
-      "horizon_h": 24,
-      "mode": "perfect_prog",
       "chosen_model": "hist_gradient_boosting",
-      "decision_alpha": 1.0,
-      "alert_cut": 0.4,
+      "decision_alpha": 0.5,
+      "alert_cut": 0.45,
       "best_level_baseline_val": "persistence",
       "best_alert_baseline_val": "persistence",
       "baseline_alert_cuts": {
@@ -1110,16 +900,16 @@
       },
       "val_scores": {
         "hist_gradient_boosting": {
-          "macro_f1": 0.4854354228965198,
-          "kappa_qw": 0.5954984479615666,
-          "f1_red": 0.5546681744292883,
-          "alert_f1": 0.5694387546087669
+          "macro_f1": 0.474654590472688,
+          "kappa_qw": 0.576136271201124,
+          "f1_red": 0.5411480822961646,
+          "alert_f1": 0.5514601644457046
         },
         "logistic_regression": {
-          "macro_f1": 0.4730556442608743,
-          "kappa_qw": 0.5835609574211219,
-          "f1_red": 0.5547985205372785,
-          "alert_f1": 0.5673603504928806
+          "macro_f1": 0.4578819309587403,
+          "kappa_qw": 0.5472023048957115,
+          "f1_red": 0.4806579772774796,
+          "alert_f1": 0.5031811586114522
         }
       },
       "val_baselines": {
@@ -1152,41 +942,41 @@
         "hist_gradient_boosting": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.47473377256229304,
-            "kappa_qw": 0.5918248724498043
+            "macro_f1": 0.47127713654959563,
+            "kappa_qw": 0.5709650838627063
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.48286008670263947,
-            "kappa_qw": 0.5966542692240755
+            "macro_f1": 0.474654590472688,
+            "kappa_qw": 0.576136271201124
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.4854354228965198,
-            "kappa_qw": 0.5954984479615666
+            "macro_f1": 0.47408941651043257,
+            "kappa_qw": 0.5752122673652751
           }
         ],
         "logistic_regression": [
           {
             "alpha": 0.0,
-            "macro_f1": 0.44668403592775796,
-            "kappa_qw": 0.5706175162199666
+            "macro_f1": 0.44227593114957997,
+            "kappa_qw": 0.5400182233777876
           },
           {
             "alpha": 0.5,
-            "macro_f1": 0.46243782263105637,
-            "kappa_qw": 0.5776145077688797
+            "macro_f1": 0.45519618810689544,
+            "kappa_qw": 0.5471606753524353
           },
           {
             "alpha": 1.0,
-            "macro_f1": 0.4730556442608743,
-            "kappa_qw": 0.5835609574211219
+            "macro_f1": 0.4578819309587403,
+            "kappa_qw": 0.5472023048957115
           }
         ]
       },
       "fit_seconds": {
-        "hist_gradient_boosting": 30.3,
-        "logistic_regression": 13.2
+        "hist_gradient_boosting": 71.8,
+        "logistic_regression": 75.3
       },
       "n_iter": {
         "hist_gradient_boosting": 200,
@@ -1203,131 +993,212 @@
         0.16211010968838868,
         0.25343434495418365
       ],
-      "selected_at_utc": "2026-12-10T18:14:18Z"
+      "selected_at_utc": "2026-12-11T03:29:25Z"
     }
   ],
   "strip": {
     "display_variant": "smoothed",
     "val_macro_f1": {
       "raw": {
-        "3": 0.7108130102330721,
-        "6": 0.6073928361927993,
-        "9": 0.53882664992049,
-        "12": 0.49158901831194973,
-        "15": 0.45813846034153205,
-        "18": 0.43721148108434327,
-        "21": 0.41376595087684864,
-        "24": 0.39957782210209153
+        "3": 0.7227718249357469,
+        "6": 0.645795283303211,
+        "9": 0.6126368681266869,
+        "12": 0.5732819510285895,
+        "15": 0.5602794608684193,
+        "18": 0.5369618891824386,
+        "21": 0.507337578542133,
+        "24": 0.474654590472688
       },
       "smoothed": {
-        "3": 0.7002759306483524,
-        "6": 0.6107118853140534,
-        "9": 0.546002693032979,
-        "12": 0.506145084247105,
-        "15": 0.47055697073079483,
-        "18": 0.4390923935317047,
-        "21": 0.4141275078858162,
-        "24": 0.40167789149229083
+        "3": 0.7150500969145703,
+        "6": 0.649717798440121,
+        "9": 0.6135025273854031,
+        "12": 0.5830562205872503,
+        "15": 0.564476390267912,
+        "18": 0.5373221119290337,
+        "21": 0.5089882083906946,
+        "24": 0.48485592624393103
       }
     },
     "val_macro_f1_mean": {
-      "raw": 0.5071644036328908,
-      "smoothed": 0.511073794610387
+      "raw": 0.5792149308074892,
+      "smoothed": 0.5821211600198645
     },
     "switches": [
       {
         "split": "val",
         "variant": "raw",
-        "mean_switches_per_strip": 1.2521864041573365,
-        "share_strips_with_3plus_switches": 0.17377159998310027,
+        "mean_switches_per_strip": 1.5573957497148168,
+        "share_strips_with_3plus_switches": 0.2418986860450378,
         "n_strips": 47338
       },
       {
         "split": "val",
         "variant": "smoothed",
-        "mean_switches_per_strip": 0.8041742363428958,
-        "share_strips_with_3plus_switches": 0.05853648231864464,
+        "mean_switches_per_strip": 0.9143394313236723,
+        "share_strips_with_3plus_switches": 0.05815623811736871,
         "n_strips": 47338
       },
       {
         "split": "test",
         "variant": "raw",
-        "mean_switches_per_strip": 1.2706791578688423,
-        "share_strips_with_3plus_switches": 0.17904512002623973,
+        "mean_switches_per_strip": 1.4586621840470675,
+        "share_strips_with_3plus_switches": 0.230848076095201,
         "n_strips": 48781
       },
       {
         "split": "test",
         "variant": "smoothed",
-        "mean_switches_per_strip": 0.8246858407986716,
-        "share_strips_with_3plus_switches": 0.06233984543162297,
+        "mean_switches_per_strip": 0.8594124761690002,
+        "share_strips_with_3plus_switches": 0.05477542485803899,
         "n_strips": 48781
       }
     ]
   },
   "explanations": {
     "3": {
-      "candidates_cam_or_red": 21144,
-      "explained": 21144,
+      "candidates_cam_or_red": 20247,
+      "explained": 20247,
       "cap": 40000,
-      "seconds": 406.6
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 1737,
+      "sentinel_point_named": 1737,
+      "seconds": 242.4
     },
     "6": {
-      "candidates_cam_or_red": 22295,
-      "explained": 22295,
+      "candidates_cam_or_red": 20266,
+      "explained": 20266,
       "cap": 40000,
-      "seconds": 185.7
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 5849,
+      "sentinel_point_named": 5849,
+      "seconds": 306.8
     },
     "9": {
-      "candidates_cam_or_red": 23377,
-      "explained": 23377,
+      "candidates_cam_or_red": 20211,
+      "explained": 20211,
       "cap": 40000,
-      "seconds": 208.0
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 8840,
+      "sentinel_point_named": 8840,
+      "seconds": 448.7
     },
     "12": {
-      "candidates_cam_or_red": 23602,
-      "explained": 23602,
+      "candidates_cam_or_red": 19835,
+      "explained": 19835,
       "cap": 40000,
-      "seconds": 182.0
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 10346,
+      "sentinel_point_named": 10346,
+      "seconds": 475.3
     },
     "15": {
-      "candidates_cam_or_red": 23564,
-      "explained": 23564,
+      "candidates_cam_or_red": 20868,
+      "explained": 20868,
       "cap": 40000,
-      "seconds": 21.5
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 13535,
+      "sentinel_point_named": 13535,
+      "seconds": 498.4
     },
     "18": {
-      "candidates_cam_or_red": 23772,
-      "explained": 23772,
+      "candidates_cam_or_red": 18599,
+      "explained": 18599,
       "cap": 40000,
-      "seconds": 19.1
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 14198,
+      "sentinel_point_named": 14198,
+      "seconds": 486.2
     },
     "21": {
-      "candidates_cam_or_red": 19802,
-      "explained": 19802,
+      "candidates_cam_or_red": 17742,
+      "explained": 17742,
       "cap": 40000,
-      "seconds": 16.4
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 13665,
+      "sentinel_point_named": 13665,
+      "seconds": 453.2
     },
     "24": {
-      "candidates_cam_or_red": 19019,
-      "explained": 19019,
+      "candidates_cam_or_red": 17548,
+      "explained": 17548,
       "cap": 40000,
-      "seconds": 15.7
+      "groups": [
+        "pm_now",
+        "trend",
+        "weather",
+        "other_pollutants",
+        "calendar",
+        "sentinel"
+      ],
+      "sentinel_top_group": 14184,
+      "sentinel_point_named": 14184,
+      "seconds": 401.2
     }
   },
   "explain_example": {
     "rule": "horizon 24 h, predicted Đỏ, p_red closest to the median p_red of predicted-Đỏ test hours",
     "horizon_h": 24,
-    "station_name": "Nongzhanguan",
-    "event_time_local": "2016-11-28 22:00:00",
-    "p_red": 0.4474613835837654,
-    "summary_vi": "Mô hình báo mức Đỏ cho 24 giờ tới (khả năng Đỏ 45%, từ Cam trở lên 66%). Yếu tố đẩy lên nhiều nhất: thời tiết (+10.8 điểm %).",
+    "station_name": "Tiantan",
+    "event_time_local": "2016-11-01 19:00:00",
+    "p_red": 0.7311007707867505,
+    "summary_vi": "Mô hình báo mức Đỏ cho 24 giờ tới (khả năng Đỏ 73%, từ Cam trở lên 86%). Yếu tố đẩy lên nhiều nhất: trạm gác ngoài Bắc Kinh (+31.7 điểm %). Rõ nhất ở Erenhot, lúc đó gió tây 2 m/s: riêng điểm này góp +22.1 điểm %.",
     "sentences_vi": [
-      "Nếu gió, nhiệt độ và độ ẩm lúc đó như trung bình mùa thì khả năng báo Đỏ giảm 10.8 điểm %.",
-      "Nếu mức bụi hiện tại ở trạm và các trạm xung quanh như một giờ bình thường cùng mùa thì khả năng báo Đỏ giảm 6.3 điểm %.",
-      "Nếu giờ trong ngày và ngày trong tuần như một giờ bất kỳ cùng mùa thì khả năng báo Đỏ giảm 4.2 điểm %.",
-      "Nếu đà tăng giảm của bụi trong 24 giờ qua như một giờ bình thường cùng mùa thì khả năng báo Đỏ giảm 1.3 điểm %.",
-      "Nếu PM10, CO và NO2 lúc đó như trung bình mùa thì khả năng báo Đỏ tăng 10.1 điểm %."
+      "Nếu thời tiết ở các trạm gác ngoài Bắc Kinh lúc đó như trung bình mùa thì khả năng báo Đỏ giảm 31.7 điểm %. Rõ nhất ở Erenhot, lúc đó gió tây 2 m/s: riêng điểm này góp +22.1 điểm %.",
+      "Nếu giờ trong ngày và ngày trong tuần như một giờ bất kỳ cùng mùa thì khả năng báo Đỏ giảm 10.4 điểm %.",
+      "Nếu mức bụi hiện tại ở trạm và các trạm xung quanh như một giờ bình thường cùng mùa thì khả năng báo Đỏ giảm 6.5 điểm %.",
+      "Nếu đà tăng giảm của bụi trong 24 giờ qua như một giờ bình thường cùng mùa thì khả năng báo Đỏ giảm 0.7 điểm %.",
+      "Nếu PM10, CO và NO2 lúc đó như trung bình mùa thì khả năng báo Đỏ tăng 2.2 điểm %.",
+      "Nếu gió, nhiệt độ và độ ẩm lúc đó như trung bình mùa thì khả năng báo Đỏ tăng 2.8 điểm %."
     ]
   },
   "model_files": {
@@ -1367,5 +1238,5 @@
       "24": "artifacts/classification_v3/horizons/explanations_test/h24.parquet"
     }
   },
-  "runtime_seconds": 1807.8
+  "runtime_seconds": 4726.0
 }

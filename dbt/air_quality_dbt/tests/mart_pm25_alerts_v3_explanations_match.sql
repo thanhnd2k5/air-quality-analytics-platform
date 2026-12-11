@@ -1,6 +1,7 @@
 {{ config(tags=['v3_alerts']) }}
 -- Fail if an explained hour has no matching v3_horizons test row in mart_pm25_alerts_v3, if the
--- predicted level differs from the mart's raw model level (pred_level_raw), or if the hour does not have exactly 5 groups ranked 1..5.
+-- predicted level differs from the mart's raw model level (pred_level_raw), or if the hour does not have exactly 5 groups ranked 1..5
+-- (6 groups ranked 1..6 when the strip uses the sentinel set, + "Trạm gác ngoài Bắc Kinh").
 with hours as (
     select
         station_key,
@@ -30,7 +31,7 @@ where mart.station_key is null
    or mart.split <> 'test'
    or mart.pred_level_raw <> hours.pred_level
    or hours.pred_level <> hours.pred_level_min
-   or hours.group_count <> 5
-   or hours.rank_count <> 5
+   or hours.group_count not in (5, 6)
+   or hours.rank_count <> hours.group_count
    or hours.rank_min <> 1
-   or hours.rank_max <> 5
+   or hours.rank_max <> hours.group_count

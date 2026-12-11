@@ -1,41 +1,105 @@
 task,horizon_or_metric,base,sentinel,delta,ci_lo,ci_hi,ci_method,split,decision
-H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, all",0.311044776119403,0.2591044776119403,-0.051940298507462734,-0.07602072923583972,-0.028133870944963092,"paired day-block bootstrap, 1000",val,KEEP_BASE
-H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, up",0.3341232227488152,0.33175355450236965,-0.002369668246445522,-0.03156471795166457,0.027533936714031766,"paired day-block bootstrap, 1000",val,KEEP_BASE
-H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, down",0.28760529482551145,0.18531889290012032,-0.10228640192539112,-0.13517282174857875,-0.06859172015808854,"paired day-block bootstrap, 1000",val,KEEP_BASE
-H2 flip t+1 (p1_nozone),h=1 · F1,0.9046642408203771,0.9022546506277526,-0.0024095901926245444,-0.006420033458642393,0.0011744420144897542,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, all",0.311044776119403,0.2591044776119403,-0.0519402985074627,-0.0760207292358397,-0.028133870944963,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, up",0.3341232227488152,0.3317535545023696,-0.0023696682464455,-0.0315647179516645,0.0275339367140317,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch-hour accuracy, down",0.2876052948255114,0.1853188929001203,-0.1022864019253911,-0.1351728217485787,-0.0685917201580885,"paired day-block bootstrap, 1000",val,KEEP_BASE
+H2 flip t+1 (p1_nozone),h=1 · F1,0.9046642408203772,0.9022546506277526,-0.0024095901926245,-0.0064200334586423,0.0011744420144897,"paired day-block bootstrap, 1000",val,KEEP_BASE
 H2 flip t+1 (p1_nozone),h=1 · false alarms,799.0,871.0,72.0,27.0,116.0,"paired day-block bootstrap, 1000",val,KEEP_BASE
 H2 flip t+1 (p1_nozone),h=1 · onsets detected,282.0,280.0,-2.0,-26.024999999999977,23.0,"paired day-block bootstrap, 1000",val,KEEP_BASE
-H2 flip t+1 (p1_nozone),"h=1 · switch AP, up",0.46293547233595617,0.47639163468793216,0.013456162351975998,,,none (point),val,KEEP_BASE
-H2 flip t+1 (p1_nozone),"h=1 · switch AP, down",0.5750699570778675,0.5411239386883442,-0.03394601838952327,,,none (point),val,KEEP_BASE
-H3b episode end (station episodes),brier_6h,0.1732621278776562,0.1313164962937585,-0.04194563158389772,-0.05228377513498429,-0.03245582024969388,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (station episodes),brier_12h,0.12688376039768756,0.08185953961706499,-0.04502422078062257,-0.05439465749896187,-0.03579932142636702,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (station episodes),brier_24h,0.052960277126231,0.030364919032556982,-0.022595358093674016,-0.02875041215366948,-0.01665275235998015,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (station episodes),brier_mean,0.11770205513385827,0.08118031831446015,-0.03652173681939812,-0.04380138362572668,-0.030031139753603088,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (station episodes),c_index,0.7917133891443411,0.8055585859096955,0.01384519676535445,0.004198318639524848,0.02479916939264417,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H2 flip t+1 (p1_nozone),"h=1 · switch AP, up",0.4629354723359561,0.4763916346879321,0.0134561623519759,,,none (point),val,KEEP_BASE
+H2 flip t+1 (p1_nozone),"h=1 · switch AP, down",0.5750699570778675,0.5411239386883442,-0.0339460183895232,,,none (point),val,KEEP_BASE
+H3b episode end (station episodes),brier_6h,0.1732621278776562,0.1313164962937585,-0.0419456315838977,-0.0522837751349842,-0.0324558202496938,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_12h,0.1268837603976875,0.0818595396170649,-0.0450242207806225,-0.0543946574989618,-0.035799321426367,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_24h,0.052960277126231,0.0303649190325569,-0.022595358093674,-0.0287504121536694,-0.0166527523599801,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_mean,0.1177020551338582,0.0811803183144601,-0.0365217368193981,-0.0438013836257266,-0.030031139753603,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),c_index,0.7917133891443411,0.8055585859096955,0.0138451967653544,0.0041983186395248,0.0247991693926441,"episode bootstrap, 1000",val,ADOPT_SENTINEL
 H3b episode end (station episodes),median_abs_error_h,3.0,2.0,-1.0,-1.0,-1.0,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (station episodes),within_3h,0.5436223255685491,0.6797325465967726,0.13611022102822357,0.11012745848478164,0.16455778506228796,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (city-wide episodes),brier_6h,0.20067899675059436,0.15802230271286596,-0.0426566940377284,-0.07831459952926399,-0.01050091289908863,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (city-wide episodes),brier_12h,0.14219180518242083,0.0948714701918152,-0.04732033499060563,-0.07992900236561803,-0.01804290529801394,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (city-wide episodes),brier_24h,0.06480931393290287,0.04052310212386654,-0.024286211809036333,-0.04546807466287935,-0.007154233957792841,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (city-wide episodes),brier_mean,0.13589337195530604,0.09780562500951591,-0.03808774694579013,-0.06359183702693122,-0.016135068666498147,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (city-wide episodes),c_index,0.7451123922274813,0.7699931115745011,0.024880719347019853,-0.0037891682673249568,0.05484427677502456,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),within_3h,0.5436223255685491,0.6797325465967726,0.1361102210282235,0.1101274584847816,0.1645577850622879,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_6h,0.2006789967505943,0.1580223027128659,-0.0426566940377284,-0.0783145995292639,-0.0105009128990886,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_12h,0.1421918051824208,0.0948714701918152,-0.0473203349906056,-0.079929002365618,-0.0180429052980139,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_24h,0.0648093139329028,0.0405231021238665,-0.0242862118090363,-0.0454680746628793,-0.0071542339577928,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),brier_mean,0.135893371955306,0.0978056250095159,-0.0380877469457901,-0.0635918370269312,-0.0161350686664981,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (city-wide episodes),c_index,0.7451123922274813,0.7699931115745011,0.0248807193470198,-0.0037891682673249,0.0548442767750245,"episode bootstrap, 1000",val,ADOPT_SENTINEL
 H3b episode end (city-wide episodes),median_abs_error_h,4.0,2.0,-2.0,-3.0,0.0,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (city-wide episodes),within_3h,0.49575085839820554,0.6352011820143184,0.13945032361611287,0.05236518337899078,0.23132160904308674,"episode bootstrap, 1000",val,ADOPT_SENTINEL
-H3b episode end (station episodes),brier_6h,0.1816316437592083,0.17265105556192695,-0.008980588197281342,-0.017702457409554062,-0.0012267963837158098,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (station episodes),brier_12h,0.13380662106883356,0.11711519795200576,-0.016691423116827808,-0.026642776280982414,-0.006774547440448096,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (station episodes),brier_24h,0.08456696678188326,0.06770532913737137,-0.016861637644511887,-0.024794251459906342,-0.008915192816590064,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (station episodes),brier_mean,0.13333507720330837,0.11915719421710136,-0.014177882986207008,-0.02211645824823706,-0.006862922987815717,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (station episodes),c_index,0.7825380498170392,0.7855205008895335,0.0029824510724942854,-0.006749180220674532,0.013444180423630266,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),within_3h,0.4957508583982055,0.6352011820143184,0.1394503236161128,0.0523651833789907,0.2313216090430867,"episode bootstrap, 1000",val,ADOPT_SENTINEL
+H3b episode end (station episodes),brier_6h,0.1816316437592083,0.1726510555619269,-0.0089805881972813,-0.017702457409554,-0.0012267963837158,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),brier_12h,0.1338066210688335,0.1171151979520057,-0.0166914231168278,-0.0266427762809824,-0.006774547440448,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),brier_24h,0.0845669667818832,0.0677053291373713,-0.0168616376445118,-0.0247942514599063,-0.00891519281659,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),brier_mean,0.1333350772033083,0.1191571942171013,-0.014177882986207,-0.022116458248237,-0.0068629229878157,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),c_index,0.7825380498170392,0.7855205008895335,0.0029824510724942,-0.0067491802206745,0.0134441804236302,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
 H3b episode end (station episodes),median_abs_error_h,3.0,3.0,0.0,-1.0,0.0,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (station episodes),within_3h,0.5318397313315169,0.5831690256234342,0.05132929429191735,0.027734847569391523,0.07514146271722578,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (city-wide episodes),brier_6h,0.2048015845055021,0.19093079015718356,-0.013870794348318533,-0.039391206627218685,0.013030583066061962,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (city-wide episodes),brier_12h,0.15612763686992287,0.13252307034569927,-0.023604566524223602,-0.05413686702734707,0.012665329523611013,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (city-wide episodes),brier_24h,0.1029770895882482,0.07787404346590888,-0.02510304612233931,-0.04733111901551858,-0.00010280559939254467,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (city-wide episodes),brier_mean,0.15463543698789103,0.13377596798959723,-0.0208594689982938,-0.044313011625775715,0.006806987712021648,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (city-wide episodes),c_index,0.7243547881559018,0.7453943945634792,0.021039606407577405,-0.004166228681664892,0.04846049837388905,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (station episodes),within_3h,0.5318397313315169,0.5831690256234342,0.0513292942919173,0.0277348475693915,0.0751414627172257,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_6h,0.2048015845055021,0.1909307901571835,-0.0138707943483185,-0.0393912066272186,0.0130305830660619,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_12h,0.1561276368699228,0.1325230703456992,-0.0236045665242236,-0.054136867027347,0.012665329523611,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_24h,0.1029770895882482,0.0778740434659088,-0.0251030461223393,-0.0473311190155185,-0.0001028055993925,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),brier_mean,0.154635436987891,0.1337759679895972,-0.0208594689982938,-0.0443130116257757,0.0068069877120216,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+H3b episode end (city-wide episodes),c_index,0.7243547881559018,0.7453943945634792,0.0210396064075774,-0.0041662286816648,0.048460498373889,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
 H3b episode end (city-wide episodes),median_abs_error_h,4.0,3.0,-1.0,-2.0,0.0,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-H3b episode end (city-wide episodes),within_3h,0.4927827887336567,0.5528049554137102,0.0600221666800535,-0.008495910271925746,0.12253138557639169,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
-"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 1 h earlier",0.11770205513385827,0.08186714474384019,-0.035834910390018085,,,none (point),val,not used for the decision
-"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 3 h earlier",0.11770205513385827,0.08121777270136528,-0.03648428243249299,,,none (point),val,not used for the decision
-"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 6 h earlier",0.11770205513385827,0.08628343328763573,-0.031418621846222544,,,none (point),val,not used for the decision
-"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 12 h earlier",0.11770205513385827,0.09829350596609483,-0.01940854916776344,,,none (point),val,not used for the decision
+H3b episode end (city-wide episodes),within_3h,0.4927827887336567,0.5528049554137102,0.0600221666800535,-0.0084959102719257,0.1225313855763916,"episode bootstrap, 1000",test,ADOPT_SENTINEL (test read once)
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 1 h earlier",0.1177020551338582,0.0818671447438401,-0.035834910390018,,,none (point),val,not used for the decision
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 3 h earlier",0.1177020551338582,0.0812177727013652,-0.0364842824324929,,,none (point),val,not used for the decision
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 6 h earlier",0.1177020551338582,0.0862834332876357,-0.0314186218462225,,,none (point),val,not used for the decision
+"H3b episode end (station episodes), sensitivity","brier_mean, sentinel read 12 h earlier",0.1177020551338582,0.0982935059660948,-0.0194085491677634,,,none (point),val,not used for the decision
+H3 next-day 4 levels,h=3 · macro_f1 (raw model),0.7108130102330721,0.7227718249357469,0.0119588147026747,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=3 · kappa_qw (raw model),0.8460331039064077,0.8623035614184096,0.0162704575120018,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=3 · f1_red (raw model),0.7811977715877437,0.7928270042194093,0.0116292326316655,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=3 · acc_change (raw model),0.3422183322724379,0.392106938255888,0.04988860598345,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=6 · macro_f1 (raw model),0.6073928361927993,0.645795283303211,0.0384024471104117,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=6 · kappa_qw (raw model),0.7364963291727677,0.8003150520163353,0.0638187228435676,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=6 · f1_red (raw model),0.6766743648960739,0.7205641427452097,0.0438897778491358,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=6 · acc_change (raw model),0.3301348089715665,0.4418084417495732,0.1116736327780066,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=9 · macro_f1 (raw model),0.53882664992049,0.6126368681266869,0.0738102182061969,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=9 · kappa_qw (raw model),0.6388979639230372,0.7651001014349861,0.1262021375119488,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=9 · f1_red (raw model),0.601743622860833,0.6793345862044964,0.0775909633436633,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=9 · acc_change (raw model),0.3227373753036646,0.4747506073293017,0.1520132320256371,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=12 · macro_f1 (raw model),0.4915890183119497,0.5732819510285895,0.0816929327166398,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=12 · kappa_qw (raw model),0.5601303795649031,0.7225066715111066,0.1623762919462035,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=12 · f1_red (raw model),0.5569975019801376,0.6322607035724025,0.0752632015922648,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=12 · acc_change (raw model),0.3199059929494712,0.4800470035252644,0.1601410105757932,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=15 · macro_f1 (raw model),0.458138460341532,0.5602794608684193,0.1021410005268873,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=15 · kappa_qw (raw model),0.4912440713805672,0.6982141004721241,0.2069700290915568,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=15 · f1_red (raw model),0.5166502220029601,0.6145811278142423,0.0979309058112822,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=15 · acc_change (raw model),0.2574507716870676,0.4948997693808764,0.2374489976938087,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=18 · macro_f1 (raw model),0.4372114810843432,0.5369618891824386,0.0997504080980953,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=18 · kappa_qw (raw model),0.4345108560445353,0.6659024716215611,0.2313916155770258,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=18 · f1_red (raw model),0.4846676029962546,0.5931765314034634,0.1085089284072087,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=18 · acc_change (raw model),0.2542701699633081,0.4846273881320906,0.2303572181687825,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=21 · macro_f1 (raw model),0.4137659508768486,0.507337578542133,0.0935716276652844,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=21 · kappa_qw (raw model),0.3792670765929048,0.6311018542815574,0.2518347776886526,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=21 · f1_red (raw model),0.4499064380721185,0.5655533399800599,0.1156469019079413,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=21 · acc_change (raw model),0.2493466187520418,0.4783567461613852,0.2290101274093433,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=24 · macro_f1 (raw model),0.3995778221020915,0.474654590472688,0.0750767683705965,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=24 · kappa_qw (raw model),0.3342697890313107,0.576136271201124,0.2418664821698132,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=24 · f1_red (raw model),0.4249300132606453,0.5411480822961646,0.1162180690355193,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=24 · acc_change (raw model),0.247318283701569,0.4482468780019212,0.2009285943003522,,,none (val point; choice rule),val,sentinel
+H3 next-day 4 levels,h=3 · macro_f1 (raw model),0.7414781356057721,0.7489856785970126,0.007507542991240457,0.0019481479111153111,0.013111718153469227,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=3 · kappa_qw (raw model),0.8763990645364881,0.8863698500923683,0.009970785555880268,0.005590991278796117,0.014179665713549169,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=3 · f1_red (raw model),0.8365055696868696,0.8438734320065975,0.007367862319727858,0.0009164032260037898,0.015071538631114781,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=3 · acc_change (raw model),0.3471330002379253,0.384487270996907,0.03735427075898168,0.02224314928983188,0.05258219437419728,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=6 · macro_f1 (raw model),0.636088344086145,0.6614216112296118,0.025333267143466842,0.015226916571652116,0.035531496892505975,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=6 · kappa_qw (raw model),0.7738359370339448,0.8227714780380743,0.048935541004129446,0.03287534034173495,0.06432818914411528,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=6 · f1_red (raw model),0.74727715371802,0.78016999611684,0.032892842398820066,0.022050450204781406,0.04572410224934275,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=6 · acc_change (raw model),0.3300932689066187,0.4228003146420946,0.09270704573547589,0.06811598493936434,0.11715138889469727,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=9 · macro_f1 (raw model),0.5801196292591725,0.6277160182971835,0.047596389038011,0.03307006989799597,0.06229766690522617,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=9 · kappa_qw (raw model),0.6905038955811756,0.7793300577922677,0.08882616221109207,0.06186139425485026,0.1175010305409543,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=9 · f1_red (raw model),0.7041027766266059,0.7455175134803385,0.04141473685373254,0.023574777307188887,0.058946592771401386,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=9 · acc_change (raw model),0.3299487523348819,0.4594089755256478,0.12946022319076583,0.09409085737610773,0.1644001215737912,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=12 · macro_f1 (raw model),0.5357591207065309,0.6037754079097413,0.0680162872032104,0.045654822794561054,0.0896660354798443,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=12 · kappa_qw (raw model),0.6186904316361526,0.7547388674775489,0.13604843584139636,0.10300187592030484,0.17264337440867678,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=12 · f1_red (raw model),0.6612558045628911,0.7258626699198327,0.0646068653569416,0.04100858668416084,0.09199729166950461,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=12 · acc_change (raw model),0.3207116187129365,0.4791126729628816,0.15840105424994508,0.11726544790695788,0.19610406490811164,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=15 · macro_f1 (raw model),0.4799043594000781,0.5866540148120764,0.10674965541199827,0.08613986255111683,0.12867529547051626,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=15 · kappa_qw (raw model),0.5399956616908026,0.7303139384233843,0.19031827673258173,0.15075625543604476,0.23430217422200048,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=15 · f1_red (raw model),0.6208153401212313,0.7050814274272492,0.08426608730601792,0.052625979473743256,0.10963122838836009,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=15 · acc_change (raw model),0.2770652039427558,0.4889677073452386,0.2119025034024828,0.17199630820980144,0.2545791686771044,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=18 · macro_f1 (raw model),0.453544535059043,0.5601924120356698,0.10664787697662681,0.08130698231709466,0.13315790917984965,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=18 · kappa_qw (raw model),0.49505562875318,0.6860755366918729,0.19101990793869295,0.13954442965922348,0.2473889802041932,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=18 · f1_red (raw model),0.6010527130582862,0.6922810661128418,0.09122835305455557,0.05678244624677228,0.12130991974443814,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=18 · acc_change (raw model),0.2711990888024822,0.48018538156396057,0.20898629276147834,0.16733162393431456,0.2536460110056491,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=21 · macro_f1 (raw model),0.4107965095604429,0.5416746176104557,0.13087810805001276,0.10194455482576885,0.16103654600321063,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=21 · kappa_qw (raw model),0.4466628550490307,0.6539319264507693,0.20726907140173856,0.1495678844452584,0.26806550519209343,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=21 · f1_red (raw model),0.5882440090373717,0.6792815627321592,0.0910375536947875,0.051240807892650383,0.12602709054340458,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=21 · acc_change (raw model),0.2616478020531719,0.47271838453728426,0.21107058248411237,0.16923917631668248,0.2523257463218964,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=24 · macro_f1 (raw model),0.3970039882933325,0.5241434367248079,0.1271394484314754,0.0978249339443762,0.15773651668288005,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=24 · kappa_qw (raw model),0.4096507696373386,0.6286855315407887,0.21903476190345006,0.15472409579737825,0.2836285023006409,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=24 · f1_red (raw model),0.5772472957851548,0.668177979286127,0.09093068350097222,0.043637476733997586,0.13365690772783734,"paired 5-day-block bootstrap, 1000",test,sentinel
+H3 next-day 4 levels,h=24 · acc_change (raw model),0.2737927292457949,0.45860010851871946,0.18480737927292457,0.14307548662444572,0.22302793874308666,"paired 5-day-block bootstrap, 1000",test,sentinel
