@@ -7,6 +7,7 @@ from app.cache import ResponseCache
 from app.config import get_settings
 from app.errors import EmptyMartError
 from app.routers import (
+    advice,
     alerts,
     clusters,
     compare,
@@ -20,6 +21,7 @@ from app.routers import (
     policy,
     predictions,
     quality,
+    recommendations,
     stations,
     weather,
 )
@@ -88,6 +90,8 @@ app.include_router(olap.router, prefix="/api")
 app.include_router(policy.router, prefix="/api")
 app.include_router(quality.router, prefix="/api")
 app.include_router(guardian.router, prefix="/api")
+app.include_router(advice.router, prefix="/api")
+app.include_router(recommendations.router, prefix="/api")
 
 
 @app.get("/")

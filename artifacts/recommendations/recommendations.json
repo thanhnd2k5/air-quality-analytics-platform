@@ -1,0 +1,203 @@
+{
+  "generated_by": "scripts/build_recommendations.py",
+  "generated_at": "2026-12-11T07:26:33Z",
+  "strengths": {
+    "chắc chắn": "khoảng tin cậy 95% không chứa 0, hoặc là số đếm rõ ràng",
+    "gợi ý": "khoảng tin cậy chứa 0, là giới hạn trên, hoặc chỉ một ca"
+  },
+  "pages": {
+    "chinh-sach": {
+      "title": "Đánh giá chính sách",
+      "items": [
+        {
+          "audience": "Chính quyền thành phố",
+          "action": "Giữ các biện pháp giảm phát thải của Kế hoạch khí sạch",
+          "reason": "PM2.5 đã trừ thời tiết giảm 32,1% từ 2013 đến 2017, −7,4 µg/m³ mỗi năm (KTC 95%: −8,0 … −6,9).",
+          "source": "artifacts/policy_eval/policy_eval_lock.json",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Chính quyền thành phố",
+          "action": "Đặt chỉ tiêu và biện pháp riêng cho O₃",
+          "reason": "O₃ là chất duy nhất tăng sau khi trừ thời tiết: +7,0%, +1,64 µg/m³ mỗi năm (KTC 95%: +1,31 … +2,15).",
+          "source": "artifacts/policy_eval/policy_eval_lock.json",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Chính quyền thành phố",
+          "action": "Xem lại biện pháp cho bụi thô PM10 và NO₂, hai chất giảm chậm",
+          "reason": "Đã trừ thời tiết, PM10 chỉ giảm 17,2% và NO₂ 18,8%, so với PM2.5 32,1% và SO₂ 64,7%.",
+          "source": "artifacts/policy_eval/policy_eval_lock.json",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Trường học / người dân",
+          "action": "Vẫn theo dõi cảnh báo ô nhiễm mỗi mùa đông, kể cả khi xu hướng năm đang giảm",
+          "reason": "Mùa sưởi 2016/17, thời tiết xấu cộng thêm 20,7 µg/m³ PM2.5 (KTC 95%: +16,2 … +25,1); số đo cả mùa lên 103,0 µg/m³.",
+          "source": "artifacts/policy_eval/heating_audit.csv",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Chấm chính sách bằng số đã trừ thời tiết, không bằng số đo thô",
+          "reason": "Mùa 2016/17 số đo thô (103,0) cao hơn mùa 2013/14 (98,2), nhưng số đã trừ thời tiết giảm từ 104,7 xuống 82,3 µg/m³.",
+          "source": "artifacts/policy_eval/heating_audit.csv",
+          "strength": "chắc chắn"
+        }
+      ]
+    },
+    "nguoi-gac": {
+      "title": "Người gác dữ liệu",
+      "items": [
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Đừng bật bộ dò đa chất (Isolation Forest); giữ người gác hiện tại",
+          "reason": "Gộp thêm nó, báo nhầm tăng từ 0,46 lên 0,81 đợt mỗi trạm mỗi tháng (KTC 95%: +0,19 … +0,51), mà gần như không bắt thêm lỗi.",
+          "source": "artifacts/quality/guardian/isolation/false_alarms.csv",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Kiểm tra máy đo Dongsi, đối chiếu với trạm lân cận trước khi kết luận là hỏng",
+          "reason": "23 trong 41 giờ Nghiêm trọng (2013–2016) là ở Dongsi, 20 giờ trong năm 2016; phần lớn là cờ lệch dần.",
+          "source": "artifacts/quality/guardian/severity_counts.csv",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Gửi thông báo từ mức Đáng chú ý trở lên, không chỉ mức Nghiêm trọng",
+          "reason": "Ca Wanshouxigong 20/12/2016 (cảnh báo 58,5% → 97,9%) chỉ ở mức Đáng chú ý; mức này chỉ thêm 16 tin trong 2013–2016, cạnh 26 tin Nghiêm trọng.",
+          "source": "artifacts/quality/guardian/guardian_report.json",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Tự rà các số đo nhảy vọt lên cao; người gác không bắt được loại lỗi này",
+          "reason": "Trong mô phỏng, lỗi nhảy ×4 bị bỏ sót (z 9,7 < ngưỡng 12); đứng số và tụt về 3 đều bị bắt.",
+          "source": "artifacts/quality/guardian/guardian_report.json",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Bổ sung đầu vào còn thiếu để chấm mức cho mọi giờ có cờ",
+          "reason": "201 trong 1.818 giờ có cờ không chấm được mức vì thiếu đầu vào, nên mặc định là Theo dõi.",
+          "source": "artifacts/quality/guardian/guardian_report.json",
+          "strength": "chắc chắn"
+        }
+      ]
+    },
+    "may-do-hong": {
+      "title": "Máy đo hỏng",
+      "items": [
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Coi số đo tụt đột ngột giữa đợt ô nhiễm là lỗi máy; dùng số trạm ảo thay",
+          "reason": "Máy đối chứng của Đại sứ quán Mỹ xác nhận 27/27 giờ bị cờ “tụt bất thường” là số sai (Dongsi, Nongzhanguan, 2013–2015).",
+          "source": "artifacts/quality/witness/witness_summary.json",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Luôn thay giờ bị cờ bằng số trạm ảo trước khi chạy cảnh báo",
+          "reason": "Trên giờ có lỗi giả lập, F1 cảnh báo tăng 0,869 → 0,896 (sạch: 0,932); trên dữ liệu sạch gần như không đổi (0,9270 → 0,9267).",
+          "source": "artifacts/quality/downstream_alert_impact.csv",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Đừng cử người sửa máy chỉ vì cờ “lệch dần”; đối chiếu trạm lân cận trước",
+          "reason": "Máy đối chứng chỉ đồng ý 58% giờ lệch dần, ngang mức ngẫu nhiên 56%.",
+          "source": "artifacts/quality/witness/witness_summary.json",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Giữ lịch hiệu chuẩn định kỳ; đừng chờ bộ dò báo lỗi nhảy vọt hay lệch dần",
+          "reason": "Trên lỗi giả lập, bộ dò chỉ bắt 3,3% lỗi nhảy ×3–5 (KTC 95%: 1,4 … 5,5%) và 15% lỗi lệch dần, bằng mức trùng ngẫu nhiên.",
+          "source": "artifacts/quality/guardian/isolation/recall_by_fault_type.csv",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Cho 2 người chấm mù 100 ca trước khi công bố tỉ lệ cờ đúng",
+          "reason": "100 ca đã xuất nhưng 0 ca có đủ nhãn, nên chưa có số nào về độ chính xác của cờ trên dữ liệu thật.",
+          "source": "artifacts/quality/blind_review/cases.csv",
+          "strength": "chắc chắn"
+        }
+      ]
+    },
+    "doi-trang-thai": {
+      "title": "Cảnh báo đổi trạng thái",
+      "items": [
+        {
+          "audience": "Chính quyền thành phố",
+          "action": "Chạy mô hình đổi trạng thái song song với mô hình cũ để báo sớm lúc ô nhiễm bắt đầu",
+          "reason": "Trên tập kiểm tra, mô hình mới báo trước thêm 88 lần ô nhiễm bắt đầu (KTC 95%: +53 … +128); F1 tổng thể chưa khác (KTC 95%: −0,2 … +0,4 điểm).",
+          "source": "artifacts/classification_v3/flip/bootstrap_ci.json",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Trường học / người dân",
+          "action": "Chuẩn bị cho nhiều báo nhầm hơn khi nhận cảnh báo từ mô hình mới",
+          "reason": "Mô hình mới báo nhầm nhiều hơn 129 giờ (KTC 95%: +78 … +184): 994 so với 865.",
+          "source": "artifacts/classification_v3/flip/bootstrap_ci.json",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Chính quyền thành phố",
+          "action": "Báo “hết ô nhiễm” theo mô hình cũ, chưa theo mô hình mới",
+          "reason": "Ở giờ ô nhiễm kết thúc, mô hình mới đúng ít hơn 3,0 điểm (KTC 95%: −6,1 … +0,1): chưa đủ bằng chứng là kém, nhưng cũng không tốt hơn.",
+          "source": "artifacts/classification_v3/flip/bootstrap_ci.json",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Luôn thay số đo hỏng bằng trạm ảo trước khi chạy mô hình mới",
+          "reason": "Trên giờ có lỗi giả lập, F1 của mô hình mới là 0,870 nếu để số hỏng và 0,896 nếu thay (sạch: 0,932).",
+          "source": "artifacts/quality/downstream_alert_impact.csv",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Đừng thêm nhóm trạm gác vào mô hình cảnh báo 1 giờ",
+          "reason": "Trên tập validation, thêm trạm gác làm tỉ lệ đúng ở giờ đổi trạng thái giảm 5,2 điểm (KTC 95%: −7,6 … −2,8) và thêm 72 giờ báo nhầm.",
+          "source": "artifacts/classification_v3/flip/sentinel_ablation/val_decision.json",
+          "strength": "chắc chắn"
+        }
+      ]
+    },
+    "bao-truoc": {
+      "title": "Báo trước cả ngày",
+      "items": [
+        {
+          "audience": "Trường học / người dân",
+          "action": "Dùng báo trước 3–12 giờ để sắp xếp hoạt động ngoài trời",
+          "reason": "Kể cả không có số trạm gác, ở tầm 12 giờ mô hình đúng hơn cách “giữ nguyên như hiện tại”: macro-F1 +0,058 (KTC 95%: +0,036 … +0,084).",
+          "source": "artifacts/classification_v3/horizons_base/bootstrap_test.csv",
+          "strength": "chắc chắn"
+        },
+        {
+          "audience": "Trung tâm quan trắc",
+          "action": "Chỉ dùng tầm 24 giờ khi số liệu trạm gác còn mới; trễ từ 6 giờ thì lợi ích chỉ còn khoảng một nửa",
+          "reason": "Ở tầm 24 giờ, số trạm gác trễ 6 giờ giữ 51% lợi ích, trễ 12 giờ còn 15%; mức tăng đo được chỉ là giới hạn trên.",
+          "source": "artifacts/classification_v3/horizons/sentinel_ablation/val_lag_sensitivity_h24.json",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Nhóm phân tích dữ liệu",
+          "action": "Khi thiếu số trạm gác, đừng báo trước quá 18 giờ; cần lưu dự báo thời tiết để đi xa hơn",
+          "reason": "Không có trạm gác, ở tầm 21 giờ mô hình chỉ hơn cách giữ nguyên +0,017 macro-F1 (KTC 95%: −0,007 … +0,040): chưa đủ bằng chứng.",
+          "source": "artifacts/classification_v3/horizons_base/bootstrap_test.csv",
+          "strength": "gợi ý"
+        },
+        {
+          "audience": "Trường học / người dân",
+          "action": "Hành động theo báo mức Đỏ; coi Vàng và Cam là để tham khảo",
+          "reason": "Ở tầm 24 giờ, F1 của mức Đỏ là 0,67, của Vàng 0,42, của Cam chỉ 0,31.",
+          "source": "artifacts/classification_v3/horizons/metrics.csv",
+          "strength": "gợi ý"
+        }
+      ]
+    }
+  }
+}
