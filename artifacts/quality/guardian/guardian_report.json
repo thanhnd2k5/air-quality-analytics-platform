@@ -1,0 +1,154 @@
+{
+  "severity": {
+    "period": "2013-03-01 .. 2016-12-31 23:00:00",
+    "alarm_station_hours": 1818,
+    "alarm_station_hours_2017_left_out": 47,
+    "with_model_row": 1617,
+    "without_model_row": 201,
+    "by_level": {
+      "Nghiêm trọng": 41,
+      "Đáng chú ý": 24,
+      "Theo dõi": 1753
+    },
+    "decision_flips": 41,
+    "flips_up": 18,
+    "flips_down": 23,
+    "case_20161220_15h": {
+      "p_raw": 0.5849888568464686,
+      "p_sub": 0.9785454230372884,
+      "severity": "Đáng chú ý"
+    }
+  },
+  "notify": {
+    "episodes": 260,
+    "notifications": 277,
+    "new": 260,
+    "escalations": 17,
+    "by_level": {
+      "Nghiêm trọng": 26,
+      "Đáng chú ý": 16,
+      "Theo dõi": 235
+    },
+    "by_level_new_only": {
+      "Nghiêm trọng": 16,
+      "Đáng chú ý": 9,
+      "Theo dõi": 235
+    },
+    "by_action": {
+      "Theo dõi thêm": 235,
+      "Tạm dùng số ước lượng": 26,
+      "Kiểm tra máy": 16
+    }
+  },
+  "simulate": {
+    "seed": 1422,
+    "window": [
+      "2016-12-18 00:00:00",
+      "2016-12-21 23:00:00"
+    ],
+    "thresholds": {
+      "k_drop": 12.0,
+      "k_up": 12.0,
+      "stuck_hours": 4,
+      "cusum_h": 500.0,
+      "or_frozen_causal": false
+    },
+    "faults": [
+      {
+        "fault_id": "sim-1-stuck",
+        "fault_type": "STUCK",
+        "fault_vi": "Đứng số 8 giờ",
+        "station_key": 3,
+        "station_name": "Dingling",
+        "start": "2016-12-20 04:00:00",
+        "end": "2016-12-20 11:00:00",
+        "n_hours": 8,
+        "param": 108.0,
+        "detected": true,
+        "delay_hours": 3.0,
+        "first_detectors": "STUCK",
+        "hours_flagged": 5,
+        "chance_hit_clean": false,
+        "material": true,
+        "max_abs_change_ug": 211.0,
+        "first_alarm_at": "2016-12-20 07:00:00",
+        "clean_pm25_first_hour": 108.0,
+        "injected_pm25_first_hour": 108.0,
+        "virtual_first_hour": 284.83165287130936,
+        "z_first_hour": -3.1536578804109796,
+        "max_abs_z_in_fault": 3.9753900434136957,
+        "notified_at": "2016-12-20 07:00:00",
+        "notified_severity": "Theo dõi",
+        "outcome_vi": "Bắt được"
+      },
+      {
+        "fault_id": "sim-2-drop",
+        "fault_type": "DROP",
+        "fault_vi": "Tụt về 3",
+        "station_key": 9,
+        "station_name": "Shunyi",
+        "start": "2016-12-21 08:00:00",
+        "end": "2016-12-21 09:00:00",
+        "n_hours": 2,
+        "param": 3.0,
+        "detected": true,
+        "delay_hours": 0.0,
+        "first_detectors": "SPIKE_DROP",
+        "hours_flagged": 2,
+        "chance_hit_clean": false,
+        "material": true,
+        "max_abs_change_ug": 331.0,
+        "first_alarm_at": "2016-12-21 08:00:00",
+        "clean_pm25_first_hour": 291.0,
+        "injected_pm25_first_hour": 3.0,
+        "virtual_first_hour": 324.5507595725676,
+        "z_first_hour": -14.163716742658952,
+        "max_abs_z_in_fault": 14.197363411879808,
+        "notified_at": "2016-12-21 08:00:00",
+        "notified_severity": "Theo dõi",
+        "outcome_vi": "Bắt được"
+      },
+      {
+        "fault_id": "sim-3-spike",
+        "fault_type": "SPIKE",
+        "fault_vi": "Nhảy ×4",
+        "station_key": 5,
+        "station_name": "Guanyuan",
+        "start": "2016-12-18 23:00:00",
+        "end": "2016-12-19 00:00:00",
+        "n_hours": 2,
+        "param": 4.0,
+        "detected": false,
+        "delay_hours": null,
+        "first_detectors": "",
+        "hours_flagged": 0,
+        "chance_hit_clean": false,
+        "material": true,
+        "max_abs_change_ug": 813.0,
+        "first_alarm_at": null,
+        "clean_pm25_first_hour": 271.0,
+        "injected_pm25_first_hour": 1084.0,
+        "virtual_first_hour": 247.69786297811268,
+        "z_first_hour": 9.695448209166535,
+        "max_abs_z_in_fault": 9.695448209166535,
+        "notified_at": null,
+        "notified_severity": "",
+        "outcome_vi": "Bỏ sót"
+      }
+    ],
+    "caught": 2,
+    "missed": 1,
+    "alarm_station_hours": 8,
+    "alarm_hours_by_origin": {
+      "injected": 7,
+      "real": 1
+    },
+    "notifications": 5,
+    "notifications_by_level": {
+      "Nghiêm trọng": 1,
+      "Đáng chú ý": 2,
+      "Theo dõi": 2
+    },
+    "clean_alarm_station_hours_in_window": 1
+  }
+}

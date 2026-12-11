@@ -2,6 +2,7 @@ import { SegmentedControl, Stack } from '@mantine/core'
 import { useState } from 'react'
 import type { QualityMode } from '../api/quality'
 import { PageHeader } from '../components/PageHeader'
+import { GuardianNotificationTable } from '../components/GuardianNotificationTable'
 import { QualityMonitor } from '../components/QualityMonitor'
 
 const MODES = [
@@ -28,6 +29,7 @@ export function SensorFaultPage() {
         }
       />
       <QualityMonitor mode={mode} />
+      <GuardianNotificationTable />
     </Stack>
   )
 }

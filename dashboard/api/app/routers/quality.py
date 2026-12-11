@@ -77,12 +77,14 @@ RECONCILE = "staging/reconcile.json"
 LAST_RUN = "run_all/run_summary.json"
 LAST_FULL_RUN = "run_all/run_summary_full.json"
 DBT_TEST_LOG = "run_all/logs/dbt_test.log"
+# Người gác dữ liệu (routers/guardian.py) reads these; listed here so the response cache drops them on rewrite.
+GUARDIAN_FILES = ("quality/guardian/notifications.json", "quality/guardian/window_20161218_21.json")
 
 
 def artifacts_fingerprint() -> str:
     """Size + mtime of those files, so the response cache drops /quality when a run rewrites them."""
     parts = []
-    for rel in (RECONCILE, LAST_RUN, LAST_FULL_RUN, DBT_TEST_LOG):
+    for rel in (RECONCILE, LAST_RUN, LAST_FULL_RUN, DBT_TEST_LOG, *GUARDIAN_FILES):
         try:
             st = (artifacts_path() / rel).stat()
             parts.append(f"{rel}:{st.st_size}:{st.st_mtime_ns}")

@@ -1,0 +1,101 @@
+{
+  "rule": "Clean validation 2016-01..06, causal. Scan the anomaly score (-score_samples) from the strangest hour down, adding tied scores together; stop before the first score whose hours push the alarm episodes (runs of consecutive alarm hours per station, H1 count_episodes) above 0.25 per station-month x 72 = 18. Threshold = midpoint of the last kept and first refused score, rounded to 6 decimals. Gated variant: only hours with |z| >= 3 are candidates.",
+  "budget_episodes_per_station_month": 0.25,
+  "val_station_months": 72,
+  "z_gate": 3.0,
+  "primary_variant": "gated",
+  "if_params": {
+    "n_estimators": 300,
+    "max_samples": 256,
+    "max_features": 1.0,
+    "bootstrap": false,
+    "contamination": "auto",
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "features": [
+    "log_pm25",
+    "log_pm10",
+    "log_co",
+    "log_no2",
+    "log_so2",
+    "log_o3",
+    "z_virtual",
+    "log_ratio_pm25_pm10",
+    "log_ratio_pm25_co",
+    "d1_log_pm25",
+    "d1_log_pm10",
+    "d1_log_co",
+    "d1_log_no2",
+    "d1_log_so2",
+    "d1_log_o3"
+  ],
+  "locf_hours": 3,
+  "selection": {
+    "gated": {
+      "variant": "gated",
+      "threshold": 0.614452,
+      "val_alarm_episodes": 18,
+      "val_alarm_episodes_per_station_month": 0.25,
+      "val_alarm_hours": 18,
+      "val_candidate_hours": 3555,
+      "val_scored_hours": 51343,
+      "last_kept_score": 0.6151221394538879,
+      "first_refused_score": 0.613782525062561,
+      "hours_kept_in_scan": 18,
+      "budget_episodes": 18.0,
+      "train_alarm_episodes": 236,
+      "train_alarm_episodes_per_station_month": 0.5784313725490197,
+      "train_alarm_hours": 238
+    },
+    "ungated": {
+      "variant": "ungated",
+      "threshold": 0.629047,
+      "val_alarm_episodes": 18,
+      "val_alarm_episodes_per_station_month": 0.25,
+      "val_alarm_hours": 18,
+      "val_candidate_hours": 51343,
+      "val_scored_hours": 51343,
+      "last_kept_score": 0.6291402578353882,
+      "first_refused_score": 0.6289530992507935,
+      "hours_kept_in_scan": 18,
+      "budget_episodes": 18.0,
+      "train_alarm_episodes": 165,
+      "train_alarm_episodes_per_station_month": 0.40441176470588236,
+      "train_alarm_hours": 165
+    }
+  },
+  "imputation": {
+    "train": {
+      "scored_hours": 292150,
+      "pm10_missing_share": 0.0006024302584288892,
+      "co_missing_share": 0.047845284956358036,
+      "no2_missing_share": 0.019428375834331678,
+      "so2_missing_share": 0.010532260824918706,
+      "o3_missing_share": 0.02195447544069827,
+      "z_missing_share": 0.0
+    },
+    "val": {
+      "scored_hours": 51343,
+      "pm10_missing_share": 0.0006816898116588435,
+      "co_missing_share": 0.006700037006018347,
+      "no2_missing_share": 0.010478546247784508,
+      "so2_missing_share": 0.006310499970784722,
+      "o3_missing_share": 0.011004421245349902,
+      "z_missing_share": 0.0
+    },
+    "test": {
+      "scored_hours": 51808,
+      "pm10_missing_share": 0.0,
+      "co_missing_share": 0.011947961704756023,
+      "no2_missing_share": 0.009496602841260037,
+      "so2_missing_share": 0.005211550339715874,
+      "o3_missing_share": 0.021521772699197035,
+      "z_missing_share": 0.0
+    }
+  },
+  "train_rows_with_oof_virtual_share": 1.0,
+  "virtual_check_max_rel_diff": 5.940210195254185e-08,
+  "created_at": "2026-12-11T06:19:17Z",
+  "note": "No test-period hour was scored when this file was written."
+}

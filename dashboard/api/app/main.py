@@ -12,6 +12,7 @@ from app.routers import (
     compare,
     episode_end,
     episodes,
+    guardian,
     health,
     map_view,
     olap,
@@ -86,6 +87,7 @@ app.include_router(episode_end.router, prefix="/api")
 app.include_router(olap.router, prefix="/api")
 app.include_router(policy.router, prefix="/api")
 app.include_router(quality.router, prefix="/api")
+app.include_router(guardian.router, prefix="/api")
 
 
 @app.get("/")

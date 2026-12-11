@@ -1,0 +1,120 @@
+scope,year,station_name,severity,severity_rank,hours
+all,,,Nghiêm trọng,3,41
+all,,,Đáng chú ý,2,24
+all,,,Theo dõi,1,1753
+station,,Aotizhongxin,Nghiêm trọng,3,1
+station,,Aotizhongxin,Theo dõi,1,27
+station,,Changping,Nghiêm trọng,3,3
+station,,Changping,Đáng chú ý,2,1
+station,,Changping,Theo dõi,1,41
+station,,Dingling,Nghiêm trọng,3,1
+station,,Dingling,Đáng chú ý,2,3
+station,,Dingling,Theo dõi,1,52
+station,,Dongsi,Nghiêm trọng,3,23
+station,,Dongsi,Đáng chú ý,2,9
+station,,Dongsi,Theo dõi,1,1115
+station,,Guanyuan,Đáng chú ý,2,1
+station,,Guanyuan,Theo dõi,1,12
+station,,Gucheng,Nghiêm trọng,3,1
+station,,Gucheng,Đáng chú ý,2,1
+station,,Gucheng,Theo dõi,1,22
+station,,Huairou,Nghiêm trọng,3,2
+station,,Huairou,Theo dõi,1,78
+station,,Nongzhanguan,Nghiêm trọng,3,2
+station,,Nongzhanguan,Đáng chú ý,2,3
+station,,Nongzhanguan,Theo dõi,1,14
+station,,Shunyi,Theo dõi,1,19
+station,,Tiantan,Nghiêm trọng,3,3
+station,,Tiantan,Đáng chú ý,2,5
+station,,Tiantan,Theo dõi,1,326
+station,,Wanliu,Nghiêm trọng,3,3
+station,,Wanliu,Theo dõi,1,16
+station,,Wanshouxigong,Nghiêm trọng,3,2
+station,,Wanshouxigong,Đáng chú ý,2,1
+station,,Wanshouxigong,Theo dõi,1,31
+station_year,2013,Aotizhongxin,Nghiêm trọng,3,1
+station_year,2013,Aotizhongxin,Theo dõi,1,6
+station_year,2014,Aotizhongxin,Theo dõi,1,5
+station_year,2015,Aotizhongxin,Theo dõi,1,4
+station_year,2016,Aotizhongxin,Theo dõi,1,12
+station_year,2013,Changping,Nghiêm trọng,3,1
+station_year,2013,Changping,Theo dõi,1,24
+station_year,2014,Changping,Nghiêm trọng,3,1
+station_year,2014,Changping,Theo dõi,1,6
+station_year,2015,Changping,Nghiêm trọng,3,1
+station_year,2015,Changping,Đáng chú ý,2,1
+station_year,2015,Changping,Theo dõi,1,4
+station_year,2016,Changping,Theo dõi,1,7
+station_year,2013,Dingling,Đáng chú ý,2,1
+station_year,2013,Dingling,Theo dõi,1,18
+station_year,2014,Dingling,Nghiêm trọng,3,1
+station_year,2014,Dingling,Theo dõi,1,8
+station_year,2015,Dingling,Theo dõi,1,12
+station_year,2016,Dingling,Đáng chú ý,2,2
+station_year,2016,Dingling,Theo dõi,1,14
+station_year,2013,Dongsi,Nghiêm trọng,3,2
+station_year,2013,Dongsi,Đáng chú ý,2,1
+station_year,2013,Dongsi,Theo dõi,1,7
+station_year,2014,Dongsi,Theo dõi,1,40
+station_year,2015,Dongsi,Nghiêm trọng,3,1
+station_year,2015,Dongsi,Theo dõi,1,2
+station_year,2016,Dongsi,Nghiêm trọng,3,20
+station_year,2016,Dongsi,Đáng chú ý,2,8
+station_year,2016,Dongsi,Theo dõi,1,1066
+station_year,2013,Guanyuan,Theo dõi,1,7
+station_year,2014,Guanyuan,Đáng chú ý,2,1
+station_year,2014,Guanyuan,Theo dõi,1,2
+station_year,2016,Guanyuan,Theo dõi,1,3
+station_year,2013,Gucheng,Nghiêm trọng,3,1
+station_year,2013,Gucheng,Theo dõi,1,18
+station_year,2014,Gucheng,Đáng chú ý,2,1
+station_year,2014,Gucheng,Theo dõi,1,3
+station_year,2015,Gucheng,Theo dõi,1,1
+station_year,2013,Huairou,Theo dõi,1,56
+station_year,2014,Huairou,Theo dõi,1,4
+station_year,2015,Huairou,Nghiêm trọng,3,2
+station_year,2015,Huairou,Theo dõi,1,2
+station_year,2016,Huairou,Theo dõi,1,16
+station_year,2013,Nongzhanguan,Đáng chú ý,2,2
+station_year,2013,Nongzhanguan,Theo dõi,1,7
+station_year,2014,Nongzhanguan,Nghiêm trọng,3,1
+station_year,2014,Nongzhanguan,Theo dõi,1,2
+station_year,2015,Nongzhanguan,Đáng chú ý,2,1
+station_year,2015,Nongzhanguan,Theo dõi,1,3
+station_year,2016,Nongzhanguan,Nghiêm trọng,3,1
+station_year,2016,Nongzhanguan,Theo dõi,1,2
+station_year,2013,Shunyi,Theo dõi,1,8
+station_year,2014,Shunyi,Theo dõi,1,4
+station_year,2015,Shunyi,Theo dõi,1,2
+station_year,2016,Shunyi,Theo dõi,1,5
+station_year,2013,Tiantan,Theo dõi,1,5
+station_year,2014,Tiantan,Theo dõi,1,4
+station_year,2015,Tiantan,Theo dõi,1,7
+station_year,2016,Tiantan,Nghiêm trọng,3,3
+station_year,2016,Tiantan,Đáng chú ý,2,5
+station_year,2016,Tiantan,Theo dõi,1,310
+station_year,2013,Wanliu,Nghiêm trọng,3,1
+station_year,2013,Wanliu,Theo dõi,1,6
+station_year,2014,Wanliu,Nghiêm trọng,3,1
+station_year,2014,Wanliu,Theo dõi,1,1
+station_year,2015,Wanliu,Theo dõi,1,3
+station_year,2016,Wanliu,Nghiêm trọng,3,1
+station_year,2016,Wanliu,Theo dõi,1,6
+station_year,2013,Wanshouxigong,Nghiêm trọng,3,1
+station_year,2013,Wanshouxigong,Theo dõi,1,24
+station_year,2015,Wanshouxigong,Theo dõi,1,2
+station_year,2016,Wanshouxigong,Nghiêm trọng,3,1
+station_year,2016,Wanshouxigong,Đáng chú ý,2,1
+station_year,2016,Wanshouxigong,Theo dõi,1,5
+year,2013,,Nghiêm trọng,3,7
+year,2013,,Đáng chú ý,2,4
+year,2013,,Theo dõi,1,186
+year,2014,,Nghiêm trọng,3,4
+year,2014,,Đáng chú ý,2,2
+year,2014,,Theo dõi,1,79
+year,2015,,Nghiêm trọng,3,4
+year,2015,,Đáng chú ý,2,2
+year,2015,,Theo dõi,1,42
+year,2016,,Nghiêm trọng,3,26
+year,2016,,Đáng chú ý,2,16
+year,2016,,Theo dõi,1,1446

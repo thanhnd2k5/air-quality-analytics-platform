@@ -12,7 +12,7 @@ import { PolicyAuditPage } from './pages/PolicyAuditPage'
 import { PredictionsPage } from './pages/PredictionsPage'
 import { QualityPage } from './pages/QualityPage'
 import { ReplayPage } from './pages/ReplayPage'
-import { GuardianSketch } from './pages/GuardianSketch'
+import { GuardianPage } from './pages/GuardianPage'
 import { WeatherPage } from './pages/WeatherPage'
 
 export default function App() {
@@ -34,8 +34,9 @@ export default function App() {
           <Route path="/bao-truoc" element={<ForecastLevelsPage />} />
           {/* not in the sidebar: demo by URL, e.g. /phat-lai?moc=2016-12-20 17:00&tram=Wanshouxigong */}
           <Route path="/phat-lai" element={<ReplayPage />} />
-          {/* SKETCH (simulated numbers), not in the sidebar: review before the real Guardian flow. */}
-          <Route path="/phac-thao-nguoi-gac" element={<GuardianSketch />} />
+          <Route path="/nguoi-gac" element={<GuardianPage />} />
+          {/* old sketch URL (simulated numbers, removed) now opens the real view */}
+          <Route path="/phac-thao-nguoi-gac" element={<Navigate to="/nguoi-gac" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
