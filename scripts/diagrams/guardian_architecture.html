@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kiến trúc Người gác dữ liệu</title>
+<!--
+  Architecture and data-flow diagram of the "Người gác dữ liệu" (Data Guardian) subsystem.
+  Every label, threshold, file and endpoint name is taken from the code and artifacts:
+    src/quality/*.py, scripts/run_quality_monitor.py, scripts/run_guardian.py,
+    scripts/run_multi_pollutant.py, artifacts/quality/quality_report.json,
+    artifacts/quality/injection_results.csv, artifacts/quality/guardian/decision_note.md,
+    artifacts/quality/guardian/isolation_forest.md, dashboard/api/app/routers/{guardian,quality}.py,
+    dashboard/web/src/pages/{GuardianPage,ReplayPage,SensorFaultPage}.tsx.
+  Layout is explicit coordinates; edges are orthogonal with rounded corners.
+  A layout check runs after drawing (text overflow, box overlaps, edges through boxes or text,
+  edge crossings) and writes its findings to window.__report.
+  Re-render: node scripts/diagrams/render_guardian_architecture.mjs
+-->
+<style>
+  html, body { margin: 0; background: #fff; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="d" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script>
+'use strict';
+const W = 1920, H = 1080;
+const P = {
+  blue: '#2a78d6', orange: '#eb6834', aqua: '#1baf7a', ink: '#334155', soft: '#94a3b8',
+  crit: '#d03b3b', notable: '#ec835a', watch: '#fab219',
+  muted: '#5b6b80', border: '#aab6c6', track: '#e2e8f0',
+};
+const SANS = "'Be Vietnam Pro','Segoe UI',system-ui,sans-serif";
+const MONO = "Consolas,'Cascadia Mono',monospace";
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('d');
+
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+const defs = mk('defs', {});
+const L = {};
+for (const n of ['lanes', 'groups', 'edges', 'boxes', 'labels', 'badges']) L[n] = mk('g', { id: n });
+
+// ---------------------------------------------------------------- rich text
+function parse(str) {
+  const out = [];
+  const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+  let last = 0, m;
+  while ((m = re.exec(str))) {
+    if (m.index > last) out.push({ t: str.slice(last, m.index) });
+    const tok = m[0];
+    if (tok[0] === '`') out.push({ t: tok.slice(1, -1), mono: true });
+    else out.push({ t: tok.slice(2, -2), bold: true });
+    last = re.lastIndex;
+  }
+  if (last < str.length) out.push({ t: str.slice(last) });
+  return out;
+}
+const TEXTS = [];   // every text element, for the layout check
+function rich(parent, x, y, spec, o = {}) {
+  const size = o.size || 13;
+  const t = mk('text', {
+    x, y, 'font-family': SANS, 'font-size': size, fill: o.color || P.ink,
+    'font-weight': o.weight || 400, 'text-anchor': o.anchor || 'start',
+  }, parent);
+  const segs = Array.isArray(spec) ? spec : parse(spec);
+  for (const s of segs) {
+    const ts = mk('tspan', {}, t);
+    if (s.mono) { ts.setAttribute('font-family', MONO); ts.setAttribute('font-size', s.size || o.monoSize || size - 1); }
+    else if (s.size) ts.setAttribute('font-size', s.size);
+    if (s.bold) ts.setAttribute('font-weight', 700);
+    if (s.color) ts.setAttribute('fill', s.color);
+    ts.textContent = s.t;
+  }
+  TEXTS.push({ el: t, owner: o.owner || null });
+  return t;
+}
+
+// ---------------------------------------------------------------- lanes
+const LANE_TOP = 62, LANE_BOT = 770;
+const lanes = [
+  { id: 'L1', x: 16, w: 236, title: 'Nguồn & kho', color: P.blue, tint: '#f1f6fd' },
+  { id: 'L2', x: 258, w: 284, title: 'Bảng đo & trạm ảo', color: P.aqua, tint: '#eefaf5' },
+  { id: 'L3', x: 548, w: 352, title: 'Bộ dò lỗi · H1, ngưỡng đóng băng', color: P.orange, tint: '#fdf3ee' },
+  { id: 'L4', x: 906, w: 344, title: 'Đánh giá mức', color: P.ink, tint: '#f4f6f9' },
+  { id: 'L5', x: 1256, w: 316, title: 'Thông báo', color: P.blue, tint: '#f1f6fd' },
+  { id: 'L6', x: 1578, w: 322, title: 'Phục vụ', color: P.aqua, tint: '#eefaf5' },
+];
+const IN = 13; // box inset inside a lane
+const lane = {};
+for (const l of lanes) { l.x2 = l.x + l.w; l.bx = l.x + IN; l.bw = l.w - 2 * IN; l.bx2 = l.bx + l.bw; lane[l.id] = l; }
+
+// ---------------------------------------------------------------- boxes
+const B = {};
+function box(o) {
+  const n = (o.lines || []).length;
+  let h = o.h;
+  if (!h) h = o.title ? 37 + 17 * n : 20 + 17 * n;
+  const b = Object.assign({ kind: 'proc' }, o, { h });
+  b.x2 = b.x + b.w; b.y2 = b.y + h; b.cx = b.x + b.w / 2; b.cy = b.y + h / 2;
+  b.textEls = [];
+  B[o.id] = b;
+  return b;
+}
+function stack(list, y0, gap = 16) {
+  let y = y0;
+  for (const o of list) { o.y = y; const b = box(o); y = b.y2 + gap; }
+}
+
+const KIND = {
+  proc:    { fill: '#ffffff', stroke: P.border, sw: 1.2 },
+  config:  { fill: '#e9f2fc', stroke: P.blue, sw: 1.3 },
+  store:   { fill: '#ffffff', stroke: P.border, sw: 1.2, accent: P.aqua },
+  file:    { fill: '#ffffff', stroke: P.border, sw: 1.2, accent: P.aqua },
+  softflag:{ fill: '#f6f8fb', stroke: P.soft, sw: 1.1, text: P.muted },
+  opt:     { fill: '#fff6f1', stroke: P.orange, sw: 1.3, dash: '7 4' },
+  tried:   { fill: '#f6f7f9', stroke: P.soft, sw: 1.6, dash: '1.5 4', text: '#5f6b7a' },
+  panel:   { fill: '#ffffff', stroke: P.border, sw: 1.2 },
+  tag:     { fill: '#fff6f1', stroke: P.orange, sw: 1.1 },
+  q:       { fill: '#ffffff', stroke: P.ink, sw: 1.3 },
+  group:   { fill: 'rgba(255,255,255,0.6)', stroke: '#c3cdd9', sw: 1.1 },
+};
+const LEVEL = {
+  crit:    { color: P.crit, fill: '#fcebeb' },
+  notable: { color: P.notable, fill: '#fdf0ea' },
+  watch:   { color: P.watch, fill: '#fff7e0' },
+};
+
+function drawBox(b) {
+  const k = KIND[b.kind] || KIND.proc;
+  const layer = b.kind === 'group' ? L.groups : L.boxes;
+  const g = mk('g', { id: 'box-' + b.id }, layer);
+  let fill = k.fill, stroke = k.stroke, accent = k.accent;
+  if (b.level) { fill = LEVEL[b.level].fill; stroke = LEVEL[b.level].color; accent = LEVEL[b.level].color; }
+  const rx = b.kind === 'q' ? b.h / 2 : (b.kind === 'group' ? 10 : 7);
+  const r = mk('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx, fill, stroke, 'stroke-width': k.sw }, g);
+  if (k.dash) r.setAttribute('stroke-dasharray', k.dash);
+  if (b.level) r.setAttribute('stroke-width', 1.4);
+  let tx = b.labelX ?? (b.x + 10);
+  if (accent) {
+    mk('rect', { x: b.x + 0.6, y: b.y + 0.6, width: 4.5, height: b.h - 1.2, rx: 2, fill: accent }, g);
+    tx = b.x + 14;
+  }
+  const textColor = k.text || P.ink;
+  if (b.kind === 'q') {
+    b.textEls.push(rich(g, b.cx, b.cy + 4.5, b.title, { anchor: 'middle', owner: b.id, weight: 600 }));
+    return;
+  }
+  let titleX = tx;
+  if (b.badge) {
+    const bx = tx + 10, by = b.y + (b.kind === 'group' ? 15 : 19);
+    mk('circle', { cx: bx, cy: by, r: 10.5, fill: P.blue }, L.badges);
+    const bt = mk('text', { x: bx, y: by + 4.2, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 12,
+      'font-weight': 700, fill: '#fff' }, L.badges);
+    bt.textContent = String(b.badge);
+    titleX = tx + 26;
+  }
+  if (b.kind === 'group') {
+    if (b.title) b.textEls.push(rich(g, titleX, b.y + 20, b.title, { weight: 600, color: P.muted, owner: b.id }));
+    return;
+  }
+  let y = b.y + 24;
+  if (b.title) {
+    b.textEls.push(rich(g, titleX, y, b.title, { size: 14, weight: 700, color: b.titleColor || textColor, owner: b.id, monoSize: 13 }));
+    y += 18;
+  } else {
+    y = b.y + 22;
+  }
+  for (const line of (b.lines || [])) {
+    const plain = typeof line === 'string' || Array.isArray(line);
+    const spec = plain ? line : line.t;
+    const o = plain ? {} : line;
+    b.textEls.push(rich(g, tx + (o.dx || 0), y, spec, { size: o.size || 13, color: o.color || textColor, owner: b.id, weight: o.weight }));
+    y += 17;
+  }
+  if (b.after) b.after(g, b);
+}
+
+// ---------------------------------------------------------------- edges
+const STYLE = {
+  data:  { stroke: P.ink, dash: null, w: 1.6 },
+  ctrl:  { stroke: P.blue, dash: '5 4', w: 1.5 },
+  opt:   { stroke: P.orange, dash: '8 5', w: 1.7 },
+  tried: { stroke: P.soft, dash: '1.5 4.5', w: 2.1, cap: 'round' },
+};
+for (const [name, s] of Object.entries(STYLE)) {
+  const m = mk('marker', { id: 'arr-' + name, viewBox: '0 0 10 10', refX: 9.4, refY: 5, markerWidth: 9, markerHeight: 9,
+    markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+  mk('path', { d: 'M0,0.6 L10,5 L0,9.4 z', fill: s.stroke }, m);
+}
+function roundedPath(pts, r = 9) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 + (x0 - x1) / l1 * rr, ay = y1 + (y0 - y1) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+const EDGES = [];
+function edge(id, style, pts, labels = []) {
+  EDGES.push({ id, style, pts, labels });
+}
+function drawEdge(e) {
+  const s = STYLE[e.style];
+  const p = mk('path', { d: roundedPath(e.pts), fill: 'none', stroke: s.stroke, 'stroke-width': s.w,
+    'marker-end': `url(#arr-${e.style})`, 'stroke-linejoin': 'round' }, L.edges);
+  if (s.dash) p.setAttribute('stroke-dasharray', s.dash);
+  if (s.cap) p.setAttribute('stroke-linecap', s.cap);
+  e.labelEls = [];
+  for (const lb of e.labels) {
+    const g = mk('g', {}, L.labels);
+    const t = rich(g, lb.x, lb.y, lb.t, { size: lb.size || 12, color: lb.color || s.stroke, anchor: lb.anchor || 'start',
+      weight: lb.weight || 600, owner: 'edge:' + e.id });
+    if (lb.bg !== false) {
+      const bb = t.getBBox();
+      const r = mk('rect', { x: bb.x - 3, y: bb.y - 1, width: bb.width + 6, height: bb.height + 2, rx: 3,
+        fill: lb.bgColor || '#ffffff', opacity: 0.94 });
+      g.insertBefore(r, t);
+    }
+    e.labelEls.push(t);
+  }
+}
+// anchors
+const tp = (b, x) => [x ?? b.cx, b.y];
+const bot = (b, x) => [x ?? b.cx, b.y2];
+const lft = (b, y) => [b.x, y ?? b.cy];
+const rgt = (b, y) => [b.x2, y ?? b.cy];
+function hMid(a, b) { const lo = Math.max(a.y, b.y), hi = Math.min(a.y2, b.y2); return (lo + hi) / 2; }
+function vMid(a, b) { const lo = Math.max(a.x, b.x), hi = Math.min(a.x2, b.x2); return (lo + hi) / 2; }
+const down = (a, b, x) => [bot(a, x ?? vMid(a, b)), tp(b, x ?? vMid(a, b))];
+const up = (a, b, x) => [tp(a, x ?? vMid(a, b)), bot(b, x ?? vMid(a, b))];
+const right = (a, b, y) => [rgt(a, y ?? hMid(a, b)), lft(b, y ?? hMid(a, b))];
+
+// ================================================================= content
+const l1 = lane.L1, l2 = lane.L2, l3 = lane.L3, l4 = lane.L4, l5 = lane.L5, l6 = lane.L6;
+const Y0 = 114;
+
+// ---- lane 2 first (lane 1 aligns to it)
+stack([
+  { id: 'P3', kind: 'config', x: l2.bx, w: l2.bw, title: 'Bước fit · chọn trên val sạch',
+    lines: ['`run_quality_monitor.py --stage fit`', 'trạm ảo: idw3 · median3 · **histgb ✓** · mlp',
+      'ngưỡng: ≈ 1 đợt báo/trạm/tháng', 'val sạch = 01–06/2016'] },
+  { id: 'P1', badge: 2, x: l2.bx, w: l2.bw, title: 'Bảng đo theo giờ',
+    lines: ['`panel.py` · `load_hourly_panel`', '12 trạm × 35.064 giờ = 420.768 dòng'] },
+  { id: 'P2', badge: 3, x: l2.bx, w: l2.bw, title: 'Trạm ảo: ước từ hàng xóm',
+    lines: ['PM2.5 của 11 trạm khác ở t và t−1', '+ thời tiết tại trạm, giờ, tháng', 'không đọc số của chính trạm',
+      '`virtual_station.py` · 1 mô hình/trạm'] },
+  { id: 'P4', badge: 4, x: l2.bx, w: l2.bw, title: 'Độ lệch z',
+    lines: ['z = (log1p đo − log1p ảo) / s', 's = 1,4826 · MAD theo trạm × mùa', 'train: số ảo out-of-fold',
+      '(lần lượt bỏ 1 năm train)'] },
+], Y0);
+
+// ---- lane 1
+box({ id: 'ORCH', kind: 'config', x: l1.bx, y: Y0, w: l1.bw, title: 'Điều phối',
+  lines: ['`run_all.py --with-quality`', 'Docker: `postgres` · `minio`'] });
+const a1h = 37 + 17 * 3;
+stack([
+  { id: 'A1', kind: 'store', badge: 1, x: l1.bx, w: l1.bw, title: 'UCI #501 · 12 trạm',
+    lines: ['đo mỗi giờ: PM2.5, khí, thời tiết', '`data/raw/uci/*.csv`', '03/2013 → 02/2017'] },
+  { id: 'A2', kind: 'store', x: l1.bx, w: l1.bw, title: 'MinIO · hồ dữ liệu',
+    lines: ['`ingest_uci_station.py`', '`process_uci_station.py`', 'CSV gốc → Parquet'] },
+  { id: 'A3', kind: 'store', x: l1.bx, w: l1.bw, title: 'PostgreSQL · staging',
+    lines: ['`load_staging.py`', '`staging.air_quality_hourly`'] },
+  { id: 'A4', kind: 'store', x: l1.bx, w: l1.bw, title: 'dbt · kho hình sao',
+    lines: ['`dwh.fact_air_quality_hourly`', 'lưới trạm × giờ'] },
+  { id: 'A5', kind: 'file', x: l1.bx, w: l1.bw, title: 'Ma trận đặc trưng (khóa)',
+    lines: ['`feature_matrix_v2.parquet`', 'dựng lại từ kho'] },
+], Math.round(B.P1.cy - a1h / 2));
+
+// ---- lane 3
+box({ id: 'C', kind: 'config', x: l3.bx, y: Y0, w: l3.bw, title: '`FROZEN_THRESHOLDS` · `constants.py`',
+  lines: ['chọn trên val sạch rồi đóng băng,', 'trước mọi con số trên test'] });
+const gY = B.C.y2 + 16;
+box({ id: 'G', kind: 'group', badge: 5, x: l3.bx, y: gY, w: l3.bw, h: 330, title: '4 bộ dò báo lỗi · causal: chỉ đọc giờ ≤ t' });
+{
+  const rx = l3.bx + 9, rw = l3.bw - 18;
+  stack([
+    { id: 'D1', x: rx, w: rw, title: '`SPIKE_DROP` · Tụt bất thường', lines: ['z ≤ −12 và |đo − ảo| ≥ 20 µg/m³'] },
+    { id: 'D2', x: rx, w: rw, title: '`SPIKE_UP` · Nhảy bất thường', lines: ['z ≥ +12 và |đo − ảo| ≥ 20 µg/m³'] },
+    { id: 'D3', x: rx, w: rw, title: '`STUCK` · Đứng số', lines: ['≥ 4 giờ trong dải 1 µg/m³, trạm khác đổi ≥ 20'] },
+    { id: 'D4', x: rx, w: rw, title: '`DRIFT` · Trôi dần', lines: ['CUSUM 2 phía trên z cắt ±4, k = 0,5, h = 500'] },
+    { id: 'D5', kind: 'softflag', x: rx, w: rw, title: '`PM25_GT_PM10` · cờ mềm', lines: ['PM2.5 > PM10 + 10: chỉ hiển thị, không báo'] },
+  ], gY + 28, 6);
+  B.G.h = B.D5.y2 + 9 - B.G.y; B.G.y2 = B.G.y + B.G.h; B.G.cy = B.G.y + B.G.h / 2;
+}
+stack([
+  { id: 'U', x: l3.bx, w: l3.bw, title: 'Hợp cờ báo → đợt báo',
+    lines: ['đợt = các giờ báo liền nhau ở 1 trạm', '→ `flags.parquet`'] },
+  { id: 'T', badge: 6, x: l3.bx, w: l3.bw, title: 'Thay số tại giờ báo',
+    lines: ['`pm25_used` = số trạm ảo', 'giờ không báo: giữ nguyên số đo', '→ `virtual_series.parquet`'] },
+], B.G.y2 + 16);
+
+// ---- lane 4
+stack([
+  { id: 'M', kind: 'store', x: l4.bx, w: l4.bw, title: 'Mô hình t+1 đã khóa',
+    lines: ['`models/pm25_alert/model.joblib`', 'ngưỡng quyết định 0,5', 'chỉ đọc, không học lại'] },
+  { id: 'S', badge: 7, x: l4.bx, w: l4.bw, title: 'Chấm 2 lần tại cùng mốc giờ',
+    lines: ['`severity.py` · 1.818 giờ báo 2013–2016', 'p_raw: dòng ma trận như đã công bố',
+      'p_sub: PM2.5 dựng lại từ `pm25_used`', '(`recompute_pm25_features`)'] },
+], Y0);
+const qgY = B.S.y2 + 16;
+box({ id: 'QG', kind: 'group', badge: 8, x: l4.bx, y: qgY, w: l4.bw, h: 100, labelX: l4.bx + 94, title: 'Quy tắc mức (cố định trước)' });
+{
+  const qx = l4.bx + 8, qw = 144, cx = l4.bx2 - 8 - 124, cw = 124;
+  const chips = [
+    { id: 'C0', level: 'watch', title: 'Theo dõi', lines: ['không chấm được', '201 giờ'] },
+    { id: 'C1', level: 'crit', title: 'Nghiêm trọng', lines: ['quyết định đổi', '41 giờ'] },
+    { id: 'C2', level: 'notable', title: 'Đáng chú ý', lines: ['|Δp| ≥ 0,2', '24 giờ'] },
+    { id: 'C3', level: 'watch', title: 'Theo dõi', lines: ['còn lại', '1.552 giờ'] },
+  ];
+  let y = qgY + 30;
+  chips.forEach((c) => { c.x = cx; c.w = cw; c.y = y; c.kind = 'proc'; box(c); y = B[c.id].y2 + 7; });
+  const qs = [['Q0', 'Có dòng ma trận?'], ['Q1', 'Quyết định 0,5 đổi?'], ['Q2', '|p_sub − p_raw| ≥ 0,2?']];
+  qs.forEach(([id, t], i) => { const c = B['C' + i]; box({ id, kind: 'q', x: qx, w: qw, y: c.cy - 17, h: 34, title: t }); });
+  B.QG.h = B.C3.y2 + 8 - B.QG.y; B.QG.y2 = B.QG.y + B.QG.h; B.QG.cy = B.QG.y + B.QG.h / 2;
+}
+box({ id: 'O', kind: 'file', x: l4.bx, y: B.QG.y2 + 16, w: l4.bw, title: 'Mức của từng giờ báo',
+  lines: ['→ `severity.parquet` · `severity_counts.csv`'] });
+
+// ---- lane 5
+const dot = (c, a, b) => [{ t: '● ', color: c }, { t: a, bold: true }, { t: ' → ' + b }];
+stack([
+  { id: 'K', kind: 'config', x: l5.bx, w: l5.bw, title: 'Việc nên làm theo mức (cố định)',
+    lines: [{ t: dot(P.crit, 'Nghiêm trọng', 'Tạm dùng số ước lượng') }, { t: dot(P.notable, 'Đáng chú ý', 'Kiểm tra máy') },
+      { t: dot(P.watch, 'Theo dõi', 'Theo dõi thêm') }] },
+  { id: 'N1', badge: 9, x: l5.bx, w: l5.bw, title: 'Gom theo đợt báo · `guardian.py`',
+    lines: ['1 tin/đợt, phát ở giờ đầu của đợt', 'mẫu câu tiếng Việt cố định', '260 đợt → 277 tin'] },
+], Y0);
+{
+  const w2 = (l5.bw - 12) / 2;
+  box({ id: 'F1', x: l5.bx, y: B.N1.y2 + 16, w: w2, title: 'Tin đầu', lines: ['giờ đầu đợt', '260 tin'] });
+  box({ id: 'E1', x: l5.bx + w2 + 12, y: B.N1.y2 + 16, w: w2, title: 'Nâng mức', lines: ['mức tăng trong đợt', '17 tin'] });
+  stack([
+    { id: 'J', kind: 'file', x: l5.bx, w: l5.bw, title: '`notifications.parquet` · `.json`', lines: ['277 tin · API đọc trực tiếp'] },
+    { id: 'R', badge: 10, x: l5.bx, w: l5.bw, title: 'Gửi đi · `run_guardian.py`',
+      lines: ['`--min-severity` (mặc định Nghiêm trọng)', '`--start` `--end` `--scenario` `--limit 20`',
+        'không có cờ: không gửi gì'] },
+  ], B.F1.y2 + 16);
+  box({ id: 'DR', x: l5.bx, y: B.R.y2 + 16, w: w2, title: '`--dry-run`', lines: ['in ra, không gửi'] });
+  box({ id: 'SD', kind: 'opt', x: l5.bx + w2 + 12, y: B.R.y2 + 16, w: w2, title: '`--send`', lines: ['tắt mặc định'] });
+  box({ id: 'ENV', kind: 'opt', x: l5.bx, y: B.SD.y2 + 16, w: l5.bw, title: 'Telegram · Email (SMTP)',
+    lines: ['chỉ đọc biến môi trường, không lưu repo:', '`GUARDIAN_TELEGRAM_TOKEN` · `_CHAT_ID`',
+      '`GUARDIAN_SMTP_HOST` · `_PORT` · `_USER`', '`_PASSWORD` · `GUARDIAN_MAIL_TO` · `_FROM`'] });
+}
+
+// ---- lane 6
+box({ id: 'WG', kind: 'group', badge: 12, x: l6.bx, y: Y0, w: l6.bw, h: 100, title: 'Web (React) · `dashboard/web`' });
+{
+  const wx = l6.bx + 8, ww = l6.bw - 16;
+  stack([
+    { id: 'W1', x: wx, w: ww, title: '`/nguoi-gac` · Người gác dữ liệu', lines: ['`GuardianPage.tsx`', 'đọc `/guardian/window`'] },
+    { id: 'W2', x: wx, w: ww, title: '`/phat-lai` · Phát lại', lines: ['`ReplayPage.tsx` · `?mophong=1`', 'đọc `/guardian/window`'] },
+    { id: 'W3', x: wx, w: ww, title: '`/may-do-hong` · Máy đo hỏng',
+      lines: ['`SensorFaultPage.tsx` · bảng 277 tin', 'đọc `/guardian/notifications`', '+ `/alarms*` · `/virtual` (từ kho)'] },
+    { id: 'TAG', kind: 'tag', x: wx, w: ww, lines: [{ t: 'số mô phỏng luôn mang nhãn', color: P.ink },
+      { t: '«Mô phỏng: lỗi được tiêm có chủ đích»', weight: 700, color: '#b8461c' }] },
+  ], Y0 + 28, 6);
+  B.WG.h = B.TAG.y2 + 8 - B.WG.y; B.WG.y2 = B.WG.y + B.WG.h; B.WG.cy = B.WG.y + B.WG.h / 2;
+}
+stack([
+  { id: 'API', badge: 11, x: l6.bx, w: l6.bw, title: 'FastAPI · `dashboard/api`',
+    lines: [{ t: '`routers/guardian.py` (đọc tệp JSON)', color: P.muted }, '`/api/quality/guardian/notifications`',
+      '`/api/quality/guardian/window`', { t: '`routers/quality.py` (đọc kho)', color: P.muted },
+      '`/api/quality/alarms` · `/alarms/summary`', '`/api/quality/virtual`'] },
+  { id: 'D', kind: 'store', x: l6.bx, w: l6.bw, title: 'Nạp kho · `--stage load`',
+    lines: ['`persist.py`: TRUNCATE + COPY', '→ `staging.station_quality_*_raw`', 'dbt `tag:v3_quality`: kiểm rồi đăng',
+      '→ `dwh.fact_quality_alarm`', '→ `mart.v_air_quality_hourly_audited`'] },
+], B.WG.y2 + 16);
+
+// ---- bottom band
+const BAND = 800;
+box({ id: 'IF', kind: 'tried', x: 16, y: BAND, w: 414, title: 'Isolation Forest đa chất · đã thử, không dùng',
+  lines: ['`multi_pollutant.py` · 15 đặc trưng: 6 chất, z, tỉ lệ, Δ 1 giờ', 'cổng |z| ≥ 3 · ngưỡng chọn trên val, test chạy 1 lần',
+    'nhảy ×3–5 bắt được: 3,3 % → 3,7 % (**+0,3 điểm**)', 'báo nhầm: **0,46 → 0,81** đợt/trạm/tháng',
+    'trượt kiểm tra «cả thành phố ×3» (Tết, 08/02/2016)', '✕ không đưa lên web · `isolation_forest.md`'] });
+box({ id: 'CASE', x: 16, y: B.IF.y2 + 12, w: 414, title: 'Ca thật · Wanshouxigong, 15:00 20/12/2016',
+  lines: ['số đo 3, trạm ảo 461 µg/m³ (`SPIKE_DROP`, z −26)',
+    [{ t: 'p 58,5 % → 97,9 %: vẫn cảnh báo → ' }, { t: 'Đáng chú ý', bold: true, color: '#c4572c' }]] });
+
+const evalBars = [
+  ['Tụt về 3 µg/m³ (1–3 giờ)', 52.7, '52,7 %'],
+  ['Nhảy ×3–5 (1–3 giờ)', 3.3, '3,3 %'],
+  ['Đứng số (6–48 giờ)', 84, '84 %'],
+  ['Trôi ±20–50 % (3–14 ngày)', 15, '15 %'],
+  ['Nhiễu ×3 (không thiết kế)', 0, '0 %'],
+];
+box({ id: 'EV', kind: 'panel', x: 442, y: BAND, w: 548, h: 232, title: 'Đánh giá H1 · `inject.py` + `evaluate.py`',
+  lines: ['seed 1422 × 20 bản · 760 lỗi tiêm vào 07–12/2016 (test), cùng mã bộ dò',
+    { t: 'tỉ lệ bắt được theo loại lỗi (theo đợt, chế độ causal):', color: P.muted, size: 12 }],
+  after(g, b) {
+    let y = b.y + 24 + 18 + 17 * 2 + 4;
+    const lx = b.x + 10, tx = b.x + 210, tw = 250;
+    for (const [lab, v, txt] of evalBars) {
+      b.textEls.push(rich(g, lx, y, lab, { owner: b.id }));
+      mk('rect', { x: tx, y: y - 10, width: tw, height: 11, rx: 2, fill: P.track }, g);
+      if (v > 0) mk('rect', { x: tx, y: y - 10, width: tw * v / 100, height: 11, rx: 2, fill: P.blue }, g);
+      b.textEls.push(rich(g, tx + tw + 8, y, txt, { owner: b.id, weight: 700 }));
+      y += 19;
+    }
+    y += 5;
+    b.textEls.push(rich(g, lx, y, 'báo nhầm trên test sạch: **0,46** đợt/trạm/tháng (33 đợt)', { owner: b.id }));
+    y += 17;
+    b.textEls.push(rich(g, lx, y, 'nhân chứng độc lập: trạm Đại sứ quán Mỹ (UCI #394) · `witness.py`', { owner: b.id }));
+  } });
+
+box({ id: 'SIM', kind: 'panel', x: 1002, y: BAND, w: 564, h: 232, title: 'Kịch bản mô phỏng · `guardian_sim.py`',
+  lines: ['`SIM_SEED = 1422` · cửa sổ 18–21/12/2016 · tiêm bằng `inject.apply_faults`'] });
+{
+  const sy = BAND + 62;
+  box({ id: 'SA', x: 1012, y: sy, w: 186, title: '3 lỗi tiêm', lines: ['Đứng số 8 giờ · Dingling', 'Tụt về 3 · Shunyi', 'Nhảy ×4 · Guanyuan'] });
+  box({ id: 'SB', x: 1222, y: sy, w: 160, title: 'Chạy lại đúng mã', lines: ['`score_panel`, `detect`', 'ngưỡng đóng băng', 'thay số → mức → tin'] });
+  box({ id: 'SC', x: 1406, y: sy, w: 150, title: 'Kết quả', lines: ['bắt sau 3 giờ', 'bắt ngay giờ đầu', [{ t: 'trượt', bold: true }, { t: ': z 9,7 < 12' }]] });
+  B.SIM.extra = [
+    'Wanshouxigong giữ nguyên để so với ca thật; lỗi trượt vẫn ghi là trượt',
+    'mã bộ dò, ngưỡng, mẫu câu dùng chung với luồng thật (②–⑨)',
+  ];
+  B.SIM.after = (g, b) => {
+    let y = B.SA.y2 + 22;
+    for (const t of b.extra) { b.textEls.push(rich(g, b.x + 10, y, t, { owner: b.id, color: P.muted })); y += 17; }
+  };
+}
+box({ id: 'JS', kind: 'file', x: l6.bx, y: BAND, w: l6.bw, title: '`window_20161218_21.json`',
+  lines: ['cửa sổ 18–21/12: thật + mô phỏng', '+ `simulation_*.parquet`'] });
+
+// ================================================================= edges
+const xL1L = l1.x + 6.5;            // lane 1 left margin
+const xL2R = l2.x2 - 6.5;           // lane 2 right margin
+const xL4L = l4.x + 6.5;            // lane 4 left margin
+const xL4R = l4.x2 - 6.5;           // lane 4 right margin
+const xG45 = (l4.x2 + l5.x) / 2;    // gap lane 4 | lane 5
+const xG56 = (l5.x2 + l6.x) / 2;    // gap lane 5 | lane 6
+const xL6R = l6.x2 - 6.5;           // lane 6 right margin
+const yTop = 100;                   // corridor under the lane headers
+const yBus = (LANE_BOT + BAND) / 2 - 4; // corridor between lanes and the bottom band
+
+// lane 1
+edge('orch', 'ctrl', down(B.ORCH, B.A1));
+edge('a12', 'data', down(B.A1, B.A2));
+edge('a23', 'data', down(B.A2, B.A3));
+edge('a34', 'data', down(B.A3, B.A4));
+edge('a45', 'data', down(B.A4, B.A5));
+edge('a1p1', 'data', right(B.A1, B.P1));
+// matrix -> scoring, over the top corridor
+edge('matrix', 'data', [lft(B.A5), [xL1L, B.A5.cy], [xL1L, yTop], [xL4R, yTop], [xL4R, B.S.y + 30], rgt(B.S, B.S.y + 30)],
+  [{ t: 'ma trận khóa → đầu vào p_raw', x: 640, y: yTop + 4, color: P.ink }]);
+// lane 2
+edge('p3c', 'ctrl', right(B.P3, B.C, B.P3.y + 26));
+edge('p3p2', 'ctrl', [rgt(B.P3, B.P3.y2 - 22), [xL2R, B.P3.y2 - 22], [xL2R, B.P2.y + 30], rgt(B.P2, B.P2.y + 30)]);
+edge('p12', 'data', down(B.P1, B.P2));
+edge('p24', 'data', down(B.P2, B.P4));
+edge('p4g', 'data', right(B.P4, B.G), [{ t: 'z', x: B.P4.x2 + 5, y: hMid(B.P4, B.G) - 6, size: 12, bg: false }]);
+{
+  const x = B.P4.x2 - 34;
+  edge('p4t', 'data', [bot(B.P4, x), [x, B.T.cy], lft(B.T)], [{ t: 'số ảo', x: x - 6, y: B.T.cy - 30, anchor: 'end', bgColor: l2.tint }]);
+}
+edge('p4if', 'tried', [bot(B.P4, B.P4.x + 40), tp(B.IF, B.P4.x + 40)], [{ t: 'z, thêm 5 chất', x: B.P4.x + 48, y: 640, color: '#6b7787', bgColor: l2.tint }]);
+// lane 3
+edge('cg', 'ctrl', down(B.C, B.G));
+edge('gu', 'data', down(B.G, B.U));
+edge('ut', 'data', down(B.U, B.T));
+edge('ts', 'data', [rgt(B.T), [xL4L, B.T.cy], [xL4L, B.S.y2 - 24], lft(B.S, B.S.y2 - 24)],
+  [{ t: '`pm25_used`', x: xL4L + 3, y: B.T.cy - 8, size: 12, bg: false, color: P.ink }]);
+edge('bus', 'data', [bot(B.T), [B.T.cx, yBus], [B.D.cx, yBus], bot(B.D)],
+  [{ t: '`flags.parquet` + `virtual_series.parquet` → nạp kho', x: 1180, y: yBus + 4, anchor: 'middle', color: P.ink }]);
+// lane 4
+edge('ms', 'data', down(B.M, B.S));
+edge('sq', 'data', [bot(B.S, B.Q0.cx), tp(B.Q0)]);
+edge('q0c0', 'data', right(B.Q0, B.C0, B.Q0.cy), [{ t: 'không', x: (B.Q0.x2 + B.C0.x) / 2, y: B.Q0.cy - 6, anchor: 'middle', size: 11, bg: false }]);
+edge('q0q1', 'data', down(B.Q0, B.Q1, B.Q0.cx), [{ t: 'có', x: B.Q0.cx + 7, y: (B.Q0.y2 + B.Q1.y) / 2 + 4, size: 11, bg: false }]);
+edge('q1c1', 'data', right(B.Q1, B.C1, B.Q1.cy), [{ t: 'có', x: (B.Q1.x2 + B.C1.x) / 2, y: B.Q1.cy - 6, anchor: 'middle', size: 11, bg: false }]);
+edge('q1q2', 'data', down(B.Q1, B.Q2, B.Q1.cx), [{ t: 'không', x: B.Q1.cx + 7, y: (B.Q1.y2 + B.Q2.y) / 2 + 4, size: 11, bg: false }]);
+edge('q2c2', 'data', right(B.Q2, B.C2, B.Q2.cy), [{ t: 'có', x: (B.Q2.x2 + B.C2.x) / 2, y: B.Q2.cy - 6, anchor: 'middle', size: 11, bg: false }]);
+edge('q2c3', 'data', [bot(B.Q2), [B.Q2.cx, B.C3.cy], lft(B.C3)], [{ t: 'không', x: B.Q2.cx + 7, y: B.Q2.y2 + 18, size: 11, bg: false }]);
+edge('qo', 'data', down(B.QG, B.O, B.QG.cx));
+edge('on1', 'data', [rgt(B.O), [xG45, B.O.cy], [xG45, B.N1.y + 30], lft(B.N1, B.N1.y + 30)]);
+// lane 5
+edge('kn', 'ctrl', down(B.K, B.N1));
+edge('nf', 'data', down(B.N1, B.F1, B.F1.cx));
+edge('ne', 'data', down(B.N1, B.E1, B.E1.cx));
+edge('fj', 'data', down(B.F1, B.J, B.F1.cx));
+edge('ej', 'data', down(B.E1, B.J, B.E1.cx));
+edge('jr', 'data', down(B.J, B.R));
+edge('japi', 'data', [rgt(B.J), [xG56, B.J.cy], [xG56, B.API.y + 34], lft(B.API, B.API.y + 34)]);
+edge('rdr', 'data', down(B.R, B.DR, B.DR.cx));
+edge('rsd', 'opt', down(B.R, B.SD, B.SD.cx));
+edge('senv', 'opt', down(B.SD, B.ENV, B.SD.cx));
+// lane 6
+edge('dapi', 'data', up(B.D, B.API));
+edge('apiweb', 'data', up(B.API, B.WG));
+// bottom band
+edge('sab', 'data', right(B.SA, B.SB));
+edge('sbc', 'data', right(B.SB, B.SC));
+edge('scjs', 'data', [rgt(B.SC), [xG56, B.SC.cy], [xG56, B.JS.cy], lft(B.JS)]);
+edge('jsapi', 'data', [rgt(B.JS), [xL6R, B.JS.cy], [xL6R, B.API.y2 - 26], rgt(B.API, B.API.y2 - 26)],
+  []);
+
+// ================================================================= draw
+// title
+const tt = rich(svg, 24, 42, 'Kiến trúc Người gác dữ liệu', { size: 26, weight: 700 });
+const tw = tt.getBBox().width;
+rich(svg, 24 + tw + 18, 41, 'kiểm từng số đo PM2.5 của 12 trạm Bắc Kinh trước khi mô hình cảnh báo giờ tới dùng nó · H1 bộ dò + bước B mức, C thông báo, D mô phỏng',
+  { size: 14, color: P.muted });
+
+for (const l of lanes) {
+  mk('rect', { x: l.x, y: LANE_TOP, width: l.w, height: LANE_BOT - LANE_TOP, rx: 10, fill: l.tint }, L.lanes);
+  mk('rect', { x: l.x + 12, y: LANE_TOP + 10, width: 4, height: 16, rx: 1.5, fill: l.color }, L.lanes);
+  rich(L.lanes, l.x + 22, LANE_TOP + 23, l.title, { size: 14, weight: 700 });
+}
+for (const b of Object.values(B)) drawBox(b);
+for (const e of EDGES) drawEdge(e);
+
+// legend
+{
+  const x = 1584, y = 884, w = 316, h = 148;
+  const g = mk('g', { id: 'legend' }, L.boxes);
+  mk('rect', { x, y, width: w, height: h, rx: 8, fill: '#ffffff', stroke: P.border, 'stroke-width': 1.1 }, g);
+  rich(g, x + 12, y + 22, 'Chú giải', { size: 14, weight: 700, owner: 'legend' });
+  const rows = [
+    ['data', 'dữ liệu'], ['ctrl', 'điều khiển / cấu hình'], ['opt', 'tùy chọn, tắt mặc định'], ['tried', 'đã thử, không dùng'],
+  ];
+  rows.forEach(([s, t], i) => {
+    const yy = y + 44 + i * 20;
+    const st = STYLE[s];
+    const p = mk('path', { d: `M${x + 14},${yy - 4} L${x + 62},${yy - 4}`, stroke: st.stroke, 'stroke-width': st.w, fill: 'none',
+      'marker-end': `url(#arr-${s})` }, g);
+    if (st.dash) p.setAttribute('stroke-dasharray', st.dash);
+    if (st.cap) p.setAttribute('stroke-linecap', st.cap);
+    rich(g, x + 74, yy, t, { owner: 'legend' });
+  });
+  const yy = y + 44 + 4 * 20;
+  mk('circle', { cx: x + 24, cy: yy - 4, r: 9.5, fill: P.blue }, g);
+  const bt = mk('text', { x: x + 24, y: yy, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#fff' }, g);
+  bt.textContent = '1';
+  rich(g, x + 74, yy, 'bước trên luồng chính', { owner: 'legend' });
+  B.LEG = { id: 'LEG', kind: 'legend', x, y, w, h, x2: x + w, y2: y + h, textEls: [] };
+}
+// footer
+rich(svg, 24, 1066, 'Nguồn: `src/quality/*.py` · `scripts/run_quality_monitor.py`, `run_guardian.py`, `run_multi_pollutant.py`, `run_all.py` · `artifacts/quality/quality_report.json`, `injection_results.csv`, `guardian/decision_note.md`, `guardian/isolation_forest.md` · `dashboard/api/app/routers/{guardian,quality}.py` · `dashboard/web/src/pages/`',
+  { size: 12, color: P.muted, monoSize: 11.5 });
+
+// ================================================================= layout check
+function rectOf(bb, pad = 0) { return { x: bb.x - pad, y: bb.y - pad, x2: bb.x + bb.width + pad, y2: bb.y + bb.height + pad }; }
+function inter(a, b) { return a.x < b.x2 && b.x < a.x2 && a.y < b.y2 && b.y < a.y2; }
+function segHitsRect(p, q, r) {
+  const x1 = Math.min(p[0], q[0]), x2 = Math.max(p[0], q[0]), y1 = Math.min(p[1], q[1]), y2 = Math.max(p[1], q[1]);
+  return x1 < r.x2 && r.x < x2 + 0.01 && y1 < r.y2 && r.y < y2 + 0.01 && !(x1 === x2 && (x1 <= r.x || x1 >= r.x2)) && !(y1 === y2 && (y1 <= r.y || y1 >= r.y2));
+}
+function check() {
+  const issues = [];
+  const all = Object.values(B);
+  const containers = all.filter((b) => ['group', 'panel'].includes(b.kind) || b.id === 'LEG');
+  const leaves = all.filter((b) => !containers.includes(b));
+  // 1. text inside its box
+  for (const b of all) {
+    for (const t of b.textEls) {
+      const bb = t.getBBox();
+      const over = Math.max(b.x + 4 - bb.x, bb.x + bb.width - (b.x2 - 4), b.y + 1 - bb.y, bb.y + bb.height - (b.y2 - 1));
+      if (over > 0) issues.push(`text overflow ${b.id} by ${over.toFixed(1)}px: "${t.textContent.slice(0, 40)}"`);
+    }
+  }
+  // 2. box overlaps (leaf vs leaf; containers vs everything not inside them)
+  const inside = (a, c) => a.x >= c.x && a.x2 <= c.x2 && a.y >= c.y && a.y2 <= c.y2;
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const a = all[i], b = all[j];
+    if (inside(a, b) || inside(b, a)) continue;
+    if (inter(a, b)) issues.push(`box overlap ${a.id} / ${b.id}`);
+  }
+  // 3. boxes inside lanes stay inside one lane
+  for (const b of all) {
+    if (b.y2 > LANE_BOT || b.y < LANE_TOP) continue;
+    const l = lanes.find((l) => b.x >= l.x && b.x2 <= l.x2);
+    if (!l) issues.push(`box ${b.id} not inside a lane`);
+  }
+  // 4. edges through leaf boxes (except their own ends) and through any text
+  const texts = TEXTS.map((t) => ({ owner: t.owner, r: rectOf(t.el.getBBox(), 1), s: t.el.textContent }));
+  for (const e of EDGES) {
+    for (let i = 0; i < e.pts.length - 1; i++) {
+      const p = e.pts[i], q = e.pts[i + 1];
+      for (const b of leaves) {
+        const r = { x: b.x + 1.5, y: b.y + 1.5, x2: b.x2 - 1.5, y2: b.y2 - 1.5 };
+        if (segHitsRect(p, q, r)) issues.push(`edge ${e.id} crosses box ${b.id}`);
+      }
+      for (const t of texts) {
+        if (t.owner === 'edge:' + e.id) continue;
+        if (segHitsRect(p, q, t.r)) issues.push(`edge ${e.id} crosses text "${t.s.slice(0, 30)}"`);
+      }
+    }
+  }
+  // 5. edge-edge crossings / overlaps
+  const segs = [];
+  for (const e of EDGES) for (let i = 0; i < e.pts.length - 1; i++) segs.push({ e: e.id, p: e.pts[i], q: e.pts[i + 1] });
+  for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
+    const a = segs[i], b = segs[j];
+    if (a.e === b.e) continue;
+    const ah = a.p[1] === a.q[1], bh = b.p[1] === b.q[1];
+    if (ah !== bh) {
+      const h = ah ? a : b, v = ah ? b : a;
+      const hx1 = Math.min(h.p[0], h.q[0]), hx2 = Math.max(h.p[0], h.q[0]), vy1 = Math.min(v.p[1], v.q[1]), vy2 = Math.max(v.p[1], v.q[1]);
+      const x = v.p[0], y = h.p[1];
+      if (x > hx1 + 0.5 && x < hx2 - 0.5 && y > vy1 + 0.5 && y < vy2 - 0.5) issues.push(`edges cross: ${a.e} x ${b.e} at ${x},${y}`);
+    } else if (ah && a.p[1] === b.p[1]) {
+      const o = Math.min(Math.max(a.p[0], a.q[0]), Math.max(b.p[0], b.q[0])) - Math.max(Math.min(a.p[0], a.q[0]), Math.min(b.p[0], b.q[0]));
+      if (o > 0) issues.push(`edges overlap (h): ${a.e} / ${b.e}`);
+    } else if (!ah && a.p[0] === b.p[0]) {
+      const o = Math.min(Math.max(a.p[1], a.q[1]), Math.max(b.p[1], b.q[1])) - Math.max(Math.min(a.p[1], a.q[1]), Math.min(b.p[1], b.q[1]));
+      if (o > 0) issues.push(`edges overlap (v): ${a.e} / ${b.e}`);
+    }
+  }
+  // 6. text vs text (different owners, or free text)
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const a = texts[i], b = texts[j];
+    if (a.owner && a.owner === b.owner) continue;
+    if (inter(a.r, b.r)) issues.push(`text overlap "${a.s.slice(0, 25)}" / "${b.s.slice(0, 25)}"`);
+  }
+  // 7. free texts and edge labels vs leaf boxes they do not belong to
+  for (const t of texts) {
+    if (t.owner && !String(t.owner).startsWith('edge:')) continue;
+    for (const b of leaves) if (inter(t.r, { x: b.x + 1, y: b.y + 1, x2: b.x2 - 1, y2: b.y2 - 1 })) issues.push(`label "${t.s.slice(0, 25)}" over box ${b.id}`);
+  }
+  // 8. canvas bounds and minimum font size
+  for (const t of TEXTS) {
+    const bb = t.el.getBBox();
+    if (bb.x < 0 || bb.y < 0 || bb.x + bb.width > W || bb.y + bb.height > H) issues.push(`text outside canvas "${t.el.textContent.slice(0, 25)}"`);
+    for (const n of [t.el, ...t.el.querySelectorAll('tspan')]) {
+      const fs = parseFloat(getComputedStyle(n).fontSize);
+      if (fs < 11) issues.push(`font < 11px: "${n.textContent.slice(0, 25)}"`);
+    }
+  }
+  return issues;
+}
+document.fonts.ready.then(() => {
+  window.__report = check();
+  window.__done = true;
+});
+</script>
+</body>
+</html>
