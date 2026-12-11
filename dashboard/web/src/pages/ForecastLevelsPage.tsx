@@ -365,6 +365,16 @@ function LimitTab({ curve, error }: { curve: Curve | null; error: string | null 
   )
 }
 
+/** " Nếu dữ liệu trạm gác cũ 3/6/12 giờ …": share of the gain left, from the validation staleness check. */
+function lagText(horizons: AlertV3Horizons): string {
+  const s = horizons.sentinel_lag_gain_share ?? {}
+  const parts = ['3', '6', '12']
+    .filter((k) => s[k] != null)
+    .map((k) => `cũ ${k} giờ còn ${Math.round(Math.max(0, s[k]) * 100)}%`)
+  if (!parts.length || horizons.sentinel_lag_horizon_h == null) return ''
+  return ` Kiểm tra trên validation ở tầm ${horizons.sentinel_lag_horizon_h} giờ: nếu dữ liệu trạm gác ${parts.join(', ')} phần hơn.`
+}
+
 /** One line on the sentinel group (H3a) and why its gain is an upper bound. */
 function sentinelNote(horizons: AlertV3Horizons): ReactNode {
   // Only once the validation choice exists (horizons/sentinel_ablation/decision.json).
@@ -376,7 +386,7 @@ function sentinelNote(horizons: AlertV3Horizons): ReactNode {
       <b>Trạm gác ngoài Bắc Kinh</b>: thời tiết lúc t ở 7 điểm cách 110–555 km (Trương Gia Khẩu, Bảo Định, Thiên Tân,
       Thừa Đức, Hohhot, Erenhot, Thạch Gia Trang). Dải 24 giờ {horizons.feature_set === 'sentinel' ? 'có' : 'không'} dùng
       nhóm này, chọn trên validation{val}. Đây là số tái phân tích ERA5, đã ngấm một phần quan trắc sau t (cửa sổ 12 giờ),
-      nên phần hơn nhờ trạm gác là mức trần cho bản chạy thời gian thực.
+      nên phần hơn nhờ trạm gác là mức trần cho bản chạy thời gian thực.{lagText(horizons)}
     </>
   )
 }

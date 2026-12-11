@@ -385,6 +385,9 @@ export type AlertV3Horizons = {
   /** Feature set of the strip, chosen on validation: "sentinel" adds "Trạm gác ngoài Bắc Kinh". */
   feature_set: 'base' | 'sentinel'
   feature_set_val_macro_f1_mean: Record<string, number>
+  /** Validation check: sentinel data read k hours early → share of the gain left (key = k). */
+  sentinel_lag_horizon_h?: number | null
+  sentinel_lag_gain_share?: Record<string, number>
   horizons: HorizonScore[]
 }
 

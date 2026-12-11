@@ -353,8 +353,20 @@ def step_v3_alerts(ctx: Ctx) -> None:
     if ctx.args.retrain_all or not all(p.exists() for p in V3_ALERT_ARTIFACTS):
         # Needs the feature matrix from the 'forecast' step. Same seeds → same numbers.
         script(ctx, "v3_alerts", "run_classification_flip.py")
-        script(ctx, "v3_alerts", "run_classification_v3.py", "--horizons", *[str(h) for h in range(3, 25, 3)])
-        script(ctx, "v3_alerts", "run_horizon_curve.py", "--max-h", "72")
+        horizons = [str(h) for h in range(3, 25, 3)]
+        if REGIONAL_ARTIFACTS[0].exists():
+            # H3 adopted the sentinel group on validation (horizons/sentinel_ablation/decision.json).
+            # Deployed = +sentinel; the base run is kept beside it for the ablation.
+            script(ctx, "v3_alerts", "run_classification_v3.py", "--horizons", *horizons, "--feature-set", "sentinel",
+                   "--skip-perfect-prog")
+            script(ctx, "v3_alerts", "run_classification_v3.py", "--horizons", *horizons, "--feature-set", "base",
+                   "--out", "artifacts/classification_v3/horizons_base",
+                   "--models-dir", "models/pm25_alert_v3_horizons_base")
+            script(ctx, "v3_alerts", "run_horizon_curve.py", "--max-h", "72", "--modes", "causal", "causal_sentinel", "perfect_prog")
+        else:
+            _log("    warning: no regional weather (run with --with-regional) → H3 refit WITHOUT sentinels")
+            script(ctx, "v3_alerts", "run_classification_v3.py", "--horizons", *horizons)
+            script(ctx, "v3_alerts", "run_horizon_curve.py", "--max-h", "72")
     # H3b reads the H1 virtual series already in artifacts/quality/ (the 'quality' step runs
     # later because its evaluation scores the flip model).
     if ctx.args.retrain_all or not EPISODE_END_ARTIFACT.exists():

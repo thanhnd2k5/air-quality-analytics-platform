@@ -6,7 +6,7 @@
 import csv
 import json
 from datetime import date, datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
@@ -1044,8 +1044,28 @@ def alerts_v3_horizons(
         val_macro_f1_mean={k: float(v) for k, v in means.items()},
         feature_set=str(lock.get("feature_set") or "base"),
         feature_set_val_macro_f1_mean=_sentinel_decision_means(),
+        **_sentinel_lag_check(),
         horizons=out,
     )
+
+
+def _sentinel_lag_check() -> dict[str, Any]:
+    """Share of the validation macro-F1 gain left when the sentinel data are k hours old
+    (scripts/check_h3_sentinel_lag.py); empty when the check has not run."""
+    try:
+        data = json.loads(
+            (
+                artifacts_path() / "classification_v3" / "horizons" / "sentinel_ablation" / "val_lag_sensitivity_h24.json"
+            ).read_text(encoding="utf-8")
+        )
+        shares = {
+            str(k): float(v["share_of_lag0_macro_f1_gain"])
+            for k, v in (data.get("lags") or {}).items()
+            if int(k) > 0 and "share_of_lag0_macro_f1_gain" in v
+        }
+        return {"sentinel_lag_horizon_h": int(data["horizon_h"]), "sentinel_lag_gain_share": shares}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
 
 
 def _sentinel_decision_means() -> dict[str, float]:

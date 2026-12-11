@@ -310,4 +310,8 @@ class AlertV3Horizons(BaseModel):
     # chosen on validation; the two means behind that choice.
     feature_set: str = "base"
     feature_set_val_macro_f1_mean: dict[str, float] = {}
+    # Validation staleness check at one horizon (sentinel_ablation/val_lag_sensitivity_h24.json):
+    # hours the sentinel data are read early → share of the lag-0 macro-F1 gain that remains.
+    sentinel_lag_horizon_h: int | None = None
+    sentinel_lag_gain_share: dict[str, float] = {}
     horizons: list[HorizonScore]
